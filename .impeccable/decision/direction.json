@@ -1,0 +1,129 @@
+{
+  "title": "Pilih dunia visual LaporWarga",
+  "question": "Undian memilih \"Jalur Komuter\". Pakai arah ini, ambil alternatif, atau undi ulang.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Jalur Komuter",
+      "kicker": "THE ROLL",
+      "lineage": "Tata bahasa papan & peta jalur KRL / MRT Jakarta",
+      "thesis": "Setiap laporan adalah perjalanan: dari stasiun Menunggu ke Selesai, dan warga selalu tahu laporannya sedang di mana.",
+      "palette": ["#F7F6FB", "#17142A", "#6D3FE6", "#F2A900", "#1F9D63"],
+      "materials": ["papan tanda stasiun dari kaca buram yang menyala", "garis jalur berwarna per kategori", "karcis bernomor LW-0013"],
+      "viewport": "HP warga: nomor tiket besar, garis jalur ungu vertikal dengan tiga stasiun, tombol Lapor besar di dasar layar. Landing: peta jalur alur pelaporan yang bisa disusuri, tombol Mulai lapor tetap terlihat.",
+      "risk": "Bila metafora didorong terlalu harfiah (ikon kereta, bunyi stasiun) bisa terasa gimik; dipakai sebagai tata bahasa penunjuk arah, bukan kostum.",
+      "raised": [
+        { "from": "challenger-cutting-bench", "raise": "Status dibaca lewat bentuk tanda (titik penuh, cincin, silang), tidak hanya warna — aman untuk buta warna dan orang tua." },
+        { "from": "challenger-viewfinder", "raise": "Laporan yang terlalu lama menunggu diberi arsiran \"terlambat\" di papan keberangkatan petugas." },
+        { "from": "challenger-star-atlas", "raise": "Urgensi memakai skala ukuran titik yang tetap, sehingga yang mendesak terbaca dari jauh." }
+      ]
+    },
+    {
+      "id": "model-pick",
+      "kicker": "IMPECCABLE’S PICK",
+      "label": "Lacak Pesanan",
+      "lineage": "Layar pelacakan ojek online / kurir",
+      "thesis": "Laporan dilacak seperti pesanan: kartu status yang hidup, langkah demi langkah, dengan kabar dari petugas.",
+      "palette": ["#FFFFFF", "#15131F", "#7B4DFF", "#E9E4FF", "#12B76A"],
+      "materials": ["lembar bawah (bottom sheet) kaca", "linimasa status", "kartu petugas"],
+      "viewport": "Kartu laporan terbaru membentang di atas, linimasa status di lembar bawah, tombol Lapor mengambang.",
+      "risk": "Paling akrab bagi warga, tapi juga arah yang paling sering diambil aplikasi serupa — cenderung terasa seperti template aplikasi pengiriman."
+    },
+    {
+      "id": "challenger-cutting-bench",
+      "label": "Meja Potong Film",
+      "verdict": "declined",
+      "lineage": "Rel seleksi meja editing film",
+      "thesis": "Laporan sebagai bingkai film yang dijepit di rel berlubang.",
+      "palette": ["#0B0B0B", "#FF6A1A", "#FFFFFF"],
+      "materials": ["butir film", "pita penanda oranye"],
+      "viewport": "Rel berlubang melintang, tiap laporan satu bingkai.",
+      "risk": "Warga kelurahan tidak mengenali dunia editing film.",
+      "case": "Kalah di kedua sumbu: asing bagi warga, alur status jadi kabur.",
+      "kept": "Status sebagai tanda bentuk, bukan warna.",
+      "hero": "https://impeccable.style/worlds/cards/operate-a-cutting-bench-select-rail-hero.webp"
+    },
+    {
+      "id": "challenger-hypercard",
+      "label": "Tumpukan HyperCard",
+      "verdict": "declined",
+      "lineage": "HyperCard, tumpukan kartu hitam-putih",
+      "thesis": "Setiap laporan satu kartu dalam tumpukan yang saling tertaut.",
+      "palette": ["#000000", "#FFFFFF", "#8A8A8A"],
+      "materials": ["dither 1-bit", "tombol yang dilukis"],
+      "viewport": "Satu kartu penuh dengan tombol lompat.",
+      "risk": "Nostalgia komputer lama yang tidak dikenal warga; tanpa warna.",
+      "case": "Kalah di kedua sumbu: tanpa warna (bertentangan dengan brief) dan asing.",
+      "kept": "Warna hanya dipakai bila bermakna.",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-hypercard-stack-shoebox-hero.webp"
+    },
+    {
+      "id": "challenger-viewfinder",
+      "label": "Jendela Bidik Kamera",
+      "verdict": "declined",
+      "lineage": "OSD camcorder",
+      "thesis": "Laporan dibidik seperti kamera: sudut fokus, garis zebra, penghitung pita.",
+      "palette": ["#000000", "#FFFFFF", "#F5A623"],
+      "materials": ["huruf segmen", "garis zebra"],
+      "viewport": "Satu bingkai penuh dengan penanda sudut.",
+      "risk": "Terasa teknis dan dingin untuk warga.",
+      "case": "Kalah di kedua sumbu: kesan dingin, tidak menjelaskan alur laporan.",
+      "kept": "Arsiran zebra sebagai tanda keterlambatan.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-viewfinder-bracket-hud-hero.webp"
+    },
+    {
+      "id": "challenger-star-atlas",
+      "label": "Peta Bintang",
+      "verdict": "declined",
+      "lineage": "Atlas bintang",
+      "thesis": "Laporan sebagai bintang; urgensi sebagai magnitudo.",
+      "palette": ["#0E1633", "#F4F1E8", "#D0453A"],
+      "materials": ["titik bermagnitudo", "garis rasi"],
+      "viewport": "Langit penuh titik laporan.",
+      "risk": "Puitis tapi sulit dipakai untuk tugas sehari-hari.",
+      "case": "Kalah di kedua sumbu: indah namun tidak membantu melapor.",
+      "kept": "Skala ukuran titik untuk urgensi.",
+      "hero": "https://impeccable.style/worlds/cards/notation-diagram-systems-star-atlas-hero.webp"
+    },
+    {
+      "id": "challenger-cape",
+      "label": "Jubah Bertali",
+      "verdict": "declined",
+      "lineage": "Mode tekstil transformatif",
+      "thesis": "Satu tarikan tali mengubah bidang datar menjadi bentuk.",
+      "palette": ["#0A0A0A", "#C9A227", "#4B5563"],
+      "materials": ["sutra hitam", "tali emas"],
+      "viewport": "Bidang setengah lingkaran yang berubah bentuk.",
+      "risk": "Tidak ada hubungannya dengan pengaduan warga.",
+      "case": "Kalah di kedua sumbu.",
+      "kept": "Sedikit keadaan bernama yang jelas.",
+      "hero": "https://impeccable.style/worlds/cards/textiles-weave-drape-fashion-drawcord-transforming-cape-hero.webp"
+    },
+    {
+      "id": "challenger-tensegrity",
+      "label": "Kolom Tensegritas",
+      "verdict": "declined",
+      "lineage": "Patung kinetik",
+      "thesis": "Gaya tarik dan tekan yang saling menyeimbangkan.",
+      "palette": ["#111111", "#D8D5CF", "#D7263D"],
+      "materials": ["batang karbon", "tali merah"],
+      "viewport": "Diagram gaya yang bernapas.",
+      "risk": "Abstrak dan teknis.",
+      "case": "Kalah di kedua sumbu.",
+      "kept": "Setiap perubahan bisa ditelusuri ke pelakunya.",
+      "hero": "https://impeccable.style/worlds/cards/kinetic-sculpture-automata-tensegrity-breathing-column-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code" },
+  "canon": true,
+  "canonCard": {
+    "label": "Standar kategori",
+    "thesis": "Dasbor layanan publik yang umum: kartu putih, biru pemerintahan, ikon di kotak berwarna.",
+    "palette": ["#FFFFFF", "#111827", "#2563EB"],
+    "materials": ["grid bersih", "kartu seragam"],
+    "viewport": "Susunan yang diharapkan pengunjung, digarap rapi.",
+    "risk": "Sama dengan aplikasi lain — tepat hal yang ingin Anda hindari."
+  },
+  "steer": true
+}

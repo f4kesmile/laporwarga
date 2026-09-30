@@ -1,0 +1,285 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource/atkinson-hyperlegible-mono/500.css';
+@import '@fontsource/atkinson-hyperlegible-mono/700.css';
+
+@source '../js/**/*.tsx';
+@source '../views/app.blade.php';
+
+/* Mode gelap dikendalikan kelas .dark di <html> (toggle + preferensi sistem) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * LaporWarga — "Karcis Antrean".
+ * Setiap laporan adalah karcis bernomor: kertas karcis putih, tinta gelap,
+ * satu cap stempel ungu sebagai warna identitas, koral hanya untuk yang mendesak.
+ * Mode gelap = papan panggilan antrean: dasar tinta pekat, angka menyala ungu.
+ * Huruf: Atkinson Hyperlegible (dirancang untuk keterbacaan pembaca berpenglihatan rendah).
+ */
+:root {
+    color-scheme: light;
+
+    --c-bg: #f4f3f8;
+    --c-surface: #ffffff;
+    --c-surface-2: #eceaf3;
+    --c-surface-3: #e1deec;
+    --c-ink: #16131f;
+    --c-ink-2: #3d3950;
+    --c-mute: #625e76;
+    --c-line: #e1deeb;
+    --c-line-strong: #c9c5d8;
+
+    --c-violet: #5b32e0;
+    --c-violet-hover: #4c26c9;
+    --c-violet-ink: #ffffff;
+    --c-violet-soft: #ece6ff;
+    --c-violet-text: #4a22c9;
+
+    --c-coral: #d93a1e;
+    --c-coral-soft: #ffe8e2;
+    --c-amber: #8a5300;
+    --c-amber-soft: #fff0d6;
+    --c-green: #1b7446;
+    --c-green-soft: #e1f4e9;
+
+    /* Papan panggilan: selalu gelap, di kedua tema */
+    --c-board: #16131f;
+    --c-board-ink: #f3f1fb;
+    --c-board-mute: #aaa4c0;
+    --c-board-lit: #b8a5ff;
+    --c-board-line: #2d2940;
+
+    /* Grafik (divalidasi skill dataviz terhadap permukaan tiap tema) */
+    --c-chart-1: #b25e00;
+    --c-chart-2: #1f6f9e;
+
+    --c-glass: rgb(244 243 248 / 0.72);
+    --shadow-ticket: 0 1px 1px rgb(22 19 31 / 0.04), 0 6px 18px -8px rgb(22 19 31 / 0.14);
+    --shadow-lift: 0 2px 4px rgb(22 19 31 / 0.05), 0 18px 40px -16px rgb(22 19 31 / 0.22);
+}
+
+.dark {
+    color-scheme: dark;
+
+    --c-bg: #0f0d18;
+    --c-surface: #1a1727;
+    --c-surface-2: #231f33;
+    --c-surface-3: #2d2841;
+    --c-ink: #f3f1fb;
+    --c-ink-2: #cfcae0;
+    --c-mute: #a19bb8;
+    --c-line: #2d2940;
+    --c-line-strong: #423c5a;
+
+    --c-violet: #a38bff;
+    --c-violet-hover: #b8a5ff;
+    --c-violet-ink: #150f2b;
+    --c-violet-soft: #2a2150;
+    --c-violet-text: #bba9ff;
+
+    --c-coral: #ff8a6e;
+    --c-coral-soft: #3b1f1b;
+    --c-amber: #f2b85a;
+    --c-amber-soft: #352817;
+    --c-green: #6fd7a0;
+    --c-green-soft: #16301f;
+
+    --c-board: #08070d;
+    --c-board-ink: #f3f1fb;
+    --c-board-mute: #9b95b3;
+    --c-board-lit: #b8a5ff;
+    --c-board-line: #25213a;
+
+    --c-chart-1: #c27a26;
+    --c-chart-2: #4e9ccb;
+
+    --c-glass: rgb(15 13 24 / 0.7);
+    --shadow-ticket: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 22px -10px rgb(0 0 0 / 0.6);
+    --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 22px 44px -18px rgb(0 0 0 / 0.75);
+}
+
+@theme inline {
+    --font-sans: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+    /* Nama token dipertahankan agar seluruh komponen ikut berganti tema */
+    --color-paper: var(--c-bg);
+    --color-surface: var(--c-surface);
+    --color-paper-2: var(--c-surface-2);
+    --color-paper-3: var(--c-surface-3);
+    --color-ink: var(--c-ink);
+    --color-ink-2: var(--c-ink-2);
+    --color-mute: var(--c-mute);
+    --color-line: var(--c-line);
+    --color-line-strong: var(--c-line-strong);
+
+    --color-accent: var(--c-violet);
+    --color-accent-hover: var(--c-violet-hover);
+    --color-accent-ink: var(--c-violet-ink);
+    --color-accent-soft: var(--c-violet-soft);
+    --color-accent-text: var(--c-violet-text);
+
+    --color-signal: var(--c-coral);
+    --color-signal-deep: var(--c-coral);
+    --color-signal-soft: var(--c-coral-soft);
+    --color-ochre: var(--c-amber);
+    --color-ochre-soft: var(--c-amber-soft);
+    --color-moss: var(--c-green);
+    --color-moss-soft: var(--c-green-soft);
+    --color-cobalt: var(--c-violet);
+    --color-cobalt-soft: var(--c-violet-soft);
+
+    --color-board: var(--c-board);
+    --color-board-ink: var(--c-board-ink);
+    --color-board-mute: var(--c-board-mute);
+    --color-board-lit: var(--c-board-lit);
+    --color-board-line: var(--c-board-line);
+
+    --shadow-ticket: var(--shadow-ticket);
+    --shadow-lift: var(--shadow-lift);
+}
+
+@theme {
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --animate-pulse-dot: pulse-dot 1.8s ease-in-out infinite;
+
+    @keyframes pulse-dot {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.35;
+        }
+    }
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+        scroll-padding-top: 5rem;
+        background: var(--c-bg);
+    }
+
+    body {
+        @apply bg-paper font-sans text-[16px] leading-normal text-ink antialiased;
+        font-variant-numeric: tabular-nums;
+        caret-color: var(--c-violet);
+        scrollbar-color: var(--c-line-strong) var(--c-bg);
+    }
+
+    ::selection {
+        background: var(--c-violet-soft);
+        color: var(--c-ink);
+    }
+
+    :focus-visible {
+        outline: 3px solid color-mix(in oklab, var(--c-violet) 55%, transparent);
+        outline-offset: 2px;
+        border-radius: 6px;
+    }
+
+    a {
+        text-underline-offset: 3px;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+        letter-spacing: -0.02em;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    .display {
+        @apply font-display leading-[1.05] font-bold tracking-[-0.03em];
+    }
+
+    .link {
+        @apply font-semibold text-accent-text underline decoration-accent/35 decoration-2 underline-offset-4 transition-colors hover:decoration-accent;
+    }
+
+    /* Validasi setelah interaksi pengguna (bukan saat halaman dibuka) */
+    .field-control:user-invalid,
+    .field-control[aria-invalid='true'] {
+        border-color: var(--c-coral);
+        box-shadow: 0 0 0 4px var(--c-coral-soft);
+    }
+
+    .scrollbar-none {
+        scrollbar-width: none;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/* Kaca: hanya untuk bilah atas & tab bar, seperti penutup akrilik mesin karcis */
+@utility glass {
+    background: var(--c-glass);
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    backdrop-filter: saturate(160%) blur(18px);
+}
+
+/* Kertas karcis */
+@utility ticket {
+    position: relative;
+    border-radius: 18px;
+    background: var(--c-surface);
+    box-shadow: var(--shadow-ticket);
+}
+
+/* Garis sobek bertitik dengan dua takik setengah lingkaran di tepinya */
+@utility perforation {
+    position: relative;
+    height: 0;
+    border-top: 2px dotted var(--c-line-strong);
+    margin-inline: 14px;
+
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: -12px;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: var(--notch-bg, var(--c-bg));
+    }
+    &::before {
+        left: -26px;
+    }
+    &::after {
+        right: -26px;
+    }
+}
+
+/* Tepi bawah bergerigi seperti karcis yang baru disobek */
+@utility torn-bottom {
+    -webkit-mask: conic-gradient(from -45deg at bottom, transparent, var(--c-ink) 1deg 89deg, transparent 90deg) 50% / 14px 100%;
+    mask: conic-gradient(from -45deg at bottom, transparent, var(--c-ink) 1deg 89deg, transparent 90deg) 50% / 14px 100%;
+    padding-bottom: 7px;
+}
+
+/* Recharts */
+.recharts-cartesian-axis-tick-value {
+    font-size: 12px;
+    fill: var(--c-mute);
+}

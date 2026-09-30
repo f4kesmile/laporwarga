@@ -1,0 +1,125 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\UserRole;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+/** Registrasi, login, logout, dan pengalihan berdasarkan peran (F-01). */
+class AuthenticationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_login_page_renders(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('auth/login')->where('canRegister', true));
+    }
+
+    public function test_citizen_can_register_and_is_always_a_warga(): void
+    {
+        $this->post('/register', [
+            'name' => 'Budi Santoso',
+            'email' => 'budi@contoh.test',
+            'phone' => '081234567890',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+            'role' => 'admin', // upaya menyusupkan peran admin harus diabaikan
+        ])->assertRedirect('/dashboard');
+
+        $user = User::where('email', 'budi@contoh.test')->firstOrFail();
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame(UserRole::Warga, $user->role);
+        $this->assertSame('081234567890', $user->phone);
+        $this->assertNotSame('rahasia123', $user->password); // tersimpan sebagai hash
+    }
+
+    public function test_registration_rejects_invalid_phone_number(): void
+    {
+        $this->post('/register', [
+            'name' => 'Budi',
+            'email' => 'budi@contoh.test',
+            'phone' => '12345',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertSessionHasErrors('phone');
+
+        $this->assertGuest();
+    }
+
+    public function test_warga_is_redirected_to_their_reports_after_login(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect('/dashboard');
+
+        $this->get('/dashboard')->assertRedirect(route('reports.index'));
+    }
+
+    public function test_warga_is_not_sent_to_a_previously_requested_admin_page(): void
+    {
+        $user = User::factory()->create();
+
+        $this->get('/admin')->assertRedirect('/login'); // URL tujuan tersimpan di sesi
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard'));
+    }
+
+    public function test_admin_returns_to_the_admin_page_they_requested(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->get('/admin/laporan');
+
+        $this->post('/login', ['email' => $admin->email, 'password' => 'password'])
+            ->assertRedirect('/admin/laporan');
+    }
+
+    public function test_admin_is_redirected_to_admin_dashboard(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get('/dashboard')->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_wrong_password_is_rejected(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'salah'])
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_login_is_rate_limited_after_five_attempts(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (range(1, 5) as $attempt) {
+            $this->post('/login', ['email' => $user->email, 'password' => 'salah']);
+        }
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'salah'])->assertStatus(429);
+    }
+
+    public function test_user_can_logout(): void
+    {
+        $this->actingAs(User::factory()->create())->post('/logout')->assertRedirect('/');
+
+        $this->assertGuest();
+    }
+
+    public function test_guest_is_redirected_to_login(): void
+    {
+        $this->get('/laporan')->assertRedirect('/login');
+        $this->get('/admin')->assertRedirect('/login');
+    }
+}

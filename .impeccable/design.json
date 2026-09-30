@@ -1,0 +1,815 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-29T09:17:28.299Z",
+  "title": "Design System: LaporWarga",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f4f3f8",
+        "oklch": "oklch(96.6% 0.007 295.5)",
+        "dark": "#0f0d18",
+        "usage": "Page ground.",
+        "tonalRamp": [
+          "#0b0b0e",
+          "#252428",
+          "#424145",
+          "#616065",
+          "#828286",
+          "#a5a4a9",
+          "#c9c8cd",
+          "#efeef3"
+        ]
+      },
+      "ticket-white": {
+        "role": "neutral",
+        "displayName": "Ticket White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "dark": "#1a1727",
+        "usage": "Tickets, inputs, outline buttons, bubbles.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Paper 2",
+        "canonical": "#eceaf3",
+        "oklch": "oklch(94.1% 0.012 296.3)",
+        "dark": "#231f33",
+        "usage": "Category tags, secondary buttons.",
+        "tonalRamp": [
+          "#0c0a10",
+          "#25242a",
+          "#424148",
+          "#626068",
+          "#838189",
+          "#a5a4ac",
+          "#cac8d0",
+          "#efedf6"
+        ]
+      },
+      "paper-3": {
+        "role": "neutral",
+        "displayName": "Paper 3",
+        "canonical": "#e1deec",
+        "oklch": "oklch(90.7% 0.019 295.8)",
+        "dark": "#2d2841",
+        "usage": "Ticket-machine body, secondary hover.",
+        "tonalRamp": [
+          "#0c0912",
+          "#26232d",
+          "#43404b",
+          "#625f6b",
+          "#83808d",
+          "#a6a3b0",
+          "#cac7d5",
+          "#efecfa"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#16131f",
+        "oklch": "oklch(19.6% 0.024 295.6)",
+        "dark": "#f3f1fb",
+        "usage": "Headings, numbers, body text.",
+        "tonalRamp": [
+          "#0c0914",
+          "#262330",
+          "#43404e",
+          "#625f6e",
+          "#838090",
+          "#a6a2b3",
+          "#cac6d8",
+          "#efecfd"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#3d3950",
+        "oklch": "oklch(35.8% 0.040 292.3)",
+        "dark": "#cfcae0",
+        "usage": "Secondary text, Menunggu status.",
+        "tonalRamp": [
+          "#0c071a",
+          "#252137",
+          "#423e56",
+          "#615d76",
+          "#827e99",
+          "#a5a1bc",
+          "#c9c5e1",
+          "#efeaff"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Mute",
+        "canonical": "#625e76",
+        "oklch": "oklch(49.5% 0.038 292.6)",
+        "dark": "#a19bb8",
+        "usage": "Metadata, hints, inactive nav.",
+        "tonalRamp": [
+          "#0c081a",
+          "#262136",
+          "#423e55",
+          "#625e75",
+          "#837e98",
+          "#a5a1bc",
+          "#c9c5e1",
+          "#efeaff"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#e1deeb",
+        "oklch": "oklch(90.7% 0.018 296.6)",
+        "dark": "#2d2940",
+        "usage": "Hairlines and bar borders.",
+        "tonalRamp": [
+          "#0c0a12",
+          "#26232d",
+          "#43404b",
+          "#625f6a",
+          "#83808c",
+          "#a6a3af",
+          "#cac7d4",
+          "#efecf9"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Line Strong",
+        "canonical": "#c9c5d8",
+        "oklch": "oklch(83.2% 0.027 295.5)",
+        "dark": "#423c5a",
+        "usage": "Input strokes, perforation, admin panel rules.",
+        "tonalRamp": [
+          "#0c0915",
+          "#262331",
+          "#433f4f",
+          "#625e6f",
+          "#837f91",
+          "#a6a2b4",
+          "#cac6d9",
+          "#efebff"
+        ]
+      },
+      "stamp-violet": {
+        "role": "primary",
+        "displayName": "Stamp Violet",
+        "canonical": "#5b32e0",
+        "oklch": "oklch(49.0% 0.241 283.8)",
+        "dark": "#a38bff",
+        "usage": "Fill of the single primary action; Sekarang marker.",
+        "tonalRamp": [
+          "#0c0033",
+          "#24006c",
+          "#3f1ca3",
+          "#5a40d1",
+          "#7869f3",
+          "#9a94ff",
+          "#c0c0ff",
+          "#eaebff"
+        ]
+      },
+      "stamp-violet-hover": {
+        "role": "primary",
+        "displayName": "Stamp Violet Hover",
+        "canonical": "#4c26c9",
+        "oklch": "oklch(44.1% 0.228 282.4)",
+        "dark": "#b8a5ff",
+        "usage": "Primary hover.",
+        "tonalRamp": [
+          "#0b0033",
+          "#23006d",
+          "#3c1da4",
+          "#5841d2",
+          "#756af3",
+          "#9795ff",
+          "#bec0ff",
+          "#eaecff"
+        ]
+      },
+      "stamp-violet-ink": {
+        "role": "primary",
+        "displayName": "Stamp Violet Ink",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "dark": "#150f2b",
+        "usage": "Text on violet fill.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "stamp-violet-soft": {
+        "role": "primary",
+        "displayName": "Stamp Violet Soft",
+        "canonical": "#ece6ff",
+        "oklch": "oklch(93.7% 0.034 296.7)",
+        "dark": "#2a2150",
+        "usage": "Focus halo, selection, ghost hover.",
+        "tonalRamp": [
+          "#0d0818",
+          "#272234",
+          "#443e52",
+          "#635d73",
+          "#847e95",
+          "#a7a1b8",
+          "#cbc5dd",
+          "#f0eaff"
+        ]
+      },
+      "stamp-violet-text": {
+        "role": "primary",
+        "displayName": "Stamp Violet Text",
+        "canonical": "#4a22c9",
+        "oklch": "oklch(43.6% 0.231 282.0)",
+        "dark": "#bba9ff",
+        "usage": "Stamps, links, Diproses, ghost buttons.",
+        "tonalRamp": [
+          "#0b0033",
+          "#22006d",
+          "#3c1da4",
+          "#5742d2",
+          "#746af4",
+          "#9695ff",
+          "#bec1ff",
+          "#e9ecff"
+        ]
+      },
+      "alarm-coral": {
+        "role": "secondary",
+        "displayName": "Alarm Coral",
+        "canonical": "#d93a1e",
+        "oklch": "oklch(58.6% 0.200 32.3)",
+        "dark": "#ff8a6e",
+        "usage": "Urgent, rejected, error, destructive.",
+        "tonalRamp": [
+          "#290000",
+          "#5b0000",
+          "#8e0000",
+          "#b80b00",
+          "#e04227",
+          "#fa7960",
+          "#ffaf9c",
+          "#ffe5dd"
+        ]
+      },
+      "alarm-coral-soft": {
+        "role": "secondary",
+        "displayName": "Alarm Coral Soft",
+        "canonical": "#ffe8e2",
+        "oklch": "oklch(94.8% 0.027 35.0)",
+        "dark": "#3b1f1b",
+        "usage": "Error halo, danger button fill.",
+        "tonalRamp": [
+          "#150705",
+          "#31201c",
+          "#4f3d39",
+          "#6f5c57",
+          "#917d78",
+          "#b5a09a",
+          "#dac3be",
+          "#ffe9e3"
+        ]
+      },
+      "caution-amber": {
+        "role": "secondary",
+        "displayName": "Caution Amber",
+        "canonical": "#8a5300",
+        "oklch": "oklch(49.4% 0.109 66.9)",
+        "dark": "#f2b85a",
+        "usage": "Urgency sedang, verification banner.",
+        "tonalRamp": [
+          "#230000",
+          "#451300",
+          "#673300",
+          "#8a5300",
+          "#ae7431",
+          "#d39756",
+          "#f9bb7a",
+          "#ffead2"
+        ]
+      },
+      "caution-amber-soft": {
+        "role": "secondary",
+        "displayName": "Caution Amber Soft",
+        "canonical": "#fff0d6",
+        "oklch": "oklch(96.0% 0.038 81.5)",
+        "dark": "#352817",
+        "usage": "Banner ground.",
+        "tonalRamp": [
+          "#130900",
+          "#2e230e",
+          "#4c402b",
+          "#6c5f49",
+          "#8e8069",
+          "#b1a38b",
+          "#d6c7ae",
+          "#fcedd3"
+        ]
+      },
+      "done-green": {
+        "role": "secondary",
+        "displayName": "Done Green",
+        "canonical": "#1b7446",
+        "oklch": "oklch(49.6% 0.110 155.5)",
+        "dark": "#6fd7a0",
+        "usage": "Urgency rendah, Selesai, AI done.",
+        "tonalRamp": [
+          "#001500",
+          "#003309",
+          "#005227",
+          "#1a7345",
+          "#439665",
+          "#67ba87",
+          "#8ddfab",
+          "#daf7e3"
+        ]
+      },
+      "done-green-soft": {
+        "role": "secondary",
+        "displayName": "Done Green Soft",
+        "canonical": "#e1f4e9",
+        "oklch": "oklch(95.0% 0.025 160.6)",
+        "dark": "#16301f",
+        "usage": "Soft green ground.",
+        "tonalRamp": [
+          "#030e08",
+          "#1a2921",
+          "#37463e",
+          "#55665d",
+          "#76877d",
+          "#98aaa0",
+          "#bccec4",
+          "#e1f4e9"
+        ]
+      },
+      "board": {
+        "role": "neutral",
+        "displayName": "Calling Board",
+        "canonical": "#16131f",
+        "oklch": "oklch(19.6% 0.024 295.6)",
+        "dark": "#08070d",
+        "usage": "Always-dark board ground.",
+        "tonalRamp": [
+          "#0c0914",
+          "#262330",
+          "#43404e",
+          "#625f6e",
+          "#838090",
+          "#a6a2b3",
+          "#cac6d8",
+          "#efecfd"
+        ]
+      },
+      "board-ink": {
+        "role": "neutral",
+        "displayName": "Board Ink",
+        "canonical": "#f3f1fb",
+        "oklch": "oklch(96.3% 0.013 295.3)",
+        "dark": "#f3f1fb",
+        "usage": "Board text.",
+        "tonalRamp": [
+          "#0b0a10",
+          "#25242b",
+          "#424149",
+          "#626068",
+          "#83818a",
+          "#a5a3ad",
+          "#c9c8d1",
+          "#efedf7"
+        ]
+      },
+      "board-mute": {
+        "role": "neutral",
+        "displayName": "Board Mute",
+        "canonical": "#aaa4c0",
+        "oklch": "oklch(73.3% 0.041 295.2)",
+        "dark": "#9b95b3",
+        "usage": "Board metadata.",
+        "tonalRamp": [
+          "#0d071a",
+          "#262137",
+          "#433e56",
+          "#635d76",
+          "#847e99",
+          "#a6a0bc",
+          "#cbc4e1",
+          "#f0eaff"
+        ]
+      },
+      "board-lit": {
+        "role": "primary",
+        "displayName": "Board Lit Violet",
+        "canonical": "#b8a5ff",
+        "oklch": "oklch(77.3% 0.128 292.9)",
+        "dark": "#b8a5ff",
+        "usage": "Lit ticket numerals on the board.",
+        "tonalRamp": [
+          "#100030",
+          "#2b0c5b",
+          "#472f7e",
+          "#6550a2",
+          "#8672c7",
+          "#a895ee",
+          "#cbbcff",
+          "#efeaff"
+        ]
+      },
+      "board-line": {
+        "role": "neutral",
+        "displayName": "Board Line",
+        "canonical": "#2d2940",
+        "oklch": "oklch(29.6% 0.041 291.6)",
+        "dark": "#25213a",
+        "usage": "Board row dividers.",
+        "tonalRamp": [
+          "#0c071b",
+          "#252138",
+          "#423e57",
+          "#615d77",
+          "#827e9a",
+          "#a5a1be",
+          "#c9c5e3",
+          "#eeeaff"
+        ]
+      },
+      "chart-amber": {
+        "role": "tertiary",
+        "displayName": "Chart Amber",
+        "canonical": "#b25e00",
+        "oklch": "oklch(57.0% 0.138 57.1)",
+        "dark": "#c27a26",
+        "usage": "Trend series: reports in.",
+        "tonalRamp": [
+          "#260000",
+          "#510000",
+          "#742500",
+          "#994700",
+          "#be6919",
+          "#e58c45",
+          "#ffb782",
+          "#ffe8d4"
+        ]
+      },
+      "chart-teal": {
+        "role": "tertiary",
+        "displayName": "Chart Teal",
+        "canonical": "#1f6f9e",
+        "oklch": "oklch(51.7% 0.105 239.9)",
+        "dark": "#4e9ccb",
+        "usage": "Trend series: resolved.",
+        "tonalRamp": [
+          "#000930",
+          "#002852",
+          "#004773",
+          "#146896",
+          "#3e8abb",
+          "#63aee0",
+          "#87d3ff",
+          "#d7f3ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "56px. Landing hero and auth-side headline at full width (40px on phones)."
+      },
+      "headline-lg": {
+        "displayName": "Headline Large",
+        "purpose": "40px. Landing section heads and page greetings from 640px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "32px. Section heads and greetings on phones; auth-card titles."
+      },
+      "heading-sm": {
+        "displayName": "Heading Small",
+        "purpose": "24px. Error and offline titles; calling-board title from 640px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "20px. Hero ticket titles, panel and section heads."
+      },
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "18px bold. Ticket and row titles, admin panel heads, wordmark."
+      },
+      "body-lg": {
+        "displayName": "Body Large",
+        "purpose": "18px, 1.7. Lead paragraphs and full report text, 48-65ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "16px, 1.5, tabular figures. Running text and inputs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "15px semibold. Form labels, nav links, md button text."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "14px. Badges, hints, errors, metadata, sm buttons."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "13px semibold. Ticket header label and date."
+      },
+      "label-sm": {
+        "displayName": "Label Small",
+        "purpose": "12px. Tab-bar labels, unread counters, Baru chip. The floor."
+      },
+      "numeral-board": {
+        "displayName": "Numeral Board",
+        "purpose": "Mono 72px. Calling board from 640px; error codes."
+      },
+      "numeral-hero": {
+        "displayName": "Numeral Hero",
+        "purpose": "Mono 56px. Hero ticket and landing board from 640px; calling board on phones."
+      },
+      "numeral-lg": {
+        "displayName": "Numeral Large",
+        "purpose": "Mono 40px. Hero ticket and landing board on phones; ticket-machine slip."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Mono 32px. Ticket card number."
+      },
+      "numeral-sm": {
+        "displayName": "Numeral Small",
+        "purpose": "Mono 18px. Numbers in list rows and the board queue."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "Mono 13px, 0.08em, uppercase. The status stamp only."
+      }
+    },
+    "typeRamp": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      20,
+      24,
+      32,
+      40,
+      56,
+      72
+    ],
+    "themes": {
+      "mechanism": "class .dark on <html>; pre-paint script in app.blade.php; ThemeToggle; tokens are --c-* custom properties mapped through @theme inline in resources/css/app.css",
+      "darkShadows": {
+        "ticket": "0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 22px -10px rgb(0 0 0 / 0.6)",
+        "lift": "0 1px 0 rgb(255 255 255 / 0.05) inset, 0 22px 44px -18px rgb(0 0 0 / 0.75)"
+      },
+      "glass": {
+        "light": "rgb(244 243 248 / 0.72)",
+        "dark": "rgb(15 13 24 / 0.7)",
+        "filter": "saturate(160%) blur(18px)"
+      }
+    },
+    "shadows": [
+      {
+        "name": "ticket",
+        "value": "0 1px 1px rgb(22 19 31 / 0.04), 0 6px 18px -8px rgb(22 19 31 / 0.14)",
+        "purpose": "Resting paper: tickets, reply bubbles."
+      },
+      {
+        "name": "lift",
+        "value": "0 2px 4px rgb(22 19 31 / 0.05), 0 18px 40px -16px rgb(22 19 31 / 0.22)",
+        "purpose": "Calling board, toasts, popovers, ticket machine."
+      },
+      {
+        "name": "key-glow",
+        "value": "0 2px 6px -2px rgb(91 50 224 / 0.45)",
+        "purpose": "Primary button only; removed on active."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid color-mix(in oklab, var(--c-violet) 55%, transparent); outline-offset: 2px",
+        "purpose": "Global keyboard focus."
+      },
+      {
+        "name": "field-focus",
+        "value": "0 0 0 4px var(--c-violet-soft)",
+        "purpose": "Input focus halo."
+      },
+      {
+        "name": "field-error",
+        "value": "0 0 0 4px var(--c-coral-soft)",
+        "purpose": "Input error halo after interaction."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Status rail fill and Sekarang marker (0.8s, 0.15s delay); the print, sort, stamp sequence."
+      },
+      {
+        "name": "stamp-spring",
+        "value": "spring stiffness 520, damping 22, delay 0.25s; scale 1.6 and -14deg to scale 1 and -7deg",
+        "purpose": "Stamp landing on first render or status change."
+      },
+      {
+        "name": "control-transition",
+        "value": "150ms ease-out",
+        "purpose": "Buttons and fields: colour, shadow, 1px press."
+      },
+      {
+        "name": "pulse-dot",
+        "value": "1.8s ease-in-out infinite, opacity 1 to 0.35",
+        "purpose": "Live indicator dot."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition durations 0.01ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px",
+        "note": "gutters 16px to 24px"
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "note": "phone tab bar gives way to top-bar navigation"
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "note": "landing hero splits; admin gutters 40px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single violet-filled action per screen; presses down like a machine key.",
+      "html": "<button class=\"ds-btn-primary\">Buat laporan</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;border:0;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s ease-out,box-shadow .15s ease-out,transform .15s ease-out;font-family:\"Atkinson Hyperlegible Next Variable\",\"Atkinson Hyperlegible Next\",system-ui,sans-serif;background:var(--c-violet,#5b32e0);color:var(--c-violet-ink,#fff);box-shadow:0 2px 6px -2px rgb(91 50 224/.45)}.ds-btn-primary:hover{background:var(--c-violet-hover,#4c26c9)}.ds-btn-primary:active{transform:translateY(1px);box-shadow:none}.ds-btn-primary:focus-visible{outline:3px solid color-mix(in oklab,var(--c-violet,#5b32e0) 55%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Competing actions when the screen already has its violet primary.",
+      "html": "<button class=\"ds-btn-outline\">Lihat semua</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;border:0;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s ease-out,box-shadow .15s ease-out,transform .15s ease-out;font-family:\"Atkinson Hyperlegible Next Variable\",\"Atkinson Hyperlegible Next\",system-ui,sans-serif;background:var(--c-surface,#fff);color:var(--c-ink,#16131f);box-shadow:inset 0 0 0 1px var(--c-line-strong,#c9c5d8)}.ds-btn-outline:hover{box-shadow:inset 0 0 0 1px rgb(22 19 31/.4)}.ds-btn-outline:active{transform:translateY(1px)}.ds-btn-outline:focus-visible{outline:3px solid color-mix(in oklab,var(--c-violet,#5b32e0) 55%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet violet-ink action.",
+      "html": "<button class=\"ds-btn-ghost\">Ubah laporan</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;border:0;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s ease-out,box-shadow .15s ease-out,transform .15s ease-out;font-family:\"Atkinson Hyperlegible Next Variable\",\"Atkinson Hyperlegible Next\",system-ui,sans-serif;background:transparent;color:var(--c-violet-text,#4a22c9)}.ds-btn-ghost:hover{background:var(--c-violet-soft,#ece6ff)}.ds-btn-ghost:active{transform:translateY(1px)}.ds-btn-ghost:focus-visible{outline:3px solid color-mix(in oklab,var(--c-violet,#5b32e0) 55%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action: coral on coral-soft.",
+      "html": "<button class=\"ds-btn-danger\">Hapus laporan</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;border:0;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s ease-out,box-shadow .15s ease-out,transform .15s ease-out;font-family:\"Atkinson Hyperlegible Next Variable\",\"Atkinson Hyperlegible Next\",system-ui,sans-serif;background:var(--c-coral-soft,#ffe8e2);color:var(--c-coral,#d93a1e)}.ds-btn-danger:hover{box-shadow:inset 0 0 0 1px rgb(217 58 30/.4)}.ds-btn-danger:focus-visible{outline:3px solid color-mix(in oklab,var(--c-violet,#5b32e0) 55%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above, white field, violet stroke and soft halo on focus.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Judul laporan</span><input class=\"ds-input\" placeholder=\"Contoh: Lampu jalan mati di gang 3\"></label>",
+      "css": ".ds-field{display:grid;gap:8px;font-family:\"Atkinson Hyperlegible Next Variable\",\"Atkinson Hyperlegible Next\",system-ui,sans-serif;}.ds-field-label{font-size:15px;font-weight:600;color:var(--c-ink,#16131f)}.ds-input{height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--c-line-strong,#c9c5d8);background:var(--c-surface,#fff);color:var(--c-ink,#16131f);font:inherit;font-size:16px;transition:border-color .15s,box-shadow .15s}.ds-input::placeholder{color:var(--c-mute,#625e76)}.ds-input:hover{border-color:var(--c-mute,#625e76)}.ds-input:focus{outline:none;border-color:var(--c-violet,#5b32e0);box-shadow:0 0 0 4px var(--c-violet-soft,#ece6ff)}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "64px sticky glass bar; the only glass besides the phone tab bar.",
+      "html": "<nav class=\"ds-nav\"><strong class=\"ds-nav-mark\">LaporWarga</strong><a class=\"ds-nav-link\" aria-current=\"page\" href=\"#\">Laporan saya</a><a class=\"ds-nav-link\" href=\"#\">Notifikasi</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:4px;height:64px;padding:0 24px;background:var(--c-glass,rgb(244 243 248/.72));-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);border-bottom:1px solid var(--c-line,#e1deeb);font-family:\"Atkinson Hyperlegible Next Variable\",\"Atkinson Hyperlegible Next\",system-ui,sans-serif;}.ds-nav-mark{margin-right:auto;font-size:18px;font-weight:700;color:var(--c-ink,#16131f)}.ds-nav-link{padding:8px 14px;border-radius:8px;font-size:15px;font-weight:600;color:var(--c-mute,#625e76);text-decoration:none;transition:color .15s}.ds-nav-link:hover,.ds-nav-link[aria-current=page]{color:var(--c-ink,#16131f)}.ds-nav-link:focus-visible{outline:3px solid color-mix(in oklab,var(--c-violet,#5b32e0) 55%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Status and Urgency Chips",
+      "kind": "chip",
+      "refersTo": "category-tag",
+      "description": "Neutral category tag, signal-bar urgency, shape-coded status. Never colour alone.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-tag\">Air &amp; Drainase</span><span class=\"ds-urg\"><span class=\"ds-bars\"><i style=\"height:7px\"></i><i style=\"height:10px\"></i><i style=\"height:13px\"></i></span>Urgensi tinggi</span><span class=\"ds-status\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"/><path d=\"M8 1.75a6.25 6.25 0 0 1 0 12.5Z\" fill=\"currentColor\"/></svg>Diproses</span></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-family:\"Atkinson Hyperlegible Next Variable\",\"Atkinson Hyperlegible Next\",system-ui,sans-serif;font-size:14px;font-weight:600}.ds-tag{padding:2px 8px;border-radius:6px;background:var(--c-surface-2,#eceaf3);color:var(--c-ink-2,#3d3950);font-size:14px;font-weight:600}.ds-urg{display:inline-flex;align-items:center;gap:6px;color:var(--c-coral,#d93a1e)}.ds-bars{display:flex;align-items:flex-end;gap:2px}.ds-bars i{width:3px;border-radius:9px;background:currentColor}.ds-status{display:inline-flex;align-items:center;gap:6px;color:var(--c-violet-text,#4a22c9)}"
+    },
+    {
+      "name": "Ticket",
+      "kind": "card",
+      "refersTo": "ticket",
+      "description": "The report object: mono number, title, perforation with notches, serrated bottom, rotated stamp.",
+      "html": "<article class=\"ds-ticket\"><div class=\"ds-t-head\"><span>Karcis laporan</span><time>12 Sep 2026</time></div><p class=\"ds-t-num\">A-042</p><h3 class=\"ds-t-title\">Saluran air tersumbat di depan pos ronda</h3><div class=\"ds-perf\"></div><div class=\"ds-t-foot\"><span class=\"ds-tag\">Air &amp; Drainase</span><span class=\"ds-stamp\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"/><path d=\"M8 1.75a6.25 6.25 0 0 1 0 12.5Z\" fill=\"currentColor\"/></svg>Diproses</span></div></article>",
+      "css": ".ds-ticket{position:relative;max-width:360px;border-radius:18px;background:var(--c-surface,#fff);box-shadow:var(--shadow-ticket,0 1px 1px rgb(22 19 31/.04),0 6px 18px -8px rgb(22 19 31/.14));overflow:hidden;padding-bottom:7px;-webkit-mask:conic-gradient(from -45deg at bottom,transparent,var(--c-ink,#16131f) 1deg 89deg,transparent 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,transparent,var(--c-ink,#16131f) 1deg 89deg,transparent 90deg) 50%/14px 100%;font-family:\"Atkinson Hyperlegible Next Variable\",\"Atkinson Hyperlegible Next\",system-ui,sans-serif;color:var(--c-ink,#16131f)}.ds-t-head{display:flex;justify-content:space-between;padding:16px 20px 0;font-size:13px;font-weight:600;color:var(--c-mute,#625e76)}.ds-t-head time{font-family:\"Atkinson Hyperlegible Mono\",ui-monospace,Menlo,monospace;font-weight:500}.ds-t-num{margin:4px 20px 0;font-family:\"Atkinson Hyperlegible Mono\",ui-monospace,Menlo,monospace;font-size:32px;font-weight:700;line-height:1;letter-spacing:-.02em}.ds-t-title{margin:12px 20px 16px;font-size:18px;font-weight:700;line-height:1.375}.ds-perf{position:relative;margin:0 14px;border-top:2px dotted var(--c-line-strong,#c9c5d8)}.ds-perf::before,.ds-perf::after{content:\"\";position:absolute;top:-12px;width:22px;height:22px;border-radius:999px;background:var(--c-bg,#f4f3f8)}.ds-perf::before{left:-26px}.ds-perf::after{right:-26px}.ds-t-foot{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 20px}.ds-tag{padding:2px 8px;border-radius:6px;background:var(--c-surface-2,#eceaf3);color:var(--c-ink-2,#3d3950);font-size:14px;font-weight:600}.ds-stamp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:2px solid currentColor;border-radius:8px;outline:1px dashed color-mix(in srgb,currentColor 40%,transparent);outline-offset:2px;transform:rotate(-7deg);font-family:\"Atkinson Hyperlegible Mono\",ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c-violet-text,#4a22c9)}"
+    },
+    {
+      "name": "Calling Board",
+      "kind": "custom",
+      "refersTo": "calling-board",
+      "description": "Always-dark queue: next number lit violet, following rows dimming by position.",
+      "html": "<section class=\"ds-board\"><p class=\"ds-b-meta\">Dipanggil berikutnya · menunggu sejak 2 jam lalu</p><p class=\"ds-b-num\">A-017</p><p class=\"ds-b-title\">Kabel listrik menjuntai di jalan utama</p><ol class=\"ds-b-rows\"><li style=\"opacity:.9\"><b>A-021</b>Sampah menumpuk di TPS</li><li style=\"opacity:.75\"><b>A-008</b>Jalan berlubang dekat SD</li><li style=\"opacity:.65\"><b>A-030</b>Lampu taman padam</li></ol></section>",
+      "css": ".ds-board{max-width:560px;border-radius:18px;background:var(--c-board,#16131f);color:var(--c-board-ink,#f3f1fb);box-shadow:var(--shadow-lift,0 2px 4px rgb(22 19 31/.05),0 18px 40px -16px rgb(22 19 31/.22));overflow:hidden;font-family:\"Atkinson Hyperlegible Next Variable\",\"Atkinson Hyperlegible Next\",system-ui,sans-serif;}.ds-b-meta{margin:0;padding:24px 32px 0;font-size:14px;font-weight:600;color:var(--c-board-mute,#aaa4c0)}.ds-b-num{margin:8px 32px 0;font-family:\"Atkinson Hyperlegible Mono\",ui-monospace,Menlo,monospace;font-size:56px;font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--c-board-lit,#b8a5ff)}.ds-b-title{margin:12px 32px 20px;font-size:20px;font-weight:700}.ds-b-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-board-line,#2d2940)}.ds-b-rows li{display:grid;grid-template-columns:110px 1fr;padding:14px 32px;border-bottom:1px solid var(--c-board-line,#2d2940);font-size:16px;font-weight:600;transition:background-color .15s}.ds-b-rows li:hover{background:rgb(255 255 255/.05)}.ds-b-rows b{font-family:\"Atkinson Hyperlegible Mono\",ui-monospace,Menlo,monospace;font-size:17px;color:var(--c-board-lit,#b8a5ff)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Karcis Antrean",
+    "overview": "Every report is a numbered queue ticket. The resident holds a slip of thermal-white paper with a big mono number, a title, a dotted tear line with two notches, and a violet rubber stamp that records where the report stands. The officer works from the calling board: a dark panel where the next number glows and the rest of the queue dims row by row below it. The whole interface is built from these two objects, the paper ticket and the calling board, set on a cool lavender-grey ground.\n\nThe system is calm and legible. Atkinson Hyperlegible, designed for low-vision readers, carries every word and every number, and nothing is smaller than 12px. There is one colour of identity, a stamp violet, and it is spent sparingly: it fills the one primary action on a screen and inks the stamps and the in-progress marks. Coral is the alarm colour. Light mode is paper under daylight; dark mode is the same world with the lights down, deep ink ground and violet numerals, so the calling board feels at home in both.\n\nDepth comes from paper, not from chrome. Tickets sit on soft, low shadows. Glass appears only where a ticket machine has acrylic: the sticky top bars and the phone tab bar. Motion has one authored moment, the machine printing a ticket that the AI sorts and stamps, and everything else is short and functional. Reduced motion collapses all of it.",
+    "keyCharacteristics": [
+      "Two signature objects: the paper ticket (torn serrated bottom, dotted perforation with notches, rotated stamp) and the always-dark calling board.",
+      "One violet, used as fill only on the single primary action per screen.",
+      "Status is shown by shape plus text (ring, half, filled check, cross), never by hue alone.",
+      "Numbers are always set in Atkinson Hyperlegible Mono with tabular figures.",
+      "Light and dark themes share every token name; only values change."
+    ],
+    "rules": [
+      {
+        "name": "The One Stamp Rule",
+        "body": "Violet is a fill on exactly one action per screen. Everywhere else it appears as ink: stamps, links, the in-progress mark. If two violet-filled buttons are visible at once, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Coral Means Trouble Rule",
+        "body": "Coral marks urgency \"tinggi\", rejection, errors, and destruction. It is never decoration and never a brand accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Board Stays Dark Rule",
+        "body": "The calling board is dark in both themes. It never inverts to a light panel.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Numeral Rule",
+        "body": "Every ticket number, count, date on a ticket, and badge counter is set in Atkinson Hyperlegible Mono. Words stay in the sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Twelve Steps Rule",
+        "body": "Type sizes come only from the ramp (12, 13, 14, 15, 16, 18, 20, 24, 32, 40, 56, 72px). A new size means the ramp is being changed, not extended.",
+        "section": "typography"
+      },
+      {
+        "name": "The Stamp Is the Only Capitals Rule",
+        "body": "Uppercase with open tracking belongs to the stamp. Headings, labels, and section heads are sentence case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Acrylic Cover Rule",
+        "body": "Glass is the ticket machine's acrylic cover: top bars and the phone tab bar only. No glass cards, glass modals, or glass panels.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** build new report surfaces from the ticket: white paper, 18px corners, mono number, perforation, stamp.",
+      "**Do** keep exactly one violet-filled action per screen; demote competing actions to outline, secondary, or ghost.",
+      "**Do** pair every status and urgency colour with its shape (StatusMark, signal bars) and its word.",
+      "**Do** set every ticket number and count in Atkinson Hyperlegible Mono with tabular figures.",
+      "**Do** define colours through the shared custom properties so both themes follow; never hardcode a hex in a component.",
+      "**Do** pick every text size from the twelve-step ramp; body and inputs at 16px, labels at 14 to 15px, never below 12px.",
+      "**Do** collapse all animation under prefers-reduced-motion."
+    ],
+    "donts": [
+      "**Don't** use glass anywhere except the top bars and the phone tab bar.",
+      "**Don't** make the calling board light in the light theme.",
+      "**Don't** use coral for anything that is not urgent, rejected, an error, or destructive; unread counters and \"new\" chips are ink.",
+      "**Don't** give categories colours; the tag stays neutral.",
+      "**Don't** box admin panels in cards; separate them with a strong top rule and space.",
+      "**Don't** set headings or labels in uppercase; capitals belong to the stamp.",
+      "**Don't** add hard offset shadows, gradient fills, or decorative blobs; depth is soft paper shadow only."
+    ]
+  }
+}

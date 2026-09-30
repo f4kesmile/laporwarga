@@ -1,0 +1,69 @@
+<?php
+
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\SecurityController;
+use Illuminate\Support\Facades\Route;
+
+// ---------- Publik ----------
+Route::get('/', LandingController::class)->name('home');
+Route::inertia('/offline', 'offline')->name('offline'); // halaman cadangan PWA saat tanpa koneksi
+
+// Login / daftar dengan Google. Rute login, daftar, lupa password, 2FA, dan passkey disediakan Fortify.
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])->name('google.redirect');
+    Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
+});
+
+// ---------- Sudah login ----------
+Route::middleware('auth')->group(function () {
+    // Arahkan ke halaman awal sesuai peran
+    Route::get('/dashboard', fn () => request()->user()->isAdmin()
+        ? to_route('admin.dashboard')
+        : to_route('reports.index'))->name('dashboard');
+
+    // Warga: CRUD laporan sendiri -> /laporan, /laporan/buat, /laporan/{report}, dst.
+    Route::resource('laporan', ReportController::class)
+        ->parameters(['laporan' => 'report'])
+        ->names('reports');
+
+    // Notifikasi
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifikasi/{id}', [NotificationController::class, 'show'])->name('notifications.show');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+
+    // Pengaturan akun
+    Route::redirect('/pengaturan', '/pengaturan/profil');
+    Route::get('/pengaturan/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::delete('/pengaturan/profil', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/pengaturan/keamanan', [SecurityController::class, 'edit'])
+        ->middleware('password.confirm')
+        ->name('security.edit');
+
+    // ---------- Admin (panel custom) ----------
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', AdminDashboardController::class)->name('dashboard');
+        Route::get('/laporan', [AdminReportController::class, 'index'])->name('reports.index');
+        Route::get('/laporan/ekspor', [AdminReportController::class, 'export'])->name('reports.export');
+        Route::get('/laporan/{report}', [AdminReportController::class, 'show'])->name('reports.show');
+        Route::put('/laporan/{report}', [AdminReportController::class, 'update'])->name('reports.update');
+        Route::post('/laporan/{report}/analisis-ulang', [AdminReportController::class, 'reanalyze'])->name('reports.reanalyze');
+
+        // Data master: kategori & pengguna, satu tampilan dengan panel admin
+        Route::resource('kategori', AdminCategoryController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['kategori' => 'category'])
+            ->names('categories');
+        Route::resource('pengguna', AdminUserController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['pengguna' => 'user'])
+            ->names('users');
+    });
+});

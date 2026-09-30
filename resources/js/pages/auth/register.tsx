@@ -1,0 +1,73 @@
+import { AuthHeading, Divider, GoogleButton } from '@/components/auth-parts';
+import { Button } from '@/components/ui/button';
+import { Field, Input } from '@/components/ui/field';
+import { Head, Link, useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+
+export default function Register({ googleEnabled }: { googleEnabled: boolean }) {
+    const form = useForm({ name: '', email: '', phone: '', password: '', password_confirmation: '' });
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.post(route('register.store'), { onFinish: () => form.reset('password', 'password_confirmation') });
+    };
+
+    const input = (name: keyof typeof form.data, props: Record<string, unknown>) =>
+        (f: { id: string; describedBy?: string; invalid: boolean }) => (
+            <Input
+                id={f.id}
+                describedBy={f.describedBy}
+                invalid={f.invalid}
+                name={name}
+                value={form.data[name]}
+                onChange={(e) => form.setData(name, e.target.value)}
+                {...props}
+            />
+        );
+
+    return (
+        <>
+            <Head title="Daftar" />
+            <AuthHeading title="Buat akun warga">
+                Sudah punya akun?{' '}
+                <Link href={route('login')} className="link">
+                    Masuk
+                </Link>
+            </AuthHeading>
+
+            {googleEnabled && (
+                <>
+                    <GoogleButton label="Daftar dengan Google" />
+                    <Divider>atau dengan email</Divider>
+                </>
+            )}
+
+            <form onSubmit={submit} className="space-y-6">
+                <Field label="Nama lengkap" error={form.errors.name}>
+                    {input('name', { required: true, autoFocus: true, autoComplete: 'name', maxLength: 100 })}
+                </Field>
+                <Field label="Email" error={form.errors.email}>
+                    {input('email', { type: 'email', required: true, autoComplete: 'email' })}
+                </Field>
+                <Field label="No. HP" optional error={form.errors.phone} hint="Dipakai petugas bila perlu konfirmasi lokasi.">
+                    {input('phone', { type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '08xxxxxxxxxx', pattern: '(\\+62|62|0)8[0-9]{7,12}' })}
+                </Field>
+                <div className="grid gap-6 sm:grid-cols-2">
+                    <Field label="Password" error={form.errors.password} hint="Minimal 8 karakter.">
+                        {input('password', { type: 'password', required: true, minLength: 8, autoComplete: 'new-password' })}
+                    </Field>
+                    <Field label="Ulangi password" error={form.errors.password_confirmation}>
+                        {input('password_confirmation', { type: 'password', required: true, minLength: 8, autoComplete: 'new-password' })}
+                    </Field>
+                </div>
+
+                <Button type="submit" size="lg" className="mt-2 w-full" loading={form.processing}>
+                    Daftar
+                </Button>
+                <p className="text-center text-[12px] leading-relaxed text-mute">
+                    Dengan mendaftar, Anda setuju laporan Anda diproses petugas kelurahan dan dianalisis AI untuk menentukan kategori.
+                </p>
+            </form>
+        </>
+    );
+}
