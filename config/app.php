@@ -123,4 +123,13 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Auto Migration Configurations (Custom for Render)
+    |--------------------------------------------------------------------------
+    */
+
+    'migration_enabled' => env('MIGRATION_ENABLED', false),
+    'migration_token' => env('MIGRATION_TOKEN', ''),
+
 ];

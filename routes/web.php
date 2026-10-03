@@ -15,6 +15,31 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', LandingController::class)->name('home');
 Route::inertia('/offline', 'offline')->name('offline'); // halaman cadangan PWA saat tanpa koneksi
 
+// FITUR MIGRASI RENDER JANGKA PANJANG (Diaktifkan via .env MIGRATION_ENABLED=true)
+if (config('app.migration_enabled')) {
+    Route::get('/setup-db-rahasia', function (\Illuminate\Http\Request $request) {
+        $validToken = config('app.migration_token');
+
+        abort_if(
+            empty($validToken) || $request->string('token')->toString() !== $validToken,
+            \Symfony\Component\HttpFoundation\Response::HTTP_NOT_FOUND,
+            'Not Found'
+        );
+
+        $withSeed = $request->boolean('seed');
+
+        \Illuminate\Support\Facades\Artisan::call('migrate', [
+            '--force' => true,
+            '--seed' => $withSeed,
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => $withSeed ? 'Database migrated and seeded!' : 'Database migrated successfully!',
+        ]);
+    });
+}
+
 // Login / daftar dengan Google. Rute login, daftar, lupa password, 2FA, dan passkey disediakan Fortify.
 Route::middleware('guest')->group(function () {
     Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])->name('google.redirect');
