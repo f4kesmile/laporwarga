@@ -1,11 +1,13 @@
 import { NotificationIcon } from '@/components/menus';
 import { EmptyState, PageHeader, Pagination } from '@/components/ui/misc';
 import { cn, formatDateTime, ticket, timeAgo } from '@/lib/utils';
-import type { NotificationItem, SimplePaginated } from '@/types';
-import { Head, Link } from '@inertiajs/react';
+import type { NotificationItem, SharedData, SimplePaginated } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { CheckCheck, ChevronRight } from 'lucide-react';
 
 export default function NotificationsIndex({ items: notifications }: { items: SimplePaginated<NotificationItem> }) {
+    const { auth } = usePage<SharedData>().props;
+    const isAdmin = auth.user?.role === 'admin';
     const hasUnread = notifications.data.some((n) => !n.read);
 
     return (
@@ -13,7 +15,11 @@ export default function NotificationsIndex({ items: notifications }: { items: Si
             <Head title="Notifikasi" />
             <PageHeader
                 title="Notifikasi"
-                description="Kabar setiap kali karcismu dipanggil, diubah statusnya, atau ditanggapi petugas."
+                description={
+                    isAdmin
+                        ? "Pemberitahuan setiap kali ada laporan warga baru yang masuk ke sistem."
+                        : "Kabar setiap kali karcismu dipanggil, diubah statusnya, atau ditanggapi petugas."
+                }
                 actions={
                     hasUnread && (
                         <Link
@@ -61,7 +67,14 @@ export default function NotificationsIndex({ items: notifications }: { items: Si
                 </>
             ) : (
                 <div className="mt-6">
-                    <EmptyState title="Belum ada notifikasi" description="Kami akan memberi tahu saat karcismu dipanggil atau ditanggapi petugas." />
+                    <EmptyState 
+                        title="Belum ada notifikasi" 
+                        description={
+                            isAdmin 
+                                ? "Belum ada laporan baru dari warga yang masuk ke sistem kelurahan saat ini." 
+                                : "Kami akan memberi tahu saat karcismu dipanggil atau ditanggapi petugas."
+                        } 
+                    />
                 </div>
             )}
         </>

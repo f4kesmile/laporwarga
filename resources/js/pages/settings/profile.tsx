@@ -11,6 +11,7 @@ import { useState, type FormEvent } from 'react';
 export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEmail: boolean; reportCount: number }) {
     const { auth } = usePage<SharedData>().props;
     const user = auth.user!;
+    const isAdmin = user.role === 'admin';
     const pwa = useInstallPrompt();
     const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -38,10 +39,25 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
     return (
         <>
             <Head title="Profil" />
-            <PageHeader title="Profil" description="Data kontak yang dilihat petugas saat menindaklanjuti laporanmu." />
+            <PageHeader 
+                title="Profil" 
+                description={
+                    isAdmin
+                        ? "Data pribadi dan informasi kontak Anda sebagai admin."
+                        : "Data kontak yang dilihat petugas saat menindaklanjuti laporanmu."
+                } 
+            />
             <SettingsNav />
 
-            <SettingsSection index="01" title="Informasi profil" description="Nama dan kontak yang terlihat oleh petugas kelurahan saat menindaklanjuti laporan Anda.">
+            <SettingsSection 
+                index="01" 
+                title="Informasi profil" 
+                description={
+                    isAdmin
+                        ? "Nama dan email yang digunakan untuk masuk ke sistem LaporWarga."
+                        : "Nama dan kontak yang terlihat oleh petugas kelurahan saat menindaklanjuti laporan Anda."
+                }
+            >
                 <form onSubmit={saveProfile} className="space-y-7">
                     <Field label="Nama lengkap" error={profile.errors.name}>
                         {(f) => <Input {...f} required autoComplete="name" value={profile.data.name} onChange={(e) => profile.setData('name', e.target.value)} />}
@@ -143,7 +159,11 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
                 danger
                 title="Hapus akun?"
                 confirmLabel="Hapus permanen"
-                description={`${reportCount} laporan beserta fotonya akan ikut terhapus. Tindakan ini tidak bisa dibatalkan.`}
+                description={
+                    isAdmin
+                        ? "Tindakan ini tidak bisa dibatalkan."
+                        : `${reportCount} laporan beserta fotonya akan ikut terhapus. Tindakan ini tidak bisa dibatalkan.`
+                }
             >
                 <Field label="Masukkan password untuk konfirmasi" error={destroy.errors.password}>
                     {(f) => <Input {...f} type="password" autoComplete="current-password" value={destroy.data.password} onChange={(e) => destroy.setData('password', e.target.value)} />}
