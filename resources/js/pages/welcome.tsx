@@ -310,7 +310,7 @@ export default function Welcome({ stats }: Props) {
                 <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-[14px] text-mute sm:px-6">
                     <Wordmark />
                     <p>
-                        © {new Date().getFullYear()} LaporWarga | Layanan
+                        © {new Date().getFullYear()} LaporWarga - Layanan
                         pengaduan warga kelurahan
                     </p>
                     <div className="flex items-center gap-5">

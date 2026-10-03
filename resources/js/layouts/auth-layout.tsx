@@ -63,7 +63,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                     </div>
                 </div>
                 <p className="text-center text-[13px] text-mute">
-                    © {new Date().getFullYear()} LaporWarga | layanan pengaduan
+                    © {new Date().getFullYear()} LaporWarga - layanan pengaduan
                     warga kelurahan
                 </p>
             </main>
