@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Route;
@@ -31,11 +32,11 @@ class AppServiceProvider extends ServiceProvider
         JsonResource::withoutWrapping();
 
         // Saat development, tangkap N+1 query & atribut yang salah ketik lebih awal
-        Model::preventLazyLoading(! $this->app->isProduction());
-        Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
+        Model::preventLazyLoading(! App::isProduction());
+        Model::preventSilentlyDiscardingAttributes(! App::isProduction());
 
         // Minimal 8 karakter; di production wajib huruf besar-kecil, angka, dan tidak pernah bocor
-        Password::defaults(fn () => $this->app->isProduction()
+        Password::defaults(fn () => App::isProduction()
             ? Password::min(8)->mixedCase()->numbers()->uncompromised()
             : Password::min(8));
 
