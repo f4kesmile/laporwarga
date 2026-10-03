@@ -5,12 +5,11 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Validasi form buat/ubah laporan oleh warga. */
 class ReportRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // otorisasi ditangani ReportPolicy di controller
+        return true;
     }
 
     /**
@@ -22,7 +21,7 @@ class ReportRequest extends FormRequest
             'title' => ['required', 'string', 'min:5', 'max:150'],
             'content' => ['required', 'string', 'min:15', 'max:3000'],
             'location' => ['nullable', 'string', 'max:150'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'], // maks. 2 MB
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_photo' => ['sometimes', 'boolean'],
         ];
     }

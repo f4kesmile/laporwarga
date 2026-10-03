@@ -15,6 +15,10 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Disk foto laporan. Lokal: 'public'. Hosting serverless (Vercel): 's3' (mis. Cloudflare R2),
+    // karena folder storage di server tidak permanen.
+    'media' => env('MEDIA_DISK', 'public'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

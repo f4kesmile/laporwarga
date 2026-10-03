@@ -15,12 +15,10 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** CRUD laporan milik warga yang sedang login. */
 class ReportController extends Controller
 {
     public function index(Request $request): Response|RedirectResponse
     {
-        // Petugas tidak punya "karcis sendiri": arahkan ke daftar semua laporan
         if ($request->user()->isAdmin()) {
             return to_route('admin.reports.index');
         }
@@ -37,7 +35,6 @@ class ReportController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        // Contoh hasil: ['menunggu' => 1, 'diproses' => 1, 'selesai' => 2]
         $counts = $request->user()->reports()
             ->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
@@ -89,12 +86,11 @@ class ReportController extends Controller
         $data = $request->safe()->only(['title', 'content', 'location']);
 
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('reports', 'public');
+            $data['photo'] = $request->file('photo')->store('reports', Report::photoDisk());
         }
 
         $report = $request->user()->reports()->create($data);
 
-        // Analisis AI berjalan setelah respons terkirim, warga tidak perlu menunggu.
         ClassifyReport::dispatch($report, notifyAdmins: true)->afterResponse();
 
         return to_route('reports.show', $report)
@@ -103,7 +99,6 @@ class ReportController extends Controller
 
     public function show(Request $request, Report $report): Response|RedirectResponse
     {
-        // Tautan karcis yang dibuka petugas langsung menuju halaman tindak lanjut
         if ($request->user()->isAdmin()) {
             return to_route('admin.reports.show', $report);
         }
@@ -134,14 +129,13 @@ class ReportController extends Controller
 
         if ($request->hasFile('photo') || $request->boolean('remove_photo')) {
             if ($report->photo) {
-                Storage::disk('public')->delete($report->photo);
+                Storage::disk(Report::photoDisk())->delete($report->photo);
             }
-            $data['photo'] = $request->file('photo')?->store('reports', 'public');
+            $data['photo'] = $request->file('photo')?->store('reports', Report::photoDisk());
         }
 
         $report->update($data + ['ai_status' => AiStatus::Pending]);
 
-        // Isi laporan berubah, jadi dianalisis ulang
         ClassifyReport::dispatch($report)->afterResponse();
 
         return to_route('reports.show', $report)->with('success', 'Laporan berhasil diperbarui.');
@@ -151,7 +145,7 @@ class ReportController extends Controller
     {
         $this->authorize('delete', $report);
 
-        $report->delete(); // foto ikut terhapus lewat event model
+        $report->delete();
 
         return to_route('reports.index')->with('success', 'Laporan berhasil dihapus.');
     }

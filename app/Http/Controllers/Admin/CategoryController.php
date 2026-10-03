@@ -58,7 +58,6 @@ class CategoryController extends Controller
         }
 
         $moved = DB::transaction(function () use ($category) {
-            // Laporan tidak ikut hilang: dipindah ke "Lainnya" agar tetap terlihat di antrean.
             $fallback = Category::firstOrCreate(['slug' => self::FALLBACK], ['name' => 'Lainnya']);
             $moved = Report::where('category_id', $category->id)->update(['category_id' => $fallback->id]);
             $category->delete();

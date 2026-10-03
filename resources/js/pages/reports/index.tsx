@@ -101,7 +101,6 @@ export default function ReportsIndex({ reports, counts, filters, queueAhead }: P
                 </section>
             )}
 
-            {/* Filter & cari */}
             <div className="mt-10 flex flex-wrap items-center gap-3">
                 <div className="flex flex-wrap gap-1.5">
                     {tabs.map((tab) => {

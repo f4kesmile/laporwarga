@@ -32,7 +32,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
-            'password' => 'hashed', // otomatis di-hash (bcrypt) saat disimpan
+            'password' => 'hashed',
             'role' => UserRole::class,
         ];
     }

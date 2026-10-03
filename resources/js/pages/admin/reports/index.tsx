@@ -60,7 +60,6 @@ export default function AdminReportsIndex({ reports, filters, categories }: Prop
                 }
             />
 
-            {/* Filter */}
             <div className="mt-6 grid gap-2.5 md:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))_auto]">
                 <label className="relative md:col-span-2 xl:col-span-1">
                     <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-mute" />

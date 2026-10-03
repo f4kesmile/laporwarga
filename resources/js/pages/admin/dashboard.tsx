@@ -130,7 +130,7 @@ export default function AdminDashboard({ stats, urgentQueue, activity, byCategor
                 )}
             </section>
 
-            {/* Komposisi status: satu bar, bukan deretan kotak angka */}
+            {/* Komposisi status dalam satu bar */}
             <section aria-label="Komposisi status" className="mt-8 border-t border-line-strong pt-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 className="text-[18px] font-bold">

@@ -103,9 +103,6 @@ export function StatusRail({ status }: { status: ReportStatus }) {
     );
 }
 
-/** Dipertahankan untuk kompatibilitas: kini memakai rel status. */
-export const StatusStepper = StatusRail;
-
 /** Riwayat perubahan status beserta waktunya. */
 export function StatusTimeline({ report }: { report: Report }) {
     const labels = useEnumLabels();

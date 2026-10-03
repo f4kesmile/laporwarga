@@ -3,7 +3,7 @@ import { Link, type InertiaLinkProps } from '@inertiajs/react';
 import { ChevronRight, LoaderCircle } from 'lucide-react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type Variant = 'primary' | 'signal' | 'dark' | 'secondary' | 'outline' | 'ghost' | 'danger';
+type Variant = 'primary' | 'dark' | 'secondary' | 'outline' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 /* Tombol mesin karcis: sudut membulat, bayangan bawah tipis agar terasa bisa ditekan */
@@ -12,7 +12,6 @@ const base =
 
 const variants: Record<Variant, string> = {
     primary: 'bg-accent text-accent-ink shadow-[0_2px_6px_-2px_rgb(91_50_224/0.45)] hover:bg-accent-hover active:shadow-none',
-    signal: 'bg-accent text-accent-ink shadow-[0_2px_6px_-2px_rgb(91_50_224/0.45)] hover:bg-accent-hover active:shadow-none',
     dark: 'bg-ink text-paper hover:opacity-90',
     secondary: 'bg-paper-2 text-ink hover:bg-paper-3',
     outline: 'bg-surface text-ink ring-1 ring-line-strong hover:ring-ink/40',

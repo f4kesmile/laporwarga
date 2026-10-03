@@ -20,7 +20,6 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** Pengelolaan semua laporan oleh admin kelurahan. */
 class ReportController extends Controller
 {
     public function index(Request $request): Response
@@ -32,7 +31,7 @@ class ReportController extends Controller
             ->orderByUrgency()
             ->latest()
             ->paginate(10)
-            ->withQueryString(); // filter tetap terbawa saat pindah halaman
+            ->withQueryString();
 
         return Inertia::render('admin/reports/index', [
             'reports' => ReportResource::collection($reports),

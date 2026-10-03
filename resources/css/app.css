@@ -49,7 +49,7 @@
     --c-board-lit: #b8a5ff;
     --c-board-line: #2d2940;
 
-    /* Grafik (divalidasi skill dataviz terhadap permukaan tiap tema) */
+    /* Grafik: amber & teal, kontras cukup di kedua tema */
     --c-chart-1: #b25e00;
     --c-chart-2: #1f6f9e;
 
@@ -103,7 +103,7 @@
     --font-display: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-    /* Nama token dipertahankan agar seluruh komponen ikut berganti tema */
+    /* Utilitas Tailwind (bg-surface, text-ink, ...) membaca variabel di atas, jadi ikut berganti tema */
     --color-paper: var(--c-bg);
     --color-surface: var(--c-surface);
     --color-paper-2: var(--c-surface-2);

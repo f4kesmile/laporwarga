@@ -23,7 +23,6 @@ class LandingController extends Controller
                 'resolved' => $resolved,
                 'in_progress' => Report::where('status', ReportStatus::Diproses)->count(),
                 'resolved_rate' => $total > 0 ? (int) round($resolved / $total * 100) : 0,
-                // Simpan array biasa: cache Laravel 13 menolak unserialize objek (Collection)
                 'categories' => Category::withCount('reports')->orderBy('id')->get()
                     ->map(fn (Category $category) => ['name' => $category->name, 'total' => $category->reports_count])
                     ->all(),

@@ -12,7 +12,6 @@ use Laravel\Socialite\Facades\Socialite;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirect;
 use Throwable;
 
-/** Login / daftar dengan akun Google (Laravel Socialite). */
 class GoogleController extends Controller
 {
     public function redirect(): SymfonyRedirect
@@ -36,7 +35,6 @@ class GoogleController extends Controller
             ?? User::where('email', $google->getEmail())->first();
 
         if ($user) {
-            // Hubungkan akun lama dengan Google
             $user->forceFill([
                 'google_id' => $google->getId(),
                 'avatar' => $google->getAvatar(),
@@ -49,7 +47,9 @@ class GoogleController extends Controller
                 'google_id' => $google->getId(),
                 'avatar' => $google->getAvatar(),
                 'role' => UserRole::Warga,
-                'password' => Str::password(32), // tidak dipakai; bisa diganti lewat "lupa password"
+                // Kolom password wajib terisi. Diisi acak (tak diketahui siapa pun); pengguna tetap masuk
+                // lewat Google, atau membuat password sendiri melalui "Lupa password".
+                'password' => Str::password(32),
                 'email_verified_at' => now(),
             ]);
         }

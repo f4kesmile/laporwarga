@@ -6,9 +6,9 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
 
 /*
- * Warna seri diambil dari token tema (--c-chart-1/2), divalidasi skill dataviz:
- * terang amber #B25E00 / teal #1F6F9E, gelap #C27A26 / #4E9CCB — semua cek lulus.
- * Ungu sengaja tidak dipakai: ungu dicadangkan untuk cap stempel & aksi utama.
+ * Warna seri dari token tema (--c-chart-1/2): amber dan teal, kontras cukup di tema terang
+ * maupun gelap dan tetap terbedakan oleh penderita buta warna. Ungu tidak dipakai karena
+ * dicadangkan untuk cap status dan tombol utama.
  */
 const SERIES = [
     { key: 'masuk', label: 'Laporan masuk', color: 'var(--c-chart-1)' },

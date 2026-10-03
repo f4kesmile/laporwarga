@@ -8,7 +8,6 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** Validasi form tindak lanjut laporan oleh admin. */
 class UpdateReportRequest extends FormRequest
 {
     public function authorize(): bool

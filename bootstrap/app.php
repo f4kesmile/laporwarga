@@ -22,10 +22,12 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        // Alias 'admin' dipakai di routes/web.php
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
         ]);
+
+        // Di hosting seperti Vercel, request datang lewat proxy: baca skema HTTPS dari header proxy
+        $middleware->trustProxies(at: '*');
 
         // Tamu diarahkan ke login, user yang sudah login diarahkan ke dashboard sesuai peran
         $middleware->redirectGuestsTo(fn () => route('login'));
@@ -46,7 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $handled[] = 500;
             }
 
-            if (in_array($status, $handled, true) && ! $request->is('livewire*')) {
+            if (in_array($status, $handled, true)) {
                 return Inertia::render('error', [
                     'status' => $status,
                     // Pesan bawaan Laravel berbahasa Inggris tidak ditampilkan ke pengguna

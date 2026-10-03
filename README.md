@@ -1,123 +1,151 @@
-# LaporWarga — Sistem Pengaduan Warga Berbasis AI
+# LaporWarga
 
-Aplikasi Laravel untuk tugas Pemrograman Framework. Warga mengirim laporan dengan bahasa
-sehari-hari, lalu AI (Gemini API) otomatis menentukan **kategori**, **tingkat urgensi**, dan
-**ringkasan** laporan. Admin kelurahan mengelola status dan memberi tanggapan.
+**Sistem pengaduan warga berbasis AI.** Warga melapor dengan bahasa sehari-hari, AI memilah kategori dan urgensinya, lalu petugas kelurahan menindaklanjuti mulai dari yang paling mendesak.
 
-Teknologi: Laravel 12/13 · Blade · Tailwind CSS (CDN, tanpa npm) · MySQL · Gemini API.
+![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![Inertia v3](https://img.shields.io/badge/Inertia-v3-9553E9)
+![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-60_passing-2E7D32)
 
----
+![Landing page LaporWarga](docs/images/landing.jpg)
 
-## 1. Yang perlu disiapkan
+## Latar belakang
 
-- PHP 8.2 atau lebih baru dan Composer (paling mudah pakai **Laragon** atau **XAMPP**)
-- MySQL (sudah ada di Laragon/XAMPP)
-- API key Gemini gratis: buka https://aistudio.google.com/apikey lalu klik *Create API key*
+Di banyak kelurahan, pengaduan warga masih disampaikan lewat grup WhatsApp atau lisan ke RT/RW. Laporan tidak tercatat, warga tidak tahu statusnya, dan petugas harus memilah semuanya secara manual.
 
-## 2. Instalasi (±10 menit)
+LaporWarga memperlakukan setiap laporan seperti **karcis antrean bernomor** (misalnya `LW-0013`). Warga cukup menulis judul dan ceritanya. Google Gemini lalu menentukan kategori, tingkat urgensi, dan ringkasan. Petugas melihat laporan di papan panggilan yang diurutkan dari yang paling mendesak.
+
+## Fitur
+
+**Warga**
+- Daftar dan masuk dengan email, Google, passkey (sidik jari/Face ID), serta verifikasi dua langkah (2FA)
+- Membuat laporan dengan foto; draf tersimpan otomatis di perangkat
+- Memantau status, riwayat, posisi antrean, dan tanggapan petugas
+- Notifikasi di aplikasi dan email saat laporan ditanggapi
+- Bisa dipasang di HP (PWA), mendukung mode terang dan gelap
+
+**Petugas (admin)**
+- Papan panggilan: antrean mendesak, statistik, dan grafik 30 hari
+- Daftar semua laporan dengan filter, pencarian, dan ekspor CSV
+- Tindak lanjut: ubah status, koreksi hasil AI, templat balasan, analisis ulang
+- Kelola kategori dan akun pengguna
+
+**AI**
+- Klasifikasi kategori, urgensi, dan ringkasan dengan Gemini *structured output* (JSON schema)
+- Berjalan setelah respons terkirim, jadi warga tidak menunggu
+- Laporan tetap tersimpan jika AI gagal, dan bisa dianalisis ulang
+
+<table>
+  <tr>
+    <td><img src="docs/images/warga-index-m.jpg" alt="Karcis saya" width="220"></td>
+    <td><img src="docs/images/warga-create-m.jpg" alt="Buat laporan" width="220"></td>
+    <td><img src="docs/images/warga-show-m.jpg" alt="Detail karcis" width="220"></td>
+  </tr>
+</table>
+
+![Papan panggilan admin](docs/images/admin-dashboard.jpg)
+
+## Teknologi
+
+| Lapisan | Teknologi |
+| --- | --- |
+| Backend | Laravel 13, PHP 8.3+, Eloquent ORM |
+| Frontend | React 19, TypeScript, Inertia.js v3, Tailwind CSS v4, Vite |
+| Autentikasi | Laravel Fortify (2FA, passkey, verifikasi email), Laravel Socialite (Google) |
+| AI | Google Gemini API |
+| Database | MySQL (lokal), PostgreSQL / Neon (production) |
+| Lainnya | Recharts, Motion, vite-plugin-pwa, Ziggy |
+
+## Memulai
+
+### Prasyarat
+- PHP 8.3+ dengan ekstensi `zip`, `pdo_mysql` (dan `pdo_pgsql` untuk Neon)
+- Composer 2
+- Node.js 20+
+- MySQL 8 (misalnya lewat [Laragon](https://laragon.org))
+
+### Instalasi
 
 ```bash
-# 1. Buat proyek Laravel baru
-composer create-project laravel/laravel laporwarga
+git clone <url-repo> laporwarga
 cd laporwarga
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
 ```
 
-2. **Salin semua isi folder zip ini ke dalam folder `laporwarga`**. Jika ditanya, pilih
-   *Replace/Timpa*. File bawaan Laravel yang memang sengaja ditimpa:
-   `bootstrap/app.php`, `routes/web.php`, `app/Models/User.php`,
-   `database/factories/UserFactory.php`, `database/seeders/DatabaseSeeder.php`.
-
-3. Buat database kosong bernama `laporwarga` di phpMyAdmin / HeidiSQL.
-
-4. Ubah file `.env`:
-
-```env
-APP_NAME=LaporWarga
-APP_LOCALE=id
-APP_FAKER_LOCALE=id_ID
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=laporwarga
-DB_USERNAME=root
-DB_PASSWORD=
-
-GEMINI_API_KEY=isi_api_key_kamu_di_sini
-GEMINI_MODEL=gemini-3.5-flash
-AI_TIMEOUT=15
-```
-
-> Tidak mau repot MySQL? Biarkan `DB_CONNECTION=sqlite` (bawaan Laravel). Aplikasi ini
-> berjalan di MySQL maupun SQLite.
+Buat database `laporwarga` di MySQL, lalu isi `GEMINI_API_KEY` di `.env` (buat gratis di [Google AI Studio](https://aistudio.google.com/apikey)).
 
 ```bash
-# 5. Buat tabel + isi data contoh
-php artisan migrate:fresh --seed
-
-# 6. Supaya foto laporan bisa ditampilkan
+php artisan migrate --seed
 php artisan storage:link
-
-# 7. Jalankan
+npm run build
 php artisan serve
 ```
 
-Buka http://127.0.0.1:8000
+Buka `http://localhost:8000`. Untuk pengembangan, jalankan `npm run dev` bersama `php artisan serve` agar perubahan tampilan langsung terlihat.
+
+### Akun demo
 
 | Peran | Email | Password |
 | --- | --- | --- |
-| Admin | admin@demo.test | password |
-| Warga | warga@demo.test | password |
+| Admin | `admin@demo.test` | `password` |
+| Warga | `warga@demo.test` | `password` |
 
-## 3. Cara mencoba fitur AI
+Akun demo hanya untuk lingkungan lokal. Di production, buat admin dengan `php artisan app:create-admin`.
 
-1. Login sebagai warga, klik **Buat laporan baru**.
-2. Tulis misalnya: *"Kabel listrik PLN menjuntai rendah di depan rumah no. 12, anak-anak sering main di situ."*
-3. Kirim. Halaman detail akan menampilkan kategori (Listrik & Penerangan), urgensi (Tinggi), dan ringkasan dari AI.
-4. Login sebagai admin: laporan tadi muncul paling atas karena urgensinya tinggi.
+## Konfigurasi
 
-Jika hasil AI "Belum dianalisis", buka `storage/logs/laravel.log` untuk melihat penyebabnya
-(biasanya API key salah, nama model berubah, atau tidak ada internet). Nama model terbaru bisa
-dicek di https://ai.google.dev/gemini-api/docs/models lalu ganti `GEMINI_MODEL` di `.env`.
-Setelah mengubah `.env`, jalankan `php artisan config:clear`.
+| Variabel | Keterangan |
+| --- | --- |
+| `GEMINI_API_KEY` | Kunci Gemini. Tanpa ini laporan berstatus "Belum dianalisis". |
+| `GEMINI_MODEL` | Model Gemini, bawaan `gemini-flash-latest`. |
+| `AI_TIMEOUT` | Batas tunggu jawaban AI dalam detik, bawaan `15`. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opsional, mengaktifkan login Google. |
+| `MEDIA_DISK` | Penyimpanan foto: `public` (lokal) atau `s3` (Supabase Storage / Cloudflare R2). |
+| `MAIL_MAILER` | Bawaan `log` (email ditulis ke `storage/logs`). Isi `MAIL_*` untuk mengirim sungguhan. |
 
-## 4. Peta kode (untuk presentasi)
+## Pengujian
 
-| Bagian MVC | File | Fungsi |
-| --- | --- | --- |
-| Route | `routes/web.php` | Daftar URL, grup `auth` dan `admin` |
-| Middleware | `app/Http/Middleware/EnsureUserIsAdmin.php` | Menolak non-admin dari `/admin/*` |
-| Controller | `app/Http/Controllers/Auth/AuthController.php` | Login, register, logout |
-| Controller | `app/Http/Controllers/ReportController.php` | CRUD laporan milik warga |
-| Controller | `app/Http/Controllers/Admin/ReportController.php` | Daftar + filter, ubah status, tanggapan, analisis ulang |
-| Service (AI) | `app/Services/AiClassifier.php` | Kirim teks ke Gemini, terima JSON, simpan hasil |
-| Model | `app/Models/*.php` | `User`, `Category`, `Report`, `ReportResponse` + relasi Eloquent |
-| Migration | `database/migrations/2026_09_29_*` | Struktur tabel |
-| Seeder/Factory | `database/seeders`, `database/factories` | Akun demo, 6 kategori, 20 laporan contoh |
-| View | `resources/views/**` | Blade + Tailwind, sesuai mockup |
+```bash
+php artisan test
+```
 
-Relasi Eloquent:
+60 tes fitur mencakup autentikasi, CRUD dan hak akses laporan, klasifikasi AI (dengan `Http::fake`), tindak lanjut admin, kelola kategori dan pengguna, serta ekspor CSV. Tes berjalan di SQLite (bawaan) dan juga lulus di PostgreSQL.
 
-- `User` hasMany `Report` — `Report` belongsTo `User`
-- `Category` hasMany `Report` — `Report` belongsTo `Category`
-- `Report` hasMany `ReportResponse` — `ReportResponse` belongsTo `Report` dan `User`
+## Struktur proyek
 
-Alur fitur AI (`ReportController@store`):
+```
+app/
+├── Enums/            Status, urgensi, status AI, peran
+├── Http/Controllers/ Controller warga, Admin/, Auth/, Settings/
+├── Http/Requests/    Validasi form
+├── Jobs/             ClassifyReport: menjalankan AI di latar belakang
+├── Models/           User, Report, Category, ReportResponse, ReportStatusHistory
+├── Notifications/    Notifikasi ke warga dan admin
+├── Policies/         ReportPolicy: aturan hak akses laporan
+└── Services/         AiClassifier: integrasi Gemini
+resources/js/
+├── pages/            Halaman React (View)
+├── components/       Komponen tampilan
+└── layouts/          Kerangka halaman warga, admin, autentikasi
+routes/web.php        Semua rute aplikasi
+tests/Feature/        Tes otomatis
+```
 
-1. Validasi input → simpan laporan (`ai_status = pending`)
-2. `AiClassifier::classify()` mengirim prompt + daftar kategori ke Gemini lewat `Http::post()`
-3. Gemini menjawab JSON `{"kategori", "urgensi", "ringkasan"}`
-4. Service memvalidasi JSON, mencocokkan nama kategori ke `category_id`, lalu `update()` laporan
-5. Jika gagal/timeout → `ai_status = failed`, laporan tetap aman, admin bisa klik **Analisis ulang**
+## Deploy
 
-## 5. Checklist progres 50% (sebelum UTS)
+Panduan lengkap deploy ke **Vercel** dengan database **Neon** ada di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-- [ ] Login, register, logout berjalan
-- [ ] Middleware admin menolak warga yang membuka `/admin/laporan`
-- [ ] Warga bisa tambah, lihat, edit, hapus laporan (+ upload foto)
-- [ ] Admin bisa melihat semua laporan, memfilter, mengubah status, memberi tanggapan
-- [ ] Migration + seeder berjalan tanpa error (`php artisan migrate:fresh --seed`)
+## Dokumentasi
 
-Fitur AI sudah ikut di kode ini. Jika ingin bertahap sesuai jadwal, fitur AI bisa
-ditunjukkan setelah UTS; tanpa API key aplikasi tetap berjalan (hasil AI tampil
-"Belum dianalisis").
+- `Analisis Sistem - LaporWarga Sistem Pengaduan Warga Berbasis AI.docx`: analisis kebutuhan dan rancangan sistem
+- `Panduan Teknis LaporWarga.docx`: tutorial, routing, dan penjelasan kode
+- `Mockup UI LaporWarga.pdf`: rancangan antarmuka
+- `DESIGN.md`: sistem desain "Karcis Antrean"
+
+## Penulis
+
+**Adhim Awalul Khakim**, proyek mata kuliah Pemrograman Framework, 2026.

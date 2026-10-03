@@ -13,7 +13,6 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Kelola akun warga dan petugas dari panel admin. */
 class UserController extends Controller
 {
     public function index(Request $request): Response
@@ -25,9 +24,9 @@ class UserController extends Controller
 
         $users = User::withCount('reports')
             ->when($filters['search'] ?? null, fn ($query, string $search) => $query->where(fn ($q) => $q
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%")))
+                ->whereLike('name', "%{$search}%")
+                ->orWhereLike('email', "%{$search}%")
+                ->orWhereLike('phone', "%{$search}%")))
             ->when($filters['role'] ?? null, fn ($query, string $role) => $query->where('role', $role))
             ->latest()
             ->paginate(12)
@@ -64,7 +63,6 @@ class UserController extends Controller
         $data = $request->validated();
 
         $user = User::create(Arr::except($data, 'email_verified'));
-        // Akun yang dibuat petugas dianggap sudah terverifikasi kecuali dicentang sebaliknya.
         $user->forceFill(['email_verified_at' => ($data['email_verified'] ?? true) ? now() : null])->save();
 
         return back()->with('success', "Akun {$user->name} dibuat.");
@@ -75,7 +73,7 @@ class UserController extends Controller
         $data = $request->validated();
 
         if ($user->is($request->user())) {
-            unset($data['role']); // admin tidak bisa menurunkan perannya sendiri
+            unset($data['role']);
         }
         if (blank($data['password'] ?? null)) {
             unset($data['password']);

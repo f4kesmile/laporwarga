@@ -53,7 +53,7 @@ class AiClassifier
                         'responseSchema' => $this->responseSchema($categories),
                     ],
                 ])
-                ->throw(); // lempar exception jika status HTTP 4xx/5xx
+                ->throw();
 
             $result = $this->parseResult($response->json('candidates.0.content.parts.0.text'));
 
@@ -139,7 +139,6 @@ class AiClassifier
      */
     private function parseResult(?string $text): array
     {
-        // Jaga-jaga jika model membungkus JSON dengan ```json ... ```
         $clean = trim(preg_replace('/^```(json)?|```$/m', '', (string) $text));
         $data = json_decode($clean, true);
 

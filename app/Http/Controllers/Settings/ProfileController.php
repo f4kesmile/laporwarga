@@ -32,7 +32,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         Auth::logout();
-        $user->reports->each->delete(); // hapus foto laporan dari storage
+        $user->reports->each->delete();
         $user->delete();
 
         $request->session()->invalidate();

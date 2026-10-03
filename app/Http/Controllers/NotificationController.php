@@ -8,7 +8,6 @@ use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Kotak notifikasi (perubahan status, tanggapan petugas, laporan baru untuk admin). */
 class NotificationController extends Controller
 {
     public function index(Request $request): Response

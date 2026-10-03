@@ -8,7 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Str;
 
 /**
- * Bentuk data laporan yang dikirim ke halaman React.
+ * Data laporan untuk halaman React. Kontak pelapor hanya disertakan untuk admin.
  *
  * @mixin Report
  */

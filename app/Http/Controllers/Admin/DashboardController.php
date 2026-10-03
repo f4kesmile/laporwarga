@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Dashboard statistik laporan untuk admin kelurahan (F-08). */
 class DashboardController extends Controller
 {
     public function __invoke(): Response
@@ -60,7 +59,6 @@ class DashboardController extends Controller
                     'actor' => $history->user?->name,
                     'created_at' => $history->created_at->toIso8601String(),
                 ]),
-            // Grafik dimuat setelah halaman tampil (deferred props)
             'byCategory' => Inertia::defer(fn () => $this->byCategory(), 'charts'),
             'byUrgency' => Inertia::defer(fn () => $this->byUrgency(), 'charts'),
             'trend' => Inertia::defer(fn () => $this->trend(), 'charts'),

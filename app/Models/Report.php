@@ -40,7 +40,6 @@ class Report extends Model
 
     protected static function booted(): void
     {
-        // Setiap laporan baru langsung punya entri pertama di timeline status
         static::created(function (Report $report) {
             $report->statusHistories()->create([
                 'user_id' => $report->user_id,
@@ -51,12 +50,10 @@ class Report extends Model
 
         static::deleted(function (Report $report) {
             if ($report->photo) {
-                Storage::disk('public')->delete($report->photo);
+                Storage::disk(self::photoDisk())->delete($report->photo);
             }
         });
     }
-
-    // ---------- Relasi ----------
 
     public function user(): BelongsTo
     {
@@ -77,8 +74,6 @@ class Report extends Model
     {
         return $this->hasMany(ReportStatusHistory::class)->oldest()->orderBy('id');
     }
-
-    // ---------- Aturan bisnis ----------
 
     /** Warga hanya boleh mengedit/menghapus laporan yang belum diproses. */
     public function isEditable(): bool
@@ -111,15 +106,18 @@ class Report extends Model
         return true;
     }
 
-    protected function photoUrl(): Attribute
+    public static function photoDisk(): string
     {
-        return Attribute::get(fn () => $this->photo ? Storage::disk('public')->url($this->photo) : null);
+        return config('filesystems.media');
     }
 
-    // ---------- Query scope ----------
+    protected function photoUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->photo ? Storage::disk(self::photoDisk())->url($this->photo) : null);
+    }
 
     /**
-     * Filter daftar laporan: ?search=&category=&status=&urgency=&ai_status=
+     * Filter dari query string: search, category, status, urgency, ai_status.
      *
      * @param  array<string, mixed>  $filters
      */
@@ -128,9 +126,9 @@ class Report extends Model
         return $query
             ->when($filters['search'] ?? null, function (Builder $query, string $search) {
                 $query->where(function (Builder $query) use ($search) {
-                    $query->where('title', 'like', "%{$search}%")
-                        ->orWhere('location', 'like', "%{$search}%")
-                        ->orWhereHas('user', fn (Builder $user) => $user->where('name', 'like', "%{$search}%"));
+                    $query->whereLike('title', "%{$search}%")
+                        ->orWhereLike('location', "%{$search}%")
+                        ->orWhereHas('user', fn (Builder $user) => $user->whereLike('name', "%{$search}%"));
                 });
             })
             ->when($filters['category'] ?? null, fn (Builder $query, $id) => $query->where('category_id', $id))
@@ -139,7 +137,7 @@ class Report extends Model
             ->when($filters['ai_status'] ?? null, fn (Builder $query, $aiStatus) => $query->where('ai_status', $aiStatus));
     }
 
-    /** Urutkan tinggi -> sedang -> rendah -> belum dianalisis. Berjalan di MySQL dan SQLite. */
+    /** Urutkan tinggi -> sedang -> rendah -> belum dianalisis. SQL standar: MySQL, PostgreSQL, SQLite. */
     public function scopeOrderByUrgency(Builder $query): Builder
     {
         return $query->orderByRaw(

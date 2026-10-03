@@ -15,8 +15,6 @@ class CreateNewUser implements CreatesNewUsers
     use PasswordValidationRules;
 
     /**
-     * Validate and create a newly registered user.
-     *
      * @param  array<string, string>  $input
      *
      * @throws ValidationException
@@ -45,7 +43,7 @@ class CreateNewUser implements CreatesNewUsers
             'name' => $input['name'],
             'email' => $input['email'],
             'phone' => $input['phone'] ?? null,
-            'password' => $input['password'], // di-hash otomatis oleh cast 'hashed'
+            'password' => $input['password'],
             'role' => UserRole::Warga,
         ]);
     }

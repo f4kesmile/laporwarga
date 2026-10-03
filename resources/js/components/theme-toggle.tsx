@@ -8,7 +8,6 @@ const OPTIONS: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
     { value: "system", label: "Sistem", icon: Monitor },
 ];
 
-/** Pemilih tema tiga posisi. `compact` hanya menampilkan ikon. */
 export function ThemeToggle({
     compact,
     className,

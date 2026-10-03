@@ -12,8 +12,6 @@ use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 {
     /**
-     * Validate and update the given user's profile information.
-     *
      * @param  array<string, string>  $input
      *
      * @throws ValidationException
@@ -50,7 +48,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
     }
 
     /**
-     * Update the given verified user's profile information.
+     * Email berubah: status verifikasi direset dan tautan verifikasi baru dikirim.
      *
      * @param  array<string, string>  $input
      */

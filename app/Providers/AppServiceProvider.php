@@ -25,12 +25,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // URL resource berbahasa Indonesia: /laporan/buat, /laporan/{id}/ubah
         Route::resourceVerbs(['create' => 'buat', 'edit' => 'ubah']);
 
         Carbon::setLocale(config('app.locale'));
-
-        // Props Inertia berisi objek langsung, bukan dibungkus { data: ... }
         JsonResource::withoutWrapping();
 
         // Saat development, tangkap N+1 query & atribut yang salah ketik lebih awal

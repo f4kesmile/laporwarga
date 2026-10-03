@@ -67,7 +67,6 @@ export default function ReportsShow({ report }: { report: Report }) {
                         }
                     />
 
-                    {/* Tanggapan petugas */}
                     <section>
                         <h2 className="text-[20px] font-bold">
                             Tanggapan petugas <span className="font-mono text-mute">{report.responses?.length ?? 0}</span>

@@ -9,7 +9,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /** Halaman depan publik. */
-class ExampleTest extends TestCase
+class LandingPageTest extends TestCase
 {
     use RefreshDatabase;
 
