@@ -6,12 +6,14 @@ import { formatDate, timeAgo } from '@/lib/utils';
 import { Head, router, useForm } from '@inertiajs/react';
 import { usePasskeyRegister } from '@laravel/passkeys/react';
 import { Copy, Fingerprint, KeyRound, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
+import { GoogleMark } from '@/components/auth-parts';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 
 interface Props {
     twoFactorEnabled: boolean;
     twoFactorPending: boolean;
+    google: { enabled: boolean; linked: boolean; email: string | null; canDisconnect: boolean };
     passkeysEnabled: boolean;
     passkeys: { id: number; name: string; created_at: string | null; last_used_at: string | null }[];
 }
@@ -192,11 +194,13 @@ function Passkeys({ passkeys }: { passkeys: Props['passkeys'] }) {
     );
 }
 
-export default function Security({ twoFactorEnabled, twoFactorPending, passkeysEnabled, passkeys }: Props) {
+export default function Security({ twoFactorEnabled, twoFactorPending, google, passkeysEnabled, passkeys }: Props) {
     const [disabling, setDisabling] = useState(false);
+    const [disconnecting, setDisconnecting] = useState(false);
 
     const enable = () => router.post(route('two-factor.enable'), {}, { preserveScroll: true });
     const disable = () => router.delete(route('two-factor.disable'), { preserveScroll: true, onFinish: () => setDisabling(false) });
+    const disconnectGoogle = () => router.delete(route('google.disconnect'), { preserveScroll: true, onFinish: () => setDisconnecting(false) });
 
     return (
         <>
@@ -237,6 +241,47 @@ export default function Security({ twoFactorEnabled, twoFactorPending, passkeysE
                     <Passkeys passkeys={passkeys} />
                 </SettingsSection>
             )}
+
+            {google.enabled && (
+                <SettingsSection
+                    index="03"
+                    title="Masuk dengan Google"
+                    description="Hubungkan akun Google agar bisa masuk dengan satu ketukan. Akun tidak pernah ditautkan otomatis: hanya Anda, setelah masuk dengan password, yang bisa menghubungkannya."
+                >
+                    {google.linked ? (
+                        <div className="space-y-4">
+                            <p className="inline-flex items-center gap-2 text-[15px] font-bold text-moss">
+                                <ShieldCheck className="size-4" /> Terhubung{google.email ? ` sebagai ${google.email}` : ''}
+                            </p>
+                            {!google.canDisconnect && (
+                                <p className="text-[15px] leading-relaxed text-mute">
+                                    Untuk memutuskan Google, buat password dulu di <strong className="text-ink">Pengaturan → Profil</strong> agar Anda tetap punya cara masuk.
+                                </p>
+                            )}
+                            <Button type="button" variant="danger" size="sm" disabled={!google.canDisconnect} onClick={() => setDisconnecting(true)}>
+                                Putuskan Google
+                            </Button>
+                        </div>
+                    ) : (
+                        <a
+                            href={route('google.connect')}
+                            className="inline-flex h-11 items-center justify-center gap-2.5 rounded-xl bg-surface px-5 text-[15px] font-semibold text-ink ring-1 ring-line-strong hover:ring-ink/40"
+                        >
+                            <GoogleMark /> Hubungkan akun Google
+                        </a>
+                    )}
+                </SettingsSection>
+            )}
+
+            <ConfirmDialog
+                open={disconnecting}
+                onClose={() => setDisconnecting(false)}
+                onConfirm={disconnectGoogle}
+                danger
+                title="Putuskan akun Google?"
+                description="Setelah ini Anda masuk dengan email dan password. Anda bisa menghubungkan Google lagi kapan saja."
+                confirmLabel="Putuskan"
+            />
 
             <ConfirmDialog
                 open={disabling}

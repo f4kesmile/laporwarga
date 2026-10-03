@@ -146,10 +146,38 @@ Pastikan berkas berikut ikut ter-commit karena dipakai Vercel:
 
 ## 6. Login Google (opsional)
 
-Di [Google Cloud Console](https://console.cloud.google.com/apis/credentials), buka OAuth Client, lalu tambahkan:
+Di [Google Cloud Console](https://console.cloud.google.com/apis/credentials), buka OAuth Client, lalu tambahkan alamat situs Anda (contoh Vercel: `https://laporwarga.vercel.app`, contoh Render: `https://laporwarga.onrender.com`):
 
-- **Authorized JavaScript origins**: `https://laporwarga.vercel.app`
-- **Authorized redirect URIs**: `https://laporwarga.vercel.app/auth/google/callback`
+- **Authorized JavaScript origins**: `https://alamat-situs-anda`
+- **Authorized redirect URIs**: `https://alamat-situs-anda/auth/google/callback`
+
+Isi variabel berikut di hosting, lalu deploy ulang:
+
+```env
+GOOGLE_CLIENT_ID=isi-dari-google
+GOOGLE_CLIENT_SECRET=isi-dari-google
+GOOGLE_REDIRECT_URI=https://alamat-situs-anda/auth/google/callback
+```
+
+Tombol "Masuk/Daftar dengan Google" hanya muncul bila `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` terisi.
+
+Cara kerjanya:
+
+| Situasi saat memilih "Masuk dengan Google" | Hasil |
+| --- | --- |
+| Akun Google ini sudah tertaut ke akun LaporWarga | Langsung masuk |
+| Email belum pernah terdaftar | Akun warga baru, email langsung terverifikasi (Google yang memastikan), bisa langsung membuat laporan |
+| Email sama dengan akun lama yang **sudah terverifikasi** | **Ditolak.** Tidak ditautkan otomatis. Pemilik masuk dengan email dan password, lalu menghubungkan Google di **Pengaturan → Keamanan** |
+| Email sama dengan akun lama yang **belum terverifikasi** | Akun diserahkan ke pemilik email (terbukti lewat Google). Password, sesi, 2FA, dan passkey lama dicabut |
+| Email Google belum diverifikasi oleh Google | Ditolak |
+
+Pengaman lainnya:
+
+- Menghubungkan dan memutuskan Google memerlukan **konfirmasi password** terlebih dulu.
+- Alur OAuth memakai parameter `state` (mode stateful Socialite) yang mencegah penyerang menautkan akun korban ke akun Google miliknya. **Jangan diubah ke `stateless()`.**
+- Satu akun Google hanya bisa tertaut ke satu akun LaporWarga.
+- Akun yang dibuat lewat Google tidak punya password sendiri. Mereka bisa membuatnya di **Pengaturan → Profil**; selama belum, Google tidak bisa diputuskan (supaya tidak terkunci).
+- Verifikasi dua langkah (2FA) aplikasi tidak diminta saat masuk lewat Google, karena Google punya perlindungan sendiri.
 
 ## 7. Email dan verifikasi akun
 

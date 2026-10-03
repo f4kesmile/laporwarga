@@ -35,6 +35,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
             'password' => 'hashed',
+            'password_is_random' => 'boolean',
             'role' => UserRole::class,
         ];
     }
@@ -51,6 +52,28 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             report($e);
             session()->now('mail_failed', true);
         }
+    }
+
+    protected static function booted(): void
+    {
+        // Setiap kali password diganti (reset, ganti, atau oleh admin) berarti pemiliknya sudah
+        // punya password sendiri. Kode yang sengaja mengisi password acak mengatur penanda ini bersamaan.
+        static::saving(function (User $user) {
+            if ($user->isDirty('password') && ! $user->isDirty('password_is_random')) {
+                $user->password_is_random = false;
+            }
+        });
+    }
+
+    public function hasGoogleLinked(): bool
+    {
+        return $this->google_id !== null;
+    }
+
+    /** Google hanya boleh diputuskan bila masih ada cara lain untuk masuk. */
+    public function canUnlinkGoogle(): bool
+    {
+        return ! $this->password_is_random || $this->passkeys()->exists();
     }
 
     public function isAdmin(): bool

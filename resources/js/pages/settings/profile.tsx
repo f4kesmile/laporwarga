@@ -93,13 +93,23 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
                 </form>
             </SettingsSection>
 
-            <SettingsSection index="02" title="Ganti password" description={user.google_linked ? 'Akun Anda terhubung dengan Google. Gunakan "Lupa password" bila belum pernah membuat password.' : 'Gunakan password panjang yang tidak dipakai di situs lain.'}>
+            <SettingsSection
+                index="02"
+                title={user.has_password ? 'Ganti password' : 'Buat password'}
+                description={
+                    user.has_password
+                        ? 'Gunakan password panjang yang tidak dipakai di situs lain.'
+                        : 'Akun Anda masuk lewat Google dan belum punya password. Buat password agar tetap bisa masuk bila Google diputuskan.'
+                }
+            >
                 <form onSubmit={savePassword} className="space-y-7">
-                    <Field label="Password saat ini" error={password.errors.current_password}>
-                        {(f) => (
-                            <Input {...f} type="password" required autoComplete="current-password" value={password.data.current_password} onChange={(e) => password.setData('current_password', e.target.value)} />
-                        )}
-                    </Field>
+                    {user.has_password && (
+                        <Field label="Password saat ini" error={password.errors.current_password}>
+                            {(f) => (
+                                <Input {...f} type="password" required autoComplete="current-password" value={password.data.current_password} onChange={(e) => password.setData('current_password', e.target.value)} />
+                            )}
+                        </Field>
+                    )}
                     <NewPasswordField
                         label="Password baru"
                         value={password.data.password}
@@ -115,7 +125,7 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
                     />
                     <div className="flex items-center gap-4">
                         <Button type="submit" loading={password.processing}>
-                            Ganti password
+                            {user.has_password ? 'Ganti password' : 'Simpan password'}
                         </Button>
                         {password.recentlySuccessful && <p className="text-[15px] font-bold text-moss">Password diganti.</p>}
                     </div>

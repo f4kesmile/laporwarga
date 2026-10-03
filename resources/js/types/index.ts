@@ -18,6 +18,7 @@ export interface AuthUser {
     initials: string;
     email_verified: boolean;
     google_linked: boolean;
+    has_password: boolean;
 }
 
 export interface NotificationItem {

@@ -44,15 +44,18 @@ if (config('app.migration_enabled')) {
 }
 
 // Login / daftar dengan Google. Rute login, daftar, lupa password, 2FA, dan passkey disediakan Fortify.
-Route::middleware('guest')->group(function () {
-    Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])->name('google.redirect');
-    Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
-});
+Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])->middleware('guest')->name('google.redirect');
+// Callback dipakai untuk masuk (tamu) dan untuk menghubungkan akun (sudah masuk), jadi tanpa middleware guest
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn () => request()->user()->isAdmin()
         ? to_route('admin.dashboard')
         : to_route('reports.index'))->name('dashboard');
+
+    // Hubungkan / putuskan Google dari Pengaturan → Keamanan (wajib konfirmasi password)
+    Route::get('/auth/google/connect', [GoogleController::class, 'connect'])->middleware('password.confirm')->name('google.connect');
+    Route::delete('/auth/google', [GoogleController::class, 'disconnect'])->middleware('password.confirm')->name('google.disconnect');
 
     // /laporan, /laporan/buat, /laporan/{report}, /laporan/{report}/ubah
     Route::resource('laporan', ReportController::class)

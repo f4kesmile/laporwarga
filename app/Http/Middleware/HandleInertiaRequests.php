@@ -36,7 +36,8 @@ class HandleInertiaRequests extends Middleware
                     'avatar' => $user->avatar,
                     'initials' => $user->initials,
                     'email_verified' => $user->hasVerifiedEmail(),
-                    'google_linked' => $user->google_id !== null,
+                    'google_linked' => $user->hasGoogleLinked(),
+                    'has_password' => ! $user->password_is_random,
                 ] : null,
             ],
             'notifications' => fn () => $user ? [

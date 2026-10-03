@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,6 +22,12 @@ class SecurityController extends Controller
         return Inertia::render('settings/security', [
             'twoFactorEnabled' => $user->hasEnabledTwoFactorAuthentication(),
             'twoFactorPending' => $user->two_factor_secret !== null && $user->two_factor_confirmed_at === null,
+            'google' => [
+                'enabled' => GoogleController::enabled(),
+                'linked' => $user->hasGoogleLinked(),
+                'email' => $user->google_email,
+                'canDisconnect' => $user->canUnlinkGoogle(),
+            ],
             'passkeysEnabled' => Features::enabled(Features::passkeys()),
             'passkeys' => $user->passkeys()->latest()->get()->map(fn ($passkey) => [
                 'id' => $passkey->id,

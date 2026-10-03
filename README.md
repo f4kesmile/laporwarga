@@ -6,7 +6,7 @@
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![Inertia v3](https://img.shields.io/badge/Inertia-v3-9553E9)
 ![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-79_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-99_passing-2E7D32)
 
 ![Landing page LaporWarga](docs/images/landing.jpg)
 
@@ -19,7 +19,7 @@ LaporWarga memperlakukan setiap laporan seperti **karcis antrean bernomor** (mis
 ## Fitur
 
 **Warga**
-- Daftar dan masuk dengan email, Google, passkey (sidik jari/Face ID), serta verifikasi dua langkah (2FA)
+- Daftar dan masuk dengan email, Google, passkey (sidik jari/Face ID), serta verifikasi dua langkah (2FA); akun Google dihubungkan dari Pengaturan dan tidak pernah ditautkan otomatis karena emailnya sama
 - Membuat laporan dengan foto; draf tersimpan otomatis di perangkat
 - Memantau status, riwayat, posisi antrean, dan tanggapan petugas
 - Notifikasi di aplikasi dan email bertema LaporWarga (verifikasi, reset password, status laporan) saat laporan ditanggapi
@@ -149,7 +149,7 @@ Logo dimuat dari `APP_URL`, jadi pastikan `APP_URL` di production berisi alamat 
 php artisan test
 ```
 
-79 tes fitur mencakup autentikasi, aturan password, verifikasi email, CRUD dan hak akses laporan, klasifikasi AI (dengan `Http::fake`), tindak lanjut admin, kelola kategori dan pengguna, serta ekspor CSV. Tes berjalan di SQLite (bawaan) dan juga lulus di PostgreSQL.
+99 tes fitur mencakup autentikasi, aturan password, verifikasi email, login Google, CRUD dan hak akses laporan, klasifikasi AI (dengan `Http::fake`), tindak lanjut admin, kelola kategori dan pengguna, serta ekspor CSV. Tes berjalan di SQLite (bawaan) dan juga lulus di PostgreSQL.
 
 ## Struktur proyek
 
