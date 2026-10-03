@@ -1,4 +1,4 @@
-FROM serversideup/php:8.3-fpm-nginx
+FROM serversideup/php:8.5-fpm-nginx
 
 # Change to root to install Node.js (for asset building)
 USER root
