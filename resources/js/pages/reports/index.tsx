@@ -89,7 +89,7 @@ export default function ReportsIndex({ reports, counts, filters, queueAhead }: P
                             </p>
                         )}
                         <p className="text-[16px] leading-relaxed text-ink-2">
-                            {latest.status === 'menunggu' && 'Petugas memanggil yang paling mendesak lebih dulu — kamu dapat notifikasi saat karcismu dipanggil.'}
+                            {latest.status === 'menunggu' && 'Petugas memanggil yang paling mendesak lebih dulu - kamu dapat notifikasi saat karcismu dipanggil.'}
                             {latest.status === 'diproses' && 'Karcismu sudah dipanggil dan sedang ditangani petugas kelurahan.'}
                             {latest.status === 'selesai' && 'Masalah ini sudah selesai ditangani. Terima kasih sudah melapor.'}
                             {latest.status === 'ditolak' && 'Laporan ini tidak dapat ditindaklanjuti. Buka karcis untuk membaca alasannya.'}
@@ -158,7 +158,7 @@ export default function ReportsIndex({ reports, counts, filters, queueAhead }: P
                             description={
                                 filtering
                                     ? 'Coba ubah kata kunci atau pilih status lain.'
-                                    : 'Lihat jalan rusak, sampah menumpuk, atau lampu mati? Laporkan di sini — cukup judul dan ceritanya.'
+                                    : 'Lihat jalan rusak, sampah menumpuk, atau lampu mati? Laporkan di sini - cukup judul dan ceritanya.'
                             }
                             action={
                                 !filtering && (

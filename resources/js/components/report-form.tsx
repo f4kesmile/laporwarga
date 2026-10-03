@@ -27,7 +27,7 @@ function writeDraft(draft: Draft | null) {
         if (draft) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
         else localStorage.removeItem(DRAFT_KEY);
     } catch {
-        // penyimpanan lokal tidak tersedia (mode privat) — abaikan
+        // penyimpanan lokal tidak tersedia (mode privat) - abaikan
     }
 }
 
@@ -259,7 +259,7 @@ export function ReportForm({ report }: { report?: Report }) {
                     <Sparkles className="mt-0.5 size-5 shrink-0 text-accent-text" />
                     <p className="text-[15px] leading-relaxed text-ink-2">
                         <strong className="font-bold text-ink">Tidak perlu memilih kategori.</strong> Setelah karcis dikirim, AI menandai kategori dan tingkat urgensinya
-                        {editing ? ' — laporan yang diubah akan dianalisis ulang.' : '.'}
+                        {editing ? ' - laporan yang diubah akan dianalisis ulang.' : '.'}
                     </p>
                 </div>
             </div>

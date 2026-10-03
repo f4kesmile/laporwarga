@@ -18,12 +18,12 @@ const numberFormatter = new Intl.NumberFormat('id-ID');
 
 /** "12 Sep 2026" */
 export function formatDate(iso: string | null | undefined): string {
-    return iso ? dateFormatter.format(new Date(iso)) : '—';
+    return iso ? dateFormatter.format(new Date(iso)) : '-';
 }
 
 /** "12 Sep 2026, 07.42" */
 export function formatDateTime(iso: string | null | undefined): string {
-    return iso ? dateTimeFormatter.format(new Date(iso)) : '—';
+    return iso ? dateTimeFormatter.format(new Date(iso)) : '-';
 }
 
 /** "3 jam yang lalu", "kemarin" */

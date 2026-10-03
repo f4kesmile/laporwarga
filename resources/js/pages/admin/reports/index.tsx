@@ -132,7 +132,7 @@ export default function AdminReportsIndex({ reports, filters, categories }: Prop
                                         </td>
                                         <td className="px-3 py-3.5">
                                             {report.ai_status === 'done' ? (
-                                                <span className={cn(!report.category && 'text-mute')}>{report.category?.name ?? '—'}</span>
+                                                <span className={cn(!report.category && 'text-mute')}>{report.category?.name ?? '-'}</span>
                                             ) : (
                                                 <AiStatusBadge status={report.ai_status} />
                                             )}

@@ -56,7 +56,7 @@ function ChartSkeleton({ rows = 5 }: { rows?: number }) {
 }
 
 function formatDuration(hours: number | null) {
-    if (hours === null) return '—';
+    if (hours === null) return '-';
     return hours >= 48 ? `${Math.round(hours / 24)} hari` : `${Math.round(hours)} jam`;
 }
 
@@ -161,7 +161,7 @@ export default function AdminDashboard({ stats, urgentQueue, activity, byCategor
                         {stats.urgent_open} urgensi tinggi belum selesai
                     </Link>
                     <Link href={route('admin.reports.index', { ai_status: 'failed' })} className="font-semibold text-ink-2 hover:underline">
-                        {stats.ai_failed} gagal dianalisis AI — perlu analisis ulang
+                        {stats.ai_failed} gagal dianalisis AI - perlu analisis ulang
                     </Link>
                 </div>
             </section>

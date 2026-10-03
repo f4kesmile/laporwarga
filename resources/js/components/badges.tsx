@@ -35,7 +35,7 @@ export function StatusBadge({ status, className }: { status: ReportStatus; class
     );
 }
 
-/** Cap stempel ungu — status yang "dicap" pada karcis. */
+/** Cap stempel ungu - status yang "dicap" pada karcis. */
 export function Stamp({ status, className, animate = true }: { status: ReportStatus; className?: string; animate?: boolean }) {
     const labels = useEnumLabels();
     const tone = status === 'ditolak' ? 'text-signal' : status === 'selesai' ? 'text-moss' : 'text-accent-text';

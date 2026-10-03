@@ -112,7 +112,7 @@ export default function Login({ canResetPassword, canRegister, canUsePasskeys, g
             {demoAccounts && (
                 <div className="mt-8 rounded-xl border-2 border-dashed border-line-strong p-4">
                     <p className="text-[14px] text-mute">
-                        Akun demo — kata sandi: <span className="font-mono font-bold text-ink">password</span>
+                        Akun demo - kata sandi: <span className="font-mono font-bold text-ink">password</span>
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                         {['warga@demo.test', 'admin@demo.test'].map((email) => (

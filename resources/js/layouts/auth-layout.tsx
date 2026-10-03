@@ -1,23 +1,28 @@
-import { PageTransition } from '@/components/shell';
-import { ThemeToggle } from '@/components/theme-toggle';
-import { Ticket } from '@/components/ticket';
-import { Wordmark } from '@/components/ui/misc';
-import { Link } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { PageTransition } from "@/components/shell";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Ticket } from "@/components/ticket";
+import { Wordmark } from "@/components/ui/misc";
+import { Link } from "@inertiajs/react";
+import type { ReactNode } from "react";
 
 /** Layout masuk/daftar: di desktop, contoh karcis di kiri; formulir di kanan. */
 export default function AuthLayout({ children }: { children: ReactNode }) {
     return (
         <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,540px)]">
             <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-paper-2 p-12 [--notch-bg:var(--c-surface-2)] lg:flex xl:p-16">
-                <Link href={route('home')} className="w-fit">
+                <Link href={route("home")} className="w-fit">
                     <Wordmark />
                 </Link>
 
                 <div className="max-w-xl">
-                    <h1 className="display text-[40px] xl:text-[56px]">Ambil karcis, ceritakan masalahnya. Kami yang memanggil petugas.</h1>
+                    <h1 className="display text-[40px] xl:text-[56px]">
+                        Ambil karcis, ceritakan masalahnya. Kami yang memanggil
+                        petugas.
+                    </h1>
                     <p className="mt-5 max-w-[48ch] text-[18px] leading-relaxed text-ink-2">
-                        Setiap laporan mendapat nomor. AI menandai kategori dan urgensinya, lalu petugas kelurahan memanggil yang paling mendesak lebih dulu.
+                        Setiap laporan mendapat nomor. AI menandai kategori dan
+                        urgensinya, lalu petugas kelurahan memanggil yang paling
+                        mendesak lebih dulu.
                     </p>
                 </div>
 
@@ -47,7 +52,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
             <main className="flex flex-col px-4 py-5 sm:px-10">
                 <div className="flex items-center justify-between">
-                    <Link href={route('home')} className="lg:invisible">
+                    <Link href={route("home")} className="lg:invisible">
                         <Wordmark />
                     </Link>
                     <ThemeToggle compact />
@@ -57,7 +62,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                         <PageTransition>{children}</PageTransition>
                     </div>
                 </div>
-                <p className="text-center text-[13px] text-mute">© {new Date().getFullYear()} LaporWarga — layanan pengaduan warga kelurahan</p>
+                <p className="text-center text-[13px] text-mute">
+                    © {new Date().getFullYear()} LaporWarga | layanan pengaduan
+                    warga kelurahan
+                </p>
             </main>
         </div>
     );

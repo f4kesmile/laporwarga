@@ -20,7 +20,7 @@ function showFlash(flash: SharedData['flash'] | undefined) {
 }
 
 createInertiaApp({
-    title: (title) => (title ? `${title} — ${appName}` : appName),
+    title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: (name) => {
         const pages = import.meta.glob('./pages/**/*.tsx');
         const page = pages[`./pages/${name}.tsx`];

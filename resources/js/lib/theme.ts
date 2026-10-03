@@ -35,7 +35,7 @@ export function useTheme() {
         try {
             localStorage.setItem(KEY, next);
         } catch {
-            // penyimpanan tidak tersedia — tema tetap berlaku untuk sesi ini
+            // penyimpanan tidak tersedia - tema tetap berlaku untuk sesi ini
         }
         apply(next);
         setChoice(next);

@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-/* Data peraga — diberi label "Contoh" di karcis */
+/* Data peraga - diberi label "Contoh" di karcis */
 const SAMPLES: { number: string; title: string; category: string; urgency: Urgency; location: string }[] = [
     { number: 'LW-0042', title: 'Selokan meluap, tiga rumah terendam semalam', category: 'Air & Drainase', urgency: 'tinggi', location: 'Jl. Kenanga RT 03/RW 02' },
     { number: 'LW-0043', title: 'Lampu jalan di Gang Melati mati dua minggu', category: 'Listrik & Penerangan', urgency: 'sedang', location: 'Gang Melati RT 05' },

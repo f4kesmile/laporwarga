@@ -1,129 +1,146 @@
 {
-  "title": "Pilih dunia visual LaporWarga — undian ke-2",
-  "question": "Undian ulang memilih \"Karcis Antrean\". Pakai arah ini, ambil alternatif, atau undi lagi.",
-  "options": [
-    {
-      "id": "assigned",
-      "label": "Karcis Antrean",
-      "kicker": "THE ROLL",
-      "lineage": "Mesin karcis & papan panggilan antrean (puskesmas, Samsat, bank)",
-      "thesis": "Setiap laporan adalah karcis bernomor yang dipanggil: warga memegang tiketnya, petugas memanggil yang paling mendesak lebih dulu.",
-      "palette": ["#FFFFFF", "#16131F", "#5B32E0", "#ECE6FF", "#FF5A36"],
-      "materials": ["kertas karcis termal dengan sobekan bergerigi", "angka besar papan panggilan (menyala di mode gelap)", "cap stempel ungu"],
-      "viewport": "HP warga: karcis terbaru sebagai objek utama — nomor LW-0013 besar, status dicap ungu, tombol Lapor satu-satunya aksi berwarna. Landing: mesin karcis — satu ketukan mencetak karcis contoh yang langsung 'dipanggil' AI.",
-      "risk": "Karcis bisa terasa kaku seperti birokrasi bila tanpa sentuhan ramah; diimbangi bahasa santai, sudut membulat, dan animasi karcis keluar dari mesin.",
-      "raised": [
-        { "from": "challenger-hardware-bench", "raise": "Hanya satu aksi utama berwarna per layar (Lapor / Simpan); warna aksen tidak dihamburkan." },
-        { "from": "challenger-step-row", "raise": "Penanda \"sekarang\" berjalan di baris status, sehingga posisi laporan terbaca sekilas." },
-        { "from": "challenger-cracktro", "raise": "Di papan panggilan petugas, urgensi = kedekatan dan kecerahan baris, bukan kotak berwarna." }
-      ]
+    "title": "Pilih dunia visual LaporWarga — undian ke-2",
+    "question": "Undian ulang memilih \"Karcis Antrean\". Pakai arah ini, ambil alternatif, atau undi lagi.",
+    "options": [
+        {
+            "id": "assigned",
+            "label": "Karcis Antrean",
+            "kicker": "THE ROLL",
+            "lineage": "Mesin karcis & papan panggilan antrean (puskesmas, Samsat, bank)",
+            "thesis": "Setiap laporan adalah karcis bernomor yang dipanggil: warga memegang tiketnya, petugas memanggil yang paling mendesak lebih dulu.",
+            "palette": ["#FFFFFF", "#16131F", "#5B32E0", "#ECE6FF", "#FF5A36"],
+            "materials": [
+                "kertas karcis termal dengan sobekan bergerigi",
+                "angka besar papan panggilan (menyala di mode gelap)",
+                "cap stempel ungu"
+            ],
+            "viewport": "HP warga: karcis terbaru sebagai objek utama — nomor LW-0013 besar, status dicap ungu, tombol Lapor satu-satunya aksi berwarna. Landing: mesin karcis — satu ketukan mencetak karcis contoh yang langsung 'dipanggil' AI.",
+            "risk": "Karcis bisa terasa kaku seperti birokrasi bila tanpa sentuhan ramah; diimbangi bahasa santai, sudut membulat, dan animasi karcis keluar dari mesin.",
+            "raised": [
+                {
+                    "from": "challenger-hardware-bench",
+                    "raise": "Hanya satu aksi utama berwarna per layar (Lapor / Simpan); warna aksen tidak dihamburkan."
+                },
+                {
+                    "from": "challenger-step-row",
+                    "raise": "Penanda \"sekarang\" berjalan di baris status, sehingga posisi laporan terbaca sekilas."
+                },
+                {
+                    "from": "challenger-cracktro",
+                    "raise": "Di papan panggilan petugas, urgensi = kedekatan dan kecerahan baris, bukan kotak berwarna."
+                }
+            ]
+        },
+        {
+            "id": "model-pick",
+            "kicker": "IMPECCABLE’S PICK",
+            "label": "Aplikasi Bawaan iOS",
+            "lineage": "Pengingat, Dompet, dan Pengaturan di iPhone",
+            "thesis": "LaporWarga terasa seperti aplikasi bawaan iPhone: daftar bergrup, bilah kaca, dan satu warna ungu sebagai identitas.",
+            "palette": ["#F2F2F7", "#1C1C1E", "#8E44EC", "#FFFFFF", "#34C759"],
+            "materials": [
+                "bilah navigasi & tab bar kaca",
+                "daftar bergrup",
+                "lembar modal"
+            ],
+            "viewport": "Judul besar 'Laporan', daftar bergrup per status, tombol + di bilah atas, tab bar kaca di bawah.",
+            "risk": "Paling dekat dengan permintaan 'ala Apple', tapi juga yang paling mudah terasa seperti tiruan iOS generik."
+        },
+        {
+            "id": "challenger-step-row",
+            "label": "Baris Langkah Drum Machine",
+            "verdict": "declined",
+            "lineage": "Mesin ritme awal 80-an",
+            "thesis": "Status sebagai baris langkah dengan lampu yang berjalan.",
+            "palette": ["#2A2A2A", "#E8412C", "#F59A23", "#F2D22E"],
+            "materials": ["tombol langkah", "LED"],
+            "viewport": "Satu baris langkah tak terputus.",
+            "risk": "Asing bagi warga; permainan, bukan .",
+            "case": "Kalah di kedua sumbu.",
+            "kept": "Penanda 'sekarang' yang berjalan.",
+            "hero": "https://impeccable.style/worlds/cards/signals-instruments-drum-machine-step-row-hero.webp"
+        },
+        {
+            "id": "challenger-hardware-bench",
+            "label": "Meja Perangkat Kreator",
+            "verdict": "declined",
+            "lineage": "Perangkat keras kreator",
+            "thesis": "Fungsi sebagai tombol fisik dalam grid.",
+            "palette": ["#3A3D42", "#D9D4C7", "#FF6A13"],
+            "materials": ["keycap", "kenop aluminium"],
+            "viewport": "Grid tombol dengan satu tombol oranye.",
+            "risk": "Terlalu teknis untuk warga.",
+            "case": "Kalah di kedua sumbu.",
+            "kept": "Satu aksi utama berwarna per layar.",
+            "hero": "https://impeccable.style/worlds/cards/design-canon-creator-hardware-bench-hero.webp"
+        },
+        {
+            "id": "challenger-cracktro",
+            "label": "Antrean Cracktro",
+            "verdict": "declined",
+            "lineage": "Layar judul demoscene",
+            "thesis": "Peringkat sebagai kedalaman di atas latar hitam.",
+            "palette": ["#000000", "#EDE6D6", "#F2A900"],
+            "materials": ["huruf bitmap", "debu melayang"],
+            "viewport": "Satu baris teks di kekosongan hitam.",
+            "risk": "Sulit dibaca orang tua.",
+            "case": "Kalah di kedua sumbu.",
+            "kept": "Urgensi sebagai kedekatan, bukan kotak.",
+            "hero": "https://impeccable.style/worlds/cards/operate-c-cracktro-scroller-queue-hero.webp"
+        },
+        {
+            "id": "challenger-miura",
+            "label": "Lipatan Miura",
+            "verdict": "declined",
+            "lineage": "Lembar lipat antariksa",
+            "thesis": "Satu tarikan membuka lembar penuh.",
+            "palette": ["#FFFFFF", "#C9A227", "#9FB8D8"],
+            "materials": ["kertas terlipat", "foil emas"],
+            "viewport": "Paket kecil yang terbuka.",
+            "risk": "Abstrak.",
+            "case": "Kalah di kedua sumbu.",
+            "kept": "Kartu ringkas yang membuka ke detail penuh.",
+            "hero": "https://impeccable.style/worlds/cards/paper-folds-pleats-deployable-miura-orbit-sheet-hero.webp"
+        },
+        {
+            "id": "challenger-rain-garden",
+            "label": "Taman Hujan Gravitasi",
+            "verdict": "declined",
+            "lineage": "Dunia surealis",
+            "thesis": "Hujan jatuh ke arah warna awannya.",
+            "palette": ["#5E6B5E", "#3D6FD9", "#D9463D"],
+            "materials": ["simulasi fisika"],
+            "viewport": "Taman yang bisa dilukis.",
+            "risk": "Tidak berhubungan dengan pengaduan.",
+            "case": "Kalah di kedua sumbu.",
+            "kept": "Warna yang menentukan arah, bukan hiasan.",
+            "hero": "https://impeccable.style/worlds/cards/dream-surreal-impossible-worlds-gravity-rain-garden-hero.webp"
+        },
+        {
+            "id": "challenger-pixorama",
+            "label": "Kota Piksel",
+            "verdict": "declined",
+            "lineage": "eBoy pixorama",
+            "thesis": "Kota isometrik yang bisa diperbesar.",
+            "palette": ["#FF2D2D", "#2DD4FF", "#FFE02D"],
+            "materials": ["piksel tajam"],
+            "viewport": "Blok kota berwarna penuh.",
+            "risk": "Terlalu ramai — persis yang ingin dihindari.",
+            "case": "Kalah di kedua sumbu.",
+            "kept": "Detail tersembunyi yang muncul saat didekati.",
+            "hero": "https://impeccable.style/worlds/cards/eboy-pixorama-metropolis-hero.webp"
+        }
+    ],
+    "reroll": { "registers": ["safer", "bolder"] },
+    "buildPath": { "value": "code" },
+    "canon": true,
+    "canonCard": {
+        "label": "Standar kategori",
+        "thesis": "Dasbor layanan publik yang umum: kartu putih, biru pemerintahan, ikon di kotak berwarna.",
+        "palette": ["#FFFFFF", "#111827", "#2563EB"],
+        "materials": ["grid bersih", "kartu seragam"],
+        "viewport": "Susunan yang diharapkan pengunjung, digarap rapi.",
+        "risk": "Sama dengan aplikasi lain — tepat hal yang ingin Anda hindari."
     },
-    {
-      "id": "model-pick",
-      "kicker": "IMPECCABLE’S PICK",
-      "label": "Aplikasi Bawaan iOS",
-      "lineage": "Pengingat, Dompet, dan Pengaturan di iPhone",
-      "thesis": "LaporWarga terasa seperti aplikasi bawaan iPhone: daftar bergrup, bilah kaca, dan satu warna ungu sebagai identitas.",
-      "palette": ["#F2F2F7", "#1C1C1E", "#8E44EC", "#FFFFFF", "#34C759"],
-      "materials": ["bilah navigasi & tab bar kaca", "daftar bergrup", "lembar modal"],
-      "viewport": "Judul besar 'Laporan', daftar bergrup per status, tombol + di bilah atas, tab bar kaca di bawah.",
-      "risk": "Paling dekat dengan permintaan 'ala Apple', tapi juga yang paling mudah terasa seperti tiruan iOS generik."
-    },
-    {
-      "id": "challenger-step-row",
-      "label": "Baris Langkah Drum Machine",
-      "verdict": "declined",
-      "lineage": "Mesin ritme awal 80-an",
-      "thesis": "Status sebagai baris langkah dengan lampu yang berjalan.",
-      "palette": ["#2A2A2A", "#E8412C", "#F59A23", "#F2D22E"],
-      "materials": ["tombol langkah", "LED"],
-      "viewport": "Satu baris langkah tak terputus.",
-      "risk": "Asing bagi warga; permainan, bukan layanan.",
-      "case": "Kalah di kedua sumbu.",
-      "kept": "Penanda 'sekarang' yang berjalan.",
-      "hero": "https://impeccable.style/worlds/cards/signals-instruments-drum-machine-step-row-hero.webp"
-    },
-    {
-      "id": "challenger-hardware-bench",
-      "label": "Meja Perangkat Kreator",
-      "verdict": "declined",
-      "lineage": "Perangkat keras kreator",
-      "thesis": "Fungsi sebagai tombol fisik dalam grid.",
-      "palette": ["#3A3D42", "#D9D4C7", "#FF6A13"],
-      "materials": ["keycap", "kenop aluminium"],
-      "viewport": "Grid tombol dengan satu tombol oranye.",
-      "risk": "Terlalu teknis untuk warga.",
-      "case": "Kalah di kedua sumbu.",
-      "kept": "Satu aksi utama berwarna per layar.",
-      "hero": "https://impeccable.style/worlds/cards/design-canon-creator-hardware-bench-hero.webp"
-    },
-    {
-      "id": "challenger-cracktro",
-      "label": "Antrean Cracktro",
-      "verdict": "declined",
-      "lineage": "Layar judul demoscene",
-      "thesis": "Peringkat sebagai kedalaman di atas latar hitam.",
-      "palette": ["#000000", "#EDE6D6", "#F2A900"],
-      "materials": ["huruf bitmap", "debu melayang"],
-      "viewport": "Satu baris teks di kekosongan hitam.",
-      "risk": "Sulit dibaca orang tua.",
-      "case": "Kalah di kedua sumbu.",
-      "kept": "Urgensi sebagai kedekatan, bukan kotak.",
-      "hero": "https://impeccable.style/worlds/cards/operate-c-cracktro-scroller-queue-hero.webp"
-    },
-    {
-      "id": "challenger-miura",
-      "label": "Lipatan Miura",
-      "verdict": "declined",
-      "lineage": "Lembar lipat antariksa",
-      "thesis": "Satu tarikan membuka lembar penuh.",
-      "palette": ["#FFFFFF", "#C9A227", "#9FB8D8"],
-      "materials": ["kertas terlipat", "foil emas"],
-      "viewport": "Paket kecil yang terbuka.",
-      "risk": "Abstrak.",
-      "case": "Kalah di kedua sumbu.",
-      "kept": "Kartu ringkas yang membuka ke detail penuh.",
-      "hero": "https://impeccable.style/worlds/cards/paper-folds-pleats-deployable-miura-orbit-sheet-hero.webp"
-    },
-    {
-      "id": "challenger-rain-garden",
-      "label": "Taman Hujan Gravitasi",
-      "verdict": "declined",
-      "lineage": "Dunia surealis",
-      "thesis": "Hujan jatuh ke arah warna awannya.",
-      "palette": ["#5E6B5E", "#3D6FD9", "#D9463D"],
-      "materials": ["simulasi fisika"],
-      "viewport": "Taman yang bisa dilukis.",
-      "risk": "Tidak berhubungan dengan pengaduan.",
-      "case": "Kalah di kedua sumbu.",
-      "kept": "Warna yang menentukan arah, bukan hiasan.",
-      "hero": "https://impeccable.style/worlds/cards/dream-surreal-impossible-worlds-gravity-rain-garden-hero.webp"
-    },
-    {
-      "id": "challenger-pixorama",
-      "label": "Kota Piksel",
-      "verdict": "declined",
-      "lineage": "eBoy pixorama",
-      "thesis": "Kota isometrik yang bisa diperbesar.",
-      "palette": ["#FF2D2D", "#2DD4FF", "#FFE02D"],
-      "materials": ["piksel tajam"],
-      "viewport": "Blok kota berwarna penuh.",
-      "risk": "Terlalu ramai — persis yang ingin dihindari.",
-      "case": "Kalah di kedua sumbu.",
-      "kept": "Detail tersembunyi yang muncul saat didekati.",
-      "hero": "https://impeccable.style/worlds/cards/eboy-pixorama-metropolis-hero.webp"
-    }
-  ],
-  "reroll": { "registers": ["safer", "bolder"] },
-  "buildPath": { "value": "code" },
-  "canon": true,
-  "canonCard": {
-    "label": "Standar kategori",
-    "thesis": "Dasbor layanan publik yang umum: kartu putih, biru pemerintahan, ikon di kotak berwarna.",
-    "palette": ["#FFFFFF", "#111827", "#2563EB"],
-    "materials": ["grid bersih", "kartu seragam"],
-    "viewport": "Susunan yang diharapkan pengunjung, digarap rapi.",
-    "risk": "Sama dengan aplikasi lain — tepat hal yang ingin Anda hindari."
-  },
-  "steer": true
+    "steer": true
 }

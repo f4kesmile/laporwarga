@@ -202,7 +202,7 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                                     <tr key={user.id} className="border-t border-line first:border-0">
                                         <td className="max-w-[360px] px-5 py-3.5">{identity(user)}</td>
                                         <td className="px-3 py-3.5">{role(user)}</td>
-                                        <td className="px-3 py-3.5 font-mono text-[14px] whitespace-nowrap text-ink-2">{user.phone ?? <span className="text-mute">—</span>}</td>
+                                        <td className="px-3 py-3.5 font-mono text-[14px] whitespace-nowrap text-ink-2">{user.phone ?? <span className="text-mute">-</span>}</td>
                                         <td className="px-3 py-3.5 text-right font-mono text-[14px]">{user.reports_count}</td>
                                         <td className="px-3 py-3.5 font-mono text-[14px] whitespace-nowrap text-mute">{formatDate(user.created_at)}</td>
                                         <td className="px-5 py-3.5">
