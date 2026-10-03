@@ -10,25 +10,28 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Response;
 
 Route::get('/', LandingController::class)->name('home');
 Route::inertia('/offline', 'offline')->name('offline'); // halaman cadangan PWA saat tanpa koneksi
 
 // FITUR MIGRASI RENDER JANGKA PANJANG (Diaktifkan via .env MIGRATION_ENABLED=true)
 if (config('app.migration_enabled')) {
-    Route::get('/setup-db-rahasia', function (\Illuminate\Http\Request $request) {
+    Route::get('/setup-db-rahasia', function (Request $request) {
         $validToken = config('app.migration_token');
 
         abort_if(
             empty($validToken) || $request->string('token')->toString() !== $validToken,
-            \Symfony\Component\HttpFoundation\Response::HTTP_NOT_FOUND,
+            Response::HTTP_NOT_FOUND,
             'Not Found'
         );
 
         $withSeed = $request->boolean('seed');
 
-        \Illuminate\Support\Facades\Artisan::call('migrate', [
+        Artisan::call('migrate', [
             '--force' => true,
             '--seed' => $withSeed,
         ]);

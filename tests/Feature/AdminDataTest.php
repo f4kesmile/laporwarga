@@ -104,7 +104,7 @@ class AdminDataTest extends TestCase
                 'name' => 'Petugas Baru',
                 'email' => 'petugas@contoh.test',
                 'role' => 'admin',
-                'password' => 'rahasia123',
+                'password' => 'Rahasia123',
                 'email_verified' => true,
             ])
             ->assertSessionHasNoErrors();

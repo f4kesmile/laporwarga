@@ -39,6 +39,7 @@ export interface SharedData {
     notifications: { unread: number; latest: NotificationItem[] } | null;
     flash: { success: string | null; warning: string | null; status: string | null };
     features: { google: boolean };
+    passwordPolicy: { min: number; mixedCase: boolean; numbers: boolean; uncompromised: boolean };
     enums: {
         statuses: Option<ReportStatus>[];
         urgencies: Option<Urgency>[];

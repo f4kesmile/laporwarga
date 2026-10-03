@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** Registrasi, login, logout, dan pengalihan berdasarkan peran (F-01). */
@@ -26,8 +27,8 @@ class AuthenticationTest extends TestCase
             'name' => 'Budi Santoso',
             'email' => 'budi@contoh.test',
             'phone' => '081234567890',
-            'password' => 'rahasia123',
-            'password_confirmation' => 'rahasia123',
+            'password' => 'Rahasia123',
+            'password_confirmation' => 'Rahasia123',
             'role' => 'admin', // upaya menyusupkan peran admin harus diabaikan
         ])->assertRedirect('/dashboard');
 
@@ -36,7 +37,43 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->assertSame(UserRole::Warga, $user->role);
         $this->assertSame('081234567890', $user->phone);
-        $this->assertNotSame('rahasia123', $user->password); // tersimpan sebagai hash
+        $this->assertNotSame('Rahasia123', $user->password); // tersimpan sebagai hash
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function weakPasswords(): array
+    {
+        return [
+            'kurang dari 8 karakter' => ['Abc123', 'minimal 8 karakter'],
+            'tanpa huruf besar' => ['rahasia123', 'huruf besar'],
+            'tanpa huruf kecil' => ['RAHASIA123', 'huruf kecil'],
+            'tanpa angka' => ['RahasiaSaya', 'angka'],
+        ];
+    }
+
+    #[DataProvider('weakPasswords')]
+    public function test_registration_rejects_weak_passwords_with_a_clear_message(string $password, string $expected): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'Budi',
+            'email' => 'budi@contoh.test',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ]);
+
+        $response->assertSessionHasErrors('password');
+        $this->assertStringContainsString($expected, session('errors')->first('password'));
+        $this->assertGuest();
+    }
+
+    public function test_password_policy_is_shared_so_pages_can_show_the_requirements(): void
+    {
+        $this->get('/register')->assertInertia(fn (Assert $page) => $page
+            ->where('passwordPolicy.min', 8)
+            ->where('passwordPolicy.mixedCase', true)
+            ->where('passwordPolicy.numbers', true));
     }
 
     public function test_registration_rejects_invalid_phone_number(): void
@@ -45,8 +82,8 @@ class AuthenticationTest extends TestCase
             'name' => 'Budi',
             'email' => 'budi@contoh.test',
             'phone' => '12345',
-            'password' => 'rahasia123',
-            'password_confirmation' => 'rahasia123',
+            'password' => 'Rahasia123',
+            'password_confirmation' => 'Rahasia123',
         ])->assertSessionHasErrors('phone');
 
         $this->assertGuest();

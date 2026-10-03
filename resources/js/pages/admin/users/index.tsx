@@ -1,3 +1,4 @@
+import { NewPasswordField } from '@/components/password-fields';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Field, Input, Segmented } from '@/components/ui/field';
 import { Avatar, ConfirmDialog, EmptyState, FormDialog, PageHeader } from '@/components/ui/misc';
@@ -278,24 +279,14 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                     )}
                     {form.errors.role && <p className="text-[14px] font-semibold text-signal">{form.errors.role}</p>}
                 </div>
-                <Field
+                <NewPasswordField
                     label={editing === 'new' ? 'Password' : 'Password baru'}
                     optional={editing !== 'new'}
+                    value={form.data.password}
+                    onChange={(value) => form.setData('password', value)}
                     error={form.errors.password}
-                    hint={editing === 'new' ? 'Minimal 8 karakter.' : 'Kosongkan bila tidak ingin mengganti password.'}
-                >
-                    {(f) => (
-                        <Input
-                            {...f}
-                            type="password"
-                            required={editing === 'new'}
-                            minLength={8}
-                            autoComplete="new-password"
-                            value={form.data.password}
-                            onChange={(e) => form.setData('password', e.target.value)}
-                        />
-                    )}
-                </Field>
+                />
+                {editing !== 'new' && !form.data.password && <p className="-mt-3 text-[14px] text-mute">Kosongkan bila tidak ingin mengganti password.</p>}
                 <Checkbox label="Email sudah diverifikasi" checked={form.data.email_verified} onChange={(e) => form.setData('email_verified', e.target.checked)} />
             </FormDialog>
 

@@ -6,6 +6,7 @@ use App\Enums\AiStatus;
 use App\Enums\ReportStatus;
 use App\Enums\Urgency;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Support\PasswordPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Inertia;
@@ -55,6 +56,7 @@ class HandleInertiaRequests extends Middleware
             'features' => Inertia::once(fn () => [
                 'google' => GoogleController::enabled(),
             ]),
+            'passwordPolicy' => Inertia::once(fn () => PasswordPolicy::toArray()),
             'enums' => Inertia::once(fn () => [
                 'statuses' => ReportStatus::options(),
                 'urgencies' => Urgency::options(),

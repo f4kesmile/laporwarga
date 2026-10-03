@@ -2,10 +2,11 @@
 
 namespace App\Providers;
 
+use App\Support\PasswordPolicy;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -35,10 +36,7 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(! App::isProduction());
         Model::preventSilentlyDiscardingAttributes(! App::isProduction());
 
-        // Minimal 8 karakter; di production wajib huruf besar-kecil, angka, dan tidak pernah bocor
-        Password::defaults(fn () => App::isProduction()
-            ? Password::min(8)->mixedCase()->numbers()->uncompromised()
-            : Password::min(8));
+        Password::defaults(fn () => PasswordPolicy::rule());
 
         Vite::prefetch(concurrency: 3);
     }

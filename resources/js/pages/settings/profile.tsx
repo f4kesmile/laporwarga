@@ -1,3 +1,4 @@
+import { ConfirmPasswordField, NewPasswordField } from '@/components/password-fields';
 import { SettingsNav, SettingsSection } from '@/components/settings-nav';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
@@ -99,23 +100,19 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
                             <Input {...f} type="password" required autoComplete="current-password" value={password.data.current_password} onChange={(e) => password.setData('current_password', e.target.value)} />
                         )}
                     </Field>
-                    <div className="grid gap-7 sm:grid-cols-2">
-                        <Field label="Password baru" error={password.errors.password}>
-                            {(f) => <Input {...f} type="password" required minLength={8} autoComplete="new-password" value={password.data.password} onChange={(e) => password.setData('password', e.target.value)} />}
-                        </Field>
-                        <Field label="Ulangi password baru" error={password.errors.password_confirmation}>
-                            {(f) => (
-                                <Input
-                                    {...f}
-                                    type="password"
-                                    required
-                                    autoComplete="new-password"
-                                    value={password.data.password_confirmation}
-                                    onChange={(e) => password.setData('password_confirmation', e.target.value)}
-                                />
-                            )}
-                        </Field>
-                    </div>
+                    <NewPasswordField
+                        label="Password baru"
+                        value={password.data.password}
+                        onChange={(value) => password.setData('password', value)}
+                        error={password.errors.password}
+                    />
+                    <ConfirmPasswordField
+                        label="Ulangi password baru"
+                        password={password.data.password}
+                        value={password.data.password_confirmation}
+                        onChange={(value) => password.setData('password_confirmation', value)}
+                        error={password.errors.password_confirmation}
+                    />
                     <div className="flex items-center gap-4">
                         <Button type="submit" loading={password.processing}>
                             Ganti password

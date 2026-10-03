@@ -1,5 +1,6 @@
 import { AuthHeading, Divider, GoogleButton } from '@/components/auth-parts';
 import { Button } from '@/components/ui/button';
+import { ConfirmPasswordField, NewPasswordField } from '@/components/password-fields';
 import { Field, Input } from '@/components/ui/field';
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
@@ -52,14 +53,13 @@ export default function Register({ googleEnabled }: { googleEnabled: boolean }) 
                 <Field label="No. HP" optional error={form.errors.phone} hint="Dipakai petugas bila perlu konfirmasi lokasi.">
                     {input('phone', { type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '08xxxxxxxxxx', pattern: '(\\+62|62|0)8[0-9]{7,12}' })}
                 </Field>
-                <div className="grid gap-6 sm:grid-cols-2">
-                    <Field label="Password" error={form.errors.password} hint="Minimal 8 karakter.">
-                        {input('password', { type: 'password', required: true, minLength: 8, autoComplete: 'new-password' })}
-                    </Field>
-                    <Field label="Ulangi password" error={form.errors.password_confirmation}>
-                        {input('password_confirmation', { type: 'password', required: true, minLength: 8, autoComplete: 'new-password' })}
-                    </Field>
-                </div>
+                <NewPasswordField value={form.data.password} onChange={(value) => form.setData('password', value)} error={form.errors.password} />
+                <ConfirmPasswordField
+                    password={form.data.password}
+                    value={form.data.password_confirmation}
+                    onChange={(value) => form.setData('password_confirmation', value)}
+                    error={form.errors.password_confirmation}
+                />
 
                 <Button type="submit" size="lg" className="mt-2 w-full" loading={form.processing}>
                     Daftar
