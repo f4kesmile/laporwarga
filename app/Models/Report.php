@@ -75,6 +75,12 @@ class Report extends Model
         return $this->hasMany(ReportStatusHistory::class)->oldest()->orderBy('id');
     }
 
+    /** Nomor karcis, contoh: LW-0013. */
+    public function ticketNumber(): string
+    {
+        return 'LW-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+    }
+
     /** Warga hanya boleh mengedit/menghapus laporan yang belum diproses. */
     public function isEditable(): bool
     {

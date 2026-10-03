@@ -3,14 +3,23 @@ import { Button } from '@/components/ui/button';
 import { ConfirmPasswordField, NewPasswordField } from '@/components/password-fields';
 import { Field, Input } from '@/components/ui/field';
 import { Head, useForm } from '@inertiajs/react';
+import { focusFirstError } from '@/lib/utils';
 import type { FormEvent } from 'react';
+import { toast } from 'sonner';
 
 export default function ResetPassword({ email, token }: { email: string; token: string }) {
     const form = useForm({ token, email, password: '', password_confirmation: '' });
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.post(route('password.update'), { onFinish: () => form.reset('password', 'password_confirmation') });
+        form.post(route('password.update'), {
+            onError: (errors) => {
+                // Kosongkan password hanya bila password yang bermasalah; selain itu pengguna tak perlu mengetik ulang
+                if (errors.password || errors.password_confirmation) form.reset('password', 'password_confirmation');
+                toast.error('Password belum diganti. Periksa isian yang ditandai merah.');
+                focusFirstError();
+            },
+        });
     };
 
     return (

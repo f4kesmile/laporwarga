@@ -10,13 +10,26 @@ use App\Jobs\ClassifyReport;
 use App\Models\Report;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class ReportController extends Controller
+class ReportController extends Controller implements HasMiddleware
 {
+    /**
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('verified', only: ['create', 'store']),
+            new Middleware('throttle:reports', only: ['store']),
+        ];
+    }
+
     public function index(Request $request): Response|RedirectResponse
     {
         if ($request->user()->isAdmin()) {

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Throwable;
 
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -35,6 +37,20 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'role' => UserRole::class,
         ];
+    }
+
+    /**
+     * Gagal mengirim email (SMTP salah atau diblokir hosting) tidak boleh menggagalkan pendaftaran:
+     * error dicatat ke log dan halaman verifikasi memberi tahu pengguna agar mencoba kirim ulang.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        try {
+            $this->notify(new VerifyEmail);
+        } catch (Throwable $e) {
+            report($e);
+            session()->now('mail_failed', true);
+        }
     }
 
     public function isAdmin(): bool

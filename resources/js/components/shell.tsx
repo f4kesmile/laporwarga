@@ -30,7 +30,7 @@ export function StatusBanners() {
             {auth.user && !auth.user.email_verified && (
                 <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-ochre-soft px-4 py-2 text-center text-[14px] text-ochre">
                     <span className="inline-flex items-center gap-1.5">
-                        <MailWarning className="size-4" /> Email Anda belum diverifikasi.
+                        <MailWarning className="size-4" /> Verifikasi email Anda dulu agar bisa membuat laporan.
                     </span>
                     <Link href={route('verification.notice')} className="font-bold underline underline-offset-2">
                         Verifikasi sekarang

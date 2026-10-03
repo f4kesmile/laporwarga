@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequireVerifiedEmail;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,9 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'verified' => RequireVerifiedEmail::class,
         ]);
 
-        // Di hosting seperti Vercel, request datang lewat proxy: baca skema HTTPS dari header proxy
+        // Di hosting seperti Vercel atau Render, request datang lewat proxy: baca skema HTTPS dari header proxy
         $middleware->trustProxies(at: '*');
 
         // Tamu diarahkan ke login, user yang sudah login diarahkan ke dashboard sesuai peran

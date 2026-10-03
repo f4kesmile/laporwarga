@@ -132,7 +132,7 @@ Pastikan berkas berikut ikut ter-commit karena dipakai Vercel:
 | `GEMINI_MODEL` | `gemini-flash-latest` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opsional, lihat langkah 6 |
 | `GOOGLE_REDIRECT_URI` | `https://laporwarga.vercel.app/auth/google/callback` |
-| `MAIL_*` | Opsional, lihat langkah 7 |
+| `MAIL_*` | Wajib agar verifikasi email berjalan, lihat langkah 7 |
 
 4. Klik **Deploy**. Vercel memasang paket npm, menjalankan `npm run build`, lalu memasang paket Composer untuk fungsi PHP.
 
@@ -151,19 +151,65 @@ Di [Google Cloud Console](https://console.cloud.google.com/apis/credentials), bu
 - **Authorized JavaScript origins**: `https://laporwarga.vercel.app`
 - **Authorized redirect URIs**: `https://laporwarga.vercel.app/auth/google/callback`
 
-## 7. Email (opsional)
+## 7. Email dan verifikasi akun
 
-Tanpa pengaturan, email notifikasi hanya ditulis ke log. Untuk mengirim sungguhan, gunakan SMTP, misalnya [Resend](https://resend.com) (paket gratis):
+Warga wajib memverifikasi email sebelum bisa membuat laporan, jadi pengiriman email harus berfungsi di production. Tanpa pengaturan, email hanya ditulis ke log dan tidak pernah sampai ke warga.
+
+> **Jika email gagal terkirim, pendaftaran tetap berhasil.** Pengguna melihat peringatan "email verifikasi belum bisa dikirim" dan bisa menekan *Kirim ulang*. Penyebabnya dicatat di log aplikasi.
+
+### Batasan hosting gratis
+
+| Hosting | Batasan email |
+| --- | --- |
+| **Render (paket gratis)** | Port SMTP **25, 465, dan 587 diblokir**. Gmail SMTP dan konfigurasi SMTP standar tidak akan terhubung. Pakai **port 2525** atau layanan berbasis API. |
+| Vercel (Hobby) | SMTP biasa umumnya bisa dipakai. |
+
+### Pilihan A: Mailtrap Sandbox (untuk menguji)
+
+Email **tidak** sampai ke kotak masuk sungguhan, tetapi tertangkap di inbox Mailtrap yang bisa dibuka lewat web. Cocok untuk memastikan alur verifikasi berjalan dan untuk demo.
+
+1. Daftar di [mailtrap.io](https://mailtrap.io), lalu buka **Email Testing → Inboxes → SMTP Settings**.
+2. Isi variabel berikut:
 
 ```env
 MAIL_MAILER=smtp
-MAIL_HOST=smtp.resend.com
-MAIL_PORT=587
-MAIL_USERNAME=resend
-MAIL_PASSWORD=api-key-resend
-MAIL_FROM_ADDRESS=noreply@domain-anda.com
+MAIL_HOST=sandbox.smtp.mailtrap.io
+MAIL_PORT=2525
+MAIL_USERNAME=isi-dari-mailtrap
+MAIL_PASSWORD=isi-dari-mailtrap
+MAIL_FROM_ADDRESS=noreply@laporwarga.test
 MAIL_FROM_NAME=LaporWarga
 ```
+
+### Pilihan B: Brevo (email sungguhan, gratis 300/hari)
+
+1. Daftar di [brevo.com](https://www.brevo.com), lalu verifikasi **alamat pengirim** di menu *Senders, Domains & Dedicated IPs*.
+2. Buka **SMTP & API** dan buat SMTP key.
+3. Isi variabel berikut (perhatikan port **2525**):
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp-relay.brevo.com
+MAIL_PORT=2525
+MAIL_USERNAME=login-smtp-brevo
+MAIL_PASSWORD=smtp-key-brevo
+MAIL_FROM_ADDRESS=alamat-pengirim-yang-sudah-diverifikasi
+MAIL_FROM_NAME=LaporWarga
+```
+
+Email dari pengirim tanpa domain sendiri sering masuk folder spam. Minta warga mengecek folder spam, atau gunakan domain sendiri.
+
+### Menguji pengaturan email
+
+Isi `.env.production` di komputer lokal dengan pengaturan di atas, lalu kirim email uji:
+
+```bash
+php artisan app:test-mail alamat-anda@gmail.com --env=production
+```
+
+Perintah ini menampilkan berhasil atau gagal beserta penyebabnya. Cara ini memastikan **username dan password sudah benar**. Untuk memastikan Render bisa mengirim, daftarkan akun uji di situs yang sudah di-deploy: jika gagal, muncul peringatan di halaman verifikasi dan penyebabnya tercatat di **Render → Logs**.
+
+Setelah mengubah environment variable di Render, lakukan *Manual Deploy* agar nilai baru dipakai. `APP_URL` harus berupa alamat `https://` situs Anda karena tautan verifikasi dibuat dari alamat itu.
 
 ## 8. Pembaruan berikutnya
 
@@ -185,6 +231,7 @@ php artisan migrate --env=production --force
 | Foto gagal diunggah atau tidak tampil | Kredensial/URL S3 salah atau bucket tidak publik | Periksa `AWS_ENDPOINT`, `AWS_URL`, dan pengaturan public bucket. |
 | Tautan atau aset memakai `http://` | `APP_URL` salah | Isi `APP_URL` dengan alamat `https://` dari Vercel. |
 | Laporan "Belum dianalisis" | `GEMINI_API_KEY` kosong atau kuota habis | Periksa kunci, lalu tekan **Analisis ulang** di halaman admin. |
+| Daftar berhasil tetapi email verifikasi tidak datang | SMTP salah atau port diblokir (Render gratis memblokir 25/465/587) | Pakai port 2525, lihat langkah 7. Penyebab pastinya ada di log. |
 | `419 Page Expired` terus-menerus | Tabel `sessions` belum ada | Jalankan migration ke Neon (langkah 1). |
 
 Log aplikasi bisa dilihat di Vercel: **Project → Logs**. Laravel menulis log ke `stderr` (`LOG_CHANNEL=stderr`).

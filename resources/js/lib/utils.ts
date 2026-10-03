@@ -51,6 +51,15 @@ export function formatNumber(value: number): string {
     return numberFormatter.format(value);
 }
 
+/** Pindahkan fokus ke isian pertama yang bermasalah setelah validasi server gagal. */
+export function focusFirstError() {
+    requestAnimationFrame(() => {
+        const field = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+        field?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        field?.focus({ preventScroll: true });
+    });
+}
+
 /** Nomor laporan bergaya tiket: LW-0042 */
 export function ticket(id: number): string {
     return `LW-${String(id).padStart(4, '0')}`;

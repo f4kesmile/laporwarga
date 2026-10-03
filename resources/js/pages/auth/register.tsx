@@ -3,14 +3,23 @@ import { Button } from '@/components/ui/button';
 import { ConfirmPasswordField, NewPasswordField } from '@/components/password-fields';
 import { Field, Input } from '@/components/ui/field';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { focusFirstError } from '@/lib/utils';
 import type { FormEvent } from 'react';
+import { toast } from 'sonner';
 
 export default function Register({ googleEnabled }: { googleEnabled: boolean }) {
     const form = useForm({ name: '', email: '', phone: '', password: '', password_confirmation: '' });
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.post(route('register.store'), { onFinish: () => form.reset('password', 'password_confirmation') });
+        form.post(route('register.store'), {
+            onError: (errors) => {
+                // Kosongkan password hanya bila password yang bermasalah; selain itu pengguna tak perlu mengetik ulang
+                if (errors.password || errors.password_confirmation) form.reset('password', 'password_confirmation');
+                toast.error('Akun belum dibuat. Periksa isian yang ditandai merah.');
+                focusFirstError();
+            },
+        });
     };
 
     const input = (name: keyof typeof form.data, props: Record<string, unknown>) =>

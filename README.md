@@ -6,7 +6,7 @@
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![Inertia v3](https://img.shields.io/badge/Inertia-v3-9553E9)
 ![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-65_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-79_passing-2E7D32)
 
 ![Landing page LaporWarga](docs/images/landing.jpg)
 
@@ -22,7 +22,8 @@ LaporWarga memperlakukan setiap laporan seperti **karcis antrean bernomor** (mis
 - Daftar dan masuk dengan email, Google, passkey (sidik jari/Face ID), serta verifikasi dua langkah (2FA)
 - Membuat laporan dengan foto; draf tersimpan otomatis di perangkat
 - Memantau status, riwayat, posisi antrean, dan tanggapan petugas
-- Notifikasi di aplikasi dan email saat laporan ditanggapi
+- Notifikasi di aplikasi dan email bertema LaporWarga (verifikasi, reset password, status laporan) saat laporan ditanggapi
+- Wajib verifikasi email sebelum membuat laporan, dengan batas 10 laporan per jam untuk mencegah spam
 - Bisa dipasang di HP (PWA), mendukung mode terang dan gelap
 
 **Petugas (admin)**
@@ -105,7 +106,42 @@ Akun demo hanya untuk lingkungan lokal. Di production, buat admin dengan `php ar
 | `AI_TIMEOUT` | Batas tunggu jawaban AI dalam detik, bawaan `15`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opsional, mengaktifkan login Google. |
 | `MEDIA_DISK` | Penyimpanan foto: `public` (lokal) atau `s3` (Supabase Storage / Cloudflare R2). |
-| `MAIL_MAILER` | Bawaan `log` (email ditulis ke `storage/logs`). Isi `MAIL_*` untuk mengirim sungguhan. |
+| `MAIL_MAILER` | Bawaan `log`: email hanya ditulis ke `storage/logs/laravel.log`. Lihat *Email saat development* dan, untuk production, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (Render gratis memblokir port SMTP 25/465/587). |
+
+### Email saat development
+
+Warga yang baru mendaftar diarahkan ke halaman **Cek email Anda**. Dengan `MAIL_MAILER=log`, email tidak masuk ke kotak masuk sungguhan, jadi halaman itu menampilkan tombol **Buka tautan verifikasi** yang hanya muncul di lingkungan lokal (`APP_ENV=local`). Di production tombol itu tidak pernah tampil.
+
+Untuk mencoba email sungguhan, pakai kotak masuk uji seperti [Mailtrap](https://mailtrap.io) (gratis) dan isi `.env`:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=sandbox.smtp.mailtrap.io
+MAIL_PORT=2525
+MAIL_USERNAME=isi-dari-mailtrap
+MAIL_PASSWORD=isi-dari-mailtrap
+MAIL_FROM_ADDRESS=noreply@laporwarga.test
+```
+
+Setelah mengubah `.env`, jalankan `php artisan config:clear`. Untuk memastikan pengaturan email benar:
+
+```bash
+php artisan app:test-mail alamat-anda@gmail.com
+```
+
+### Template email
+
+Semua email memakai satu tema (logo, kartu putih, tombol ungu, teks berbahasa Indonesia):
+
+| Berkas | Isi |
+| --- | --- |
+| `resources/views/vendor/mail/html/themes/default.css` | Warna dan tipografi email |
+| `resources/views/vendor/mail/html/header.blade.php`, `message.blade.php` | Kepala (logo) dan kaki halaman |
+| `resources/views/vendor/notifications/email.blade.php` | Kerangka email verifikasi dan reset password |
+| `resources/views/mail/report-updated.blade.php` | Email status laporan (kartu karcis + tanggapan petugas) |
+| `resources/views/mail/test.blade.php` | Email uji dari `php artisan app:test-mail` |
+
+Logo dimuat dari `APP_URL`, jadi pastikan `APP_URL` di production berisi alamat situs yang benar.
 
 ## Pengujian
 
@@ -113,7 +149,7 @@ Akun demo hanya untuk lingkungan lokal. Di production, buat admin dengan `php ar
 php artisan test
 ```
 
-65 tes fitur mencakup autentikasi, aturan password, CRUD dan hak akses laporan, klasifikasi AI (dengan `Http::fake`), tindak lanjut admin, kelola kategori dan pengguna, serta ekspor CSV. Tes berjalan di SQLite (bawaan) dan juga lulus di PostgreSQL.
+79 tes fitur mencakup autentikasi, aturan password, verifikasi email, CRUD dan hak akses laporan, klasifikasi AI (dengan `Http::fake`), tindak lanjut admin, kelola kategori dan pengguna, serta ekspor CSV. Tes berjalan di SQLite (bawaan) dan juga lulus di PostgreSQL.
 
 ## Struktur proyek
 

@@ -26,18 +26,17 @@ class ReportUpdated extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)
-            ->subject($this->title().': '.$this->report->title)
-            ->greeting('Halo, '.$notifiable->name)
-            ->line($this->body());
-
-        if ($this->message) {
-            $mail->line('Tanggapan petugas: "'.Str::limit($this->message, 300).'"');
-        }
-
-        return $mail
-            ->action('Lihat laporan', route('reports.show', $this->report))
-            ->salutation('Salam, Tim LaporWarga');
+        return (new MailMessage)
+            ->subject("{$this->title()} · {$this->report->ticketNumber()}")
+            ->markdown('mail.report-updated', [
+                'name' => $notifiable->name,
+                'intro' => $this->body(),
+                'ticket' => $this->report->ticketNumber(),
+                'title' => $this->report->title,
+                'status' => $this->report->status->label(),
+                'response' => $this->message ? Str::limit($this->message, 500) : null,
+                'url' => route('reports.show', $this->report),
+            ]);
     }
 
     /**

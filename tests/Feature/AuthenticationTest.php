@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -23,6 +26,8 @@ class AuthenticationTest extends TestCase
 
     public function test_citizen_can_register_and_is_always_a_warga(): void
     {
+        Notification::fake();
+
         $this->post('/register', [
             'name' => 'Budi Santoso',
             'email' => 'budi@contoh.test',
@@ -30,9 +35,11 @@ class AuthenticationTest extends TestCase
             'password' => 'Rahasia123',
             'password_confirmation' => 'Rahasia123',
             'role' => 'admin', // upaya menyusupkan peran admin harus diabaikan
-        ])->assertRedirect('/dashboard');
+        ])->assertRedirect(route('verification.notice'));
 
         $user = User::where('email', 'budi@contoh.test')->firstOrFail();
+
+        Notification::assertSentTo($user, VerifyEmail::class);
 
         $this->assertAuthenticatedAs($user);
         $this->assertSame(UserRole::Warga, $user->role);
@@ -74,6 +81,30 @@ class AuthenticationTest extends TestCase
             ->where('passwordPolicy.min', 8)
             ->where('passwordPolicy.mixedCase', true)
             ->where('passwordPolicy.numbers', true));
+    }
+
+    public function test_clicking_the_verification_link_verifies_the_email(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $url = URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)]);
+
+        $this->actingAs($user)->get($url)->assertRedirect(route('dashboard'))->assertSessionHas('success');
+
+        $this->assertTrue($user->refresh()->hasVerifiedEmail());
+    }
+
+    public function test_verification_page_offers_the_link_only_in_local_development_with_the_log_mailer(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->get('/email/verify')
+            ->assertInertia(fn (Assert $page) => $page->component('auth/verify-email')->where('devVerifyUrl', null));
+
+        $this->app['env'] = 'local';
+        config(['mail.default' => 'log']);
+
+        $this->actingAs($user)->get('/email/verify')
+            ->assertInertia(fn (Assert $page) => $page->where('devVerifyUrl', fn ($url) => str_contains($url, "/email/verify/{$user->id}/")));
     }
 
     public function test_registration_rejects_invalid_phone_number(): void

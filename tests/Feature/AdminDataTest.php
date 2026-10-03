@@ -81,16 +81,16 @@ class AdminDataTest extends TestCase
 
     public function test_admin_can_search_and_filter_users(): void
     {
-        $admin = $this->admin();
-        User::factory()->create(['name' => 'Budi Santoso']);
-        User::factory()->create(['name' => 'Rina Wati']);
+        $admin = User::factory()->admin()->create(['name' => 'Admin Uji', 'email' => 'admin.uji@contoh.test']);
+        User::factory()->create(['name' => 'Budi Zxqv', 'email' => 'budi.zxqv@contoh.test']);
+        User::factory()->create(['name' => 'Rina Wati', 'email' => 'rina.wati@contoh.test']);
 
         $this->actingAs($admin)
-            ->get(route('admin.users.index', ['search' => 'budi']))
+            ->get(route('admin.users.index', ['search' => 'zxqv']))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/users/index')
                 ->has('users.data', 1)
-                ->where('users.data.0.name', 'Budi Santoso'));
+                ->where('users.data.0.name', 'Budi Zxqv'));
 
         $this->actingAs($admin)
             ->get(route('admin.users.index', ['role' => 'admin']))
