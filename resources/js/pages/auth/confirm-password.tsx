@@ -2,7 +2,6 @@ import { AuthHeading } from '@/components/auth-parts';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { ShieldCheck } from 'lucide-react';
 import type { FormEvent } from 'react';
 
 export default function ConfirmPassword() {
@@ -16,7 +15,6 @@ export default function ConfirmPassword() {
     return (
         <>
             <Head title="Konfirmasi password" />
-            <ShieldCheck className="mb-5 size-12 rounded-xl bg-accent-soft p-2.5 text-accent-text" />
             <AuthHeading title="Konfirmasi password">
                 Demi keamanan, masukkan password Anda sebelum mengubah pengaturan keamanan akun.
             </AuthHeading>

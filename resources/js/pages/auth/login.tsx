@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox, Field, Input } from '@/components/ui/field';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { usePasskeyVerify } from '@laravel/passkeys/react';
-import { Fingerprint } from 'lucide-react';
+import { Fingerprint } from '@phosphor-icons/react';
 import type { FormEvent } from 'react';
 
 interface Props {
@@ -115,7 +115,7 @@ export default function Login({ canResetPassword, canRegister, canUsePasskeys, g
                         Akun demo - kata sandi: <span className="font-mono font-bold text-ink">password</span>
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                        {['warga@demo.test', 'admin@demo.test'].map((email) => (
+                        {['warga@demo.test', 'petugas@demo.test', 'lurah@demo.test', 'admin@demo.test'].map((email) => (
                             <button
                                 key={email}
                                 type="button"

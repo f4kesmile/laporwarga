@@ -4,7 +4,9 @@ namespace App\Notifications;
 
 use App\Enums\Urgency;
 use App\Models\Report;
+use App\Support\Push;
 use Illuminate\Notifications\Notification;
+use NotificationChannels\WebPush\WebPushMessage;
 
 /** Memberi tahu admin bahwa ada laporan baru (sesudah dianalisis AI). */
 class NewReportSubmitted extends Notification
@@ -16,7 +18,14 @@ class NewReportSubmitted extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', ...Push::channels($notifiable)];
+    }
+
+    public function toWebPush(object $notifiable, mixed $notification = null): WebPushMessage
+    {
+        $data = $this->toArray($notifiable);
+
+        return Push::message($data['title'], $data['body'], $data['url'], 'laporan-baru');
     }
 
     /**

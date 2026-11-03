@@ -1,131 +1,241 @@
 import { NotificationMenu, UserMenu } from '@/components/menus';
+import { Separator } from '@/components/shadcn/separator';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarGroupContent,
+    SidebarGroupLabel,
+    SidebarHeader,
+    SidebarInset,
+    SidebarMenu,
+    SidebarMenuBadge,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarProvider,
+    SidebarRail,
+    SidebarTrigger,
+} from '@/components/shadcn/sidebar';
 import { PageTransition, StatusBanners } from '@/components/shell';
-import { Avatar, Wordmark } from '@/components/ui/misc';
-import { cn } from '@/lib/utils';
+import { Avatar, LogoMark } from '@/components/ui/misc';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Bell, LayoutList, LogOut, Megaphone, Menu, Settings, Tags, Users, X } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Bell, Gear, HardHat, MapPinArea, MapTrifold, Megaphone, Rows, SignOut, Tag, Users, type Icon } from '@phosphor-icons/react';
+import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
 
-/** Layout admin: sidebar permukaan padat; semua menu admin ada dalam satu tampilan. */
+interface NavItem {
+    href: string;
+    label: string;
+    icon: Icon;
+    active: boolean;
+    badge?: number;
+}
+
+interface NavGroup {
+    label: string;
+    items: NavItem[];
+}
+
+/** Status buka/tutup sidebar disimpan komponen di cookie `sidebar_state`; dibaca di sini saat pertama tampil. */
+function initialSidebarOpen(): boolean {
+    if (typeof document === 'undefined') return true;
+
+    return !document.cookie.split('; ').some((cookie) => cookie === 'sidebar_state=false');
+}
+
+/**
+ * Layout staf memakai komponen Sidebar shadcn/ui: bisa dibuka lebar atau diciutkan menjadi
+ * deretan ikon (tombol di header, tepi sidebar, atau Ctrl/Cmd + B). Di HP menjadi laci.
+ */
 export default function AdminLayout({ children }: { children: ReactNode }) {
-    const { auth, notifications } = usePage<SharedData>().props;
-    const [open, setOpen] = useState(false);
-    const { url } = usePage();
+    const { auth, notifications, region } = usePage<SharedData>().props;
+    const user = auth.user!;
+    const role = user.role;
 
-    useEffect(() => setOpen(false), [url]);
+    const notificationItem: NavItem = {
+        href: route('notifications.index'),
+        label: 'Notifikasi',
+        icon: Bell,
+        active: route().current('notifications.*'),
+        badge: notifications?.unread,
+    };
 
-    const groups = [
-        {
-            label: 'Loket',
-            items: [
-                { href: route('admin.dashboard'), label: 'Papan panggilan', icon: Megaphone, active: route().current('admin.dashboard') },
-                { href: route('admin.reports.index'), label: 'Semua laporan', icon: LayoutList, active: route().current('admin.reports.*') },
-                { href: route('notifications.index'), label: 'Notifikasi', icon: Bell, active: route().current('notifications.*'), badge: notifications?.unread },
-            ],
-        },
-        {
-            label: 'Data',
-            items: [
-                { href: route('admin.categories.index'), label: 'Kategori', icon: Tags, active: route().current('admin.categories.*') },
-                { href: route('admin.users.index'), label: 'Pengguna', icon: Users, active: route().current('admin.users.*') },
-            ],
-        },
+    // Menu mengikuti peran: petugas hanya melihat tugasnya, lurah membaca, admin mengelola
+    const groups: NavGroup[] = [
+        role === 'petugas'
+            ? {
+                  label: 'Lapangan',
+                  items: [{ href: route('tasks.index'), label: 'Tugas saya', icon: HardHat, active: route().current('tasks.*') }, notificationItem],
+              }
+            : {
+                  label: 'Loket',
+                  items: [
+                      { href: route('admin.dashboard'), label: 'Papan panggilan', icon: Megaphone, active: route().current('admin.dashboard') },
+                      { href: route('admin.reports.index'), label: 'Semua laporan', icon: Rows, active: route().current('admin.reports.*') },
+                      { href: route('admin.map'), label: 'Peta sebaran', icon: MapTrifold, active: route().current('admin.map') },
+                      notificationItem,
+                  ],
+              },
+        ...(role === 'admin'
+            ? [
+                  {
+                      label: 'Data',
+                      items: [
+                          { href: route('admin.categories.index'), label: 'Kategori', icon: Tag, active: route().current('admin.categories.*') },
+                          { href: route('admin.users.index'), label: 'Pengguna', icon: Users, active: route().current('admin.users.*') },
+                          { href: route('admin.region.edit'), label: 'Wilayah', icon: MapPinArea, active: route().current('admin.region.*') },
+                      ],
+                  },
+              ]
+            : []),
         {
             label: 'Akun',
-            items: [{ href: route('profile.edit'), label: 'Pengaturan', icon: Settings, active: route().current('profile.*') || route().current('security.*') }],
+            items: [{ href: route('profile.edit'), label: 'Pengaturan', icon: Gear, active: route().current('profile.*') || route().current('security.*') }],
         },
     ];
 
-    const sidebar = (
-        <div className="flex h-full flex-col border-r border-line bg-surface">
-            <div className="flex h-16 items-center justify-between px-5">
-                <Link href={route('admin.dashboard')}>
-                    <Wordmark />
-                </Link>
-                <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full hover:bg-paper-2 lg:hidden" aria-label="Tutup menu">
-                    <X className="size-5" />
-                </button>
-            </div>
-
-            <nav aria-label="Menu admin" className="mt-2 flex-1 space-y-6 overflow-y-auto px-3">
-                {groups.map((group) => (
-                    <div key={group.label}>
-                        <p className="px-3 pb-1.5 text-[13px] font-semibold text-mute">{group.label}</p>
-                        <ul className="space-y-0.5">
-                            {group.items.map((item) => {
-                                const Icon = item.icon;
-                                const active = item.active;
-                                const cls = cn(
-                                    'group flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors',
-                                    active ? 'bg-paper-3 text-ink' : 'text-ink-2 hover:bg-paper-2 hover:text-ink',
-                                );
-                                const inner = (
-                                    <>
-                                        <Icon className="size-[18px]" />
-                                        <span className="flex-1">{item.label}</span>
-                                        {'badge' in item && item.badge ? (
-                                            <span className="rounded-full bg-ink px-1.5 font-mono text-[12px] font-bold text-paper">{item.badge}</span>
-                                        ) : null}
-                                    </>
-                                );
-
-                                return (
-                                    <li key={item.label}>
-                                        <Link href={item.href} prefetch className={cls} aria-current={active ? 'page' : undefined}>
-                                            {inner}
-                                        </Link>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </div>
-                ))}
-            </nav>
-
-            <div className="m-3 flex items-center gap-3 rounded-xl bg-paper-2 p-2.5">
-                <Avatar user={auth.user!} />
-                <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-bold">{auth.user!.name}</p>
-                    <p className="truncate text-[13px] text-mute">Petugas kelurahan</p>
-                </div>
-                <Link href={route('logout')} method="post" as="button" aria-label="Keluar" className="grid size-9 place-items-center rounded-full text-mute hover:bg-paper-3 hover:text-ink">
-                    <LogOut className="size-4" />
-                </Link>
-            </div>
-        </div>
-    );
+    const roleLabel = { admin: 'Admin', lurah: 'Lurah / pimpinan', petugas: 'Petugas lapangan', warga: 'Warga' }[role];
 
     return (
-        <div className="min-h-dvh lg:pl-64">
-            <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 lg:block">{sidebar}</aside>
+        <SidebarProvider defaultOpen={initialSidebarOpen()}>
+            <Sidebar collapsible="icon">
+                <SidebarHeader>
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton size="lg" asChild tooltip="Beranda">
+                                <Link href={route('dashboard')} aria-label={`LaporWarga ${region.name}, beranda`}>
+                                    <span className="grid size-8 shrink-0 place-items-center">
+                                        <LogoMark className="size-8" />
+                                    </span>
+                                    <span className="grid flex-1 text-left leading-tight">
+                                        <span className="truncate text-[16px] font-extrabold tracking-[-0.02em] text-ink">LaporWarga</span>
+                                        <span className="truncate text-[12px] font-semibold text-mute">{region.name}</span>
+                                    </span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                </SidebarHeader>
 
-            {/* Drawer HP & tablet */}
-            <div className={cn('fixed inset-0 z-50 lg:hidden', open ? 'pointer-events-auto' : 'pointer-events-none')} aria-hidden={!open}>
-                <div className={cn('absolute inset-0 bg-ink/30 transition-opacity duration-300', open ? 'opacity-100' : 'opacity-0')} onClick={() => setOpen(false)} />
-                <div className={cn('absolute inset-y-0 left-0 w-72 transition-transform duration-300 ease-out-expo', open ? 'translate-x-0' : '-translate-x-full')}>{sidebar}</div>
-            </div>
+                <SidebarContent>
+                    {groups.map((group) => (
+                        <SidebarGroup key={group.label}>
+                            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                            <SidebarGroupContent>
+                                <SidebarMenu>
+                                    {group.items.map((item) => {
+                                        const ItemIcon = item.icon;
 
-            <StatusBanners />
+                                        return (
+                                            <SidebarMenuItem key={item.label}>
+                                                <SidebarMenuButton asChild isActive={item.active} tooltip={item.badge ? `${item.label} (${item.badge})` : item.label} className="h-11 text-[15px] font-semibold">
+                                                    <Link href={item.href} prefetch aria-current={item.active ? 'page' : undefined}>
+                                                        <ItemIcon aria-hidden weight={item.active ? 'fill' : 'regular'} />
+                                                        <span>{item.label}</span>
+                                                    </Link>
+                                                </SidebarMenuButton>
+                                                {item.badge ? (
+                                                    <>
+                                                        <SidebarMenuBadge className="rounded-full bg-coral font-sans text-[12px] leading-none font-bold text-white dark:text-black tabular-nums">{item.badge > 9 ? '9+' : item.badge}</SidebarMenuBadge>
+                                                        <span aria-hidden className="pointer-events-none absolute top-1 right-1 hidden size-2.5 rounded-full bg-coral ring-2 ring-sidebar group-data-[collapsible=icon]:block" />
+                                                    </>
+                                                ) : null}
+                                            </SidebarMenuItem>
+                                        );
+                                    })}
+                                </SidebarMenu>
+                            </SidebarGroupContent>
+                        </SidebarGroup>
+                    ))}
+                </SidebarContent>
 
-            <header className="glass sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-line px-4 sm:px-6 lg:px-10">
-                <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => setOpen(true)} className="-ml-1 grid size-10 place-items-center rounded-full hover:bg-paper-2 lg:hidden" aria-label="Buka menu">
-                        <Menu className="size-5" />
-                    </button>
-                    <span className="lg:hidden">
-                        <Wordmark />
-                    </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                    <NotificationMenu />
-                    <UserMenu />
-                </div>
-            </header>
+                <SidebarFooter>
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton size="lg" asChild tooltip={`${user.name} (${roleLabel})`}>
+                                <Link href={route('profile.edit')}>
+                                    <Avatar user={user} className="size-8 shrink-0" />
+                                    <span className="grid flex-1 text-left leading-tight">
+                                        <span className="truncate text-[14px] font-bold text-ink">{user.name}</span>
+                                        <span className="truncate text-[12px] text-mute">{roleLabel}</span>
+                                    </span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton asChild tooltip="Keluar" className="h-11 text-[15px] font-semibold">
+                                <Link href={route('logout')} method="post" as="button">
+                                    <SignOut aria-hidden />
+                                    <span>Keluar</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                </SidebarFooter>
 
-            <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
-                <PageTransition>{children}</PageTransition>
-            </main>
-        </div>
+                <SidebarRail />
+            </Sidebar>
+
+            <SidebarInset>
+                <a href="#konten" className="skip-link">
+                    Lewati ke konten utama
+                </a>
+                <StatusBanners />
+
+                <header className="glass sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line px-4 sm:px-6">
+                    <div className="flex min-w-0 items-center gap-2">
+                        <SidebarTrigger className="-ml-1 size-11 rounded-xl text-ink-2 hover:bg-paper-2 hover:text-ink lg:size-9" />
+                        <Separator orientation="vertical" className="mr-1 h-5" />
+                        <p className="truncate text-[14px] font-semibold text-mute">
+                            {region.name} <span className="mx-1.5 text-line-strong">/</span> <span className="text-ink">{roleLabel}</span>
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        <NotificationMenu />
+                        <UserMenu />
+                    </div>
+                </header>
+
+                <main id="konten" className={cn('mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10', role === 'petugas' && 'pb-24 md:pb-10')}>
+                    <PageTransition>{children}</PageTransition>
+                </main>
+
+                {/* Petugas bekerja di lapangan dengan satu tangan: bilah menempel penuh di dasar layar, tujuan utama di bawah ibu jari */}
+                {role === 'petugas' && (
+                    <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+                        <ul className="mx-auto grid max-w-md grid-cols-3">
+                            {groups
+                                .flatMap((group) => group.items)
+                                .map((item) => {
+                                    const ItemIcon = item.icon;
+
+                                    return (
+                                        <li key={item.label} className="flex">
+                                            <Link
+                                                href={item.href}
+                                                aria-current={item.active ? 'page' : undefined}
+                                                className={cn('relative flex min-h-16 w-full flex-col items-center justify-center gap-1 text-[12px] font-semibold', item.active ? 'text-ink' : 'text-mute')}
+                                            >
+                                                {item.active && <span aria-hidden className="absolute top-0 h-[3px] w-10 rounded-b-full bg-ink" />}
+                                                <span className="relative">
+                                                    <ItemIcon aria-hidden weight={item.active ? 'fill' : 'regular'} className="size-6" />
+                                                    {item.badge ? (
+                                                        <span className="absolute -top-1 -right-2 inline-flex size-4 items-center justify-center rounded-full bg-coral font-sans text-[10px] leading-none font-bold text-white tabular-nums dark:text-black">
+                                                            {item.badge > 9 ? '9+' : item.badge}
+                                                        </span>
+                                                    ) : null}
+                                                </span>
+                                                {item.label === 'Notifikasi' ? 'Kabar' : item.label === 'Pengaturan' ? 'Akun' : 'Tugas'}
+                                            </Link>
+                                        </li>
+                                    );
+                                })}
+                        </ul>
+                    </nav>
+                )}
+            </SidebarInset>
+        </SidebarProvider>
     );
 }

@@ -22,6 +22,7 @@ class CategoryRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100', Rule::unique('categories', 'name')->ignore($this->route('category'))],
             'description' => ['nullable', 'string', 'max:255'],
+            'priority_weight' => ['nullable', 'integer', 'between:0,5'],
         ];
     }
 
@@ -43,6 +44,7 @@ class CategoryRequest extends FormRequest
         return [
             'name' => 'nama kategori',
             'description' => 'deskripsi',
+            'priority_weight' => 'bobot prioritas',
         ];
     }
 }

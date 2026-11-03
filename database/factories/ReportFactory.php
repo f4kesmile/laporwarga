@@ -4,7 +4,9 @@ namespace Database\Factories;
 
 use App\Enums\AiStatus;
 use App\Enums\ReportStatus;
+use App\Enums\Urgency;
 use App\Models\Category;
+use App\Models\Region;
 use App\Models\Report;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -63,6 +65,7 @@ class ReportFactory extends Factory
     public function definition(): array
     {
         [$slug, $urgency, $title, $content, $summary] = fake()->randomElement(self::SAMPLES);
+        $region = Region::current();
 
         return [
             'user_id' => User::factory(),
@@ -70,8 +73,18 @@ class ReportFactory extends Factory
             'title' => $title,
             'content' => $content,
             'location' => fake()->randomElement(self::STREETS).' RT '.fake()->numberBetween(1, 9).'/RW '.fake()->numberBetween(1, 5),
+            'latitude' => round($region->latitude + fake()->randomFloat(5, -0.012, 0.012), 7),
+            'longitude' => round($region->longitude + fake()->randomFloat(5, -0.012, 0.012), 7),
+            'location_source' => 'pin',
             'photo' => null,
             'urgency' => $urgency,
+            // Skor awal tetap per tingkat (tes urutan antrean jadi stabil); seeder menghitung skor sungguhan lewat PriorityScorer
+            'priority_score' => fn (array $attributes) => match ($attributes['urgency'] instanceof Urgency ? $attributes['urgency']->value : $attributes['urgency']) {
+                'tinggi' => 70,
+                'sedang' => 40,
+                'rendah' => 15,
+                default => null,
+            },
             'ai_summary' => $summary,
             'ai_status' => AiStatus::Done,
             'ai_analyzed_at' => now(),
@@ -85,6 +98,7 @@ class ReportFactory extends Factory
         return $this->state(fn () => [
             'category_id' => null,
             'urgency' => null,
+            'priority_score' => null,
             'ai_summary' => null,
             'ai_status' => $status,
             'ai_analyzed_at' => $status === AiStatus::Pending ? null : now(),

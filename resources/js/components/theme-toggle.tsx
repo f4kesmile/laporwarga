@@ -1,6 +1,6 @@
 import { useTheme, type ThemeChoice } from "@/lib/theme";
 import { cn } from "@/lib/utils";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "@phosphor-icons/react";
 
 const OPTIONS: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
     { value: "light", label: "Terang", icon: Sun },
@@ -8,46 +8,33 @@ const OPTIONS: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
     { value: "system", label: "Sistem", icon: Monitor },
 ];
 
-export function ThemeToggle({
-    compact,
-    className,
-}: {
-    compact?: boolean;
-    className?: string;
-}) {
+/**
+ * Pemilih tema dari radio asli (panah keyboard dan pembaca layar bekerja bawaan browser).
+ * `compact` hanya ikon; `fill` membagi lebar kontainer jadi tiga bagian sama besar
+ * (dipakai di panel menu HP supaya tidak pernah melebihi kontainernya).
+ */
+export function ThemeToggle({ compact, fill, className }: { compact?: boolean; fill?: boolean; className?: string }) {
     const { choice, setTheme } = useTheme();
 
     return (
-        <div
-            role="radiogroup"
-            aria-label="Tema tampilan"
-            className={cn(
-                "inline-flex rounded-full bg-paper-2 p-0.5",
-                className,
-            )}
-        >
+        <div role="radiogroup" aria-label="Tema tampilan" className={cn("rounded-full bg-paper-2 p-1", fill ? "grid w-full min-w-0 grid-cols-3" : "inline-flex", className)}>
             {OPTIONS.map(({ value, label, icon: Icon }) => {
                 const active = choice === value;
+
                 return (
-                    <button
+                    <label
                         key={value}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        aria-label={label}
                         title={label}
-                        onClick={() => setTheme(value)}
                         className={cn(
-                            "inline-flex h-8 items-center gap-1.5 rounded-full text-[13px] font-semibold transition-colors",
-                            compact ? "w-8 justify-center" : "px-3",
-                            active
-                                ? "bg-surface text-ink shadow-ticket"
-                                : "text-mute hover:text-ink",
+                            "flex cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-azure",
+                            fill ? "min-h-11 min-w-0 px-1" : compact ? "size-10" : "h-10 px-3",
+                            active ? "bg-surface text-ink shadow-ticket" : "text-mute hover:text-ink",
                         )}
                     >
-                        <Icon className="size-4" />
-                        {!compact && label}
-                    </button>
+                        <input type="radio" name="tema" value={value} checked={active} onChange={() => setTheme(value)} aria-label={label} className="sr-only" />
+                        <Icon aria-hidden className="size-4 shrink-0" />
+                        {!compact && <span className="truncate">{label}</span>}
+                    </label>
                 );
             })}
         </div>

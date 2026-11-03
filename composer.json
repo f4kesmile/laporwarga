@@ -7,14 +7,15 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "fakerphp/faker": "^1.23",
         "inertiajs/inertia-laravel": "^3.4",
+        "laravel-notification-channels/webpush": "^13.0",
         "laravel/fortify": "^1.40",
         "laravel/framework": "^13.17",
         "laravel/socialite": "^5.31",
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.0",
-        "tightenco/ziggy": "^2.6",
-        "fakerphp/faker": "^1.23"
+        "tightenco/ziggy": "^2.6"
     },
     "require-dev": {
         "laravel/boost": "^2.10",

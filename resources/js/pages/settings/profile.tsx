@@ -1,4 +1,5 @@
 import { ConfirmPasswordField, NewPasswordField } from '@/components/password-fields';
+import { PushToggle } from '@/components/push-toggle';
 import { SettingsNav, SettingsSection } from '@/components/settings-nav';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
@@ -6,13 +7,13 @@ import { ConfirmDialog, PageHeader } from '@/components/ui/misc';
 import { useInstallPrompt } from '@/lib/pwa';
 import type { SharedData } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { Download, Smartphone } from 'lucide-react';
+import { Download, DeviceMobile } from '@phosphor-icons/react';
 import { useState, type FormEvent } from 'react';
 
 export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEmail: boolean; reportCount: number }) {
     const { auth } = usePage<SharedData>().props;
     const user = auth.user!;
-    const isAdmin = user.role === 'admin';
+    const isAdmin = user.role !== 'warga';
     const pwa = useInstallPrompt();
     const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -44,8 +45,8 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
                 title="Profil" 
                 description={
                     isAdmin
-                        ? "Data pribadi dan informasi kontak Anda sebagai admin."
-                        : "Data kontak yang dilihat petugas saat menindaklanjuti laporanmu."
+                        ? "Data akun Anda."
+                        : "Kontak yang dilihat petugas."
                 } 
             />
             <SettingsNav />
@@ -55,8 +56,8 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
                 title="Informasi profil" 
                 description={
                     isAdmin
-                        ? "Nama dan email yang digunakan untuk masuk ke sistem LaporWarga."
-                        : "Nama dan kontak yang terlihat oleh petugas kelurahan saat menindaklanjuti laporan Anda."
+                        ? "Nama dan email untuk masuk."
+                        : "Nama dan nomor HP untuk dihubungi petugas."
                 }
             >
                 <form onSubmit={saveProfile} className="space-y-7">
@@ -99,7 +100,7 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
                 description={
                     user.has_password
                         ? 'Gunakan password panjang yang tidak dipakai di situs lain.'
-                        : 'Akun Anda masuk lewat Google dan belum punya password. Buat password agar tetap bisa masuk bila Google diputuskan.'
+                        : 'Belum ada password. Buat satu agar tetap bisa masuk tanpa Google.'
                 }
             >
                 <form onSubmit={savePassword} className="space-y-7">
@@ -132,10 +133,10 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
                 </form>
             </SettingsSection>
 
-            <SettingsSection index="03" title="Aplikasi di HP" description="Pasang LaporWarga di layar utama agar bisa dibuka seperti aplikasi biasa, termasuk saat sinyal lemah.">
+            <SettingsSection index="03" title="Aplikasi di HP" description="Buka seperti aplikasi biasa, juga saat sinyal lemah.">
                 {pwa.installed ? (
                     <p className="inline-flex items-center gap-2 text-[15px] font-bold text-moss">
-                        <Smartphone className="size-4" /> LaporWarga sudah terpasang di perangkat ini.
+                        <DeviceMobile className="size-4" /> LaporWarga sudah terpasang di perangkat ini.
                     </p>
                 ) : pwa.canInstall ? (
                     <Button type="button" variant="outline" icon={<Download className="size-4" />} onClick={pwa.install}>
@@ -149,7 +150,11 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
                 )}
             </SettingsSection>
 
-            <SettingsSection index="04" title="Hapus akun" description="Akun dan seluruh laporan Anda akan dihapus permanen.">
+            <SettingsSection index="04" title="Notifikasi di HP" description="Kabar langsung di layar HP saat laporan berubah.">
+                <PushToggle />
+            </SettingsSection>
+
+            <SettingsSection index="05" title="Hapus akun" description="Akun dan laporan dihapus permanen.">
                 <Button type="button" variant="danger" onClick={() => setConfirmDelete(true)}>
                     Hapus akun saya
                 </Button>

@@ -1,11 +1,13 @@
-import { AiPanel, StatusRail, StatusTimeline } from '@/components/report-parts';
+import { SlaBadge } from '@/components/badges';
+import { PinMap } from '@/components/map/pin-map';
+import { AiPanel, NextStepCard, ResolutionCard, StatusRail, StatusTimeline } from '@/components/report-parts';
 import { Ticket } from '@/components/ticket';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/misc';
 import { formatDateTime, ticket } from '@/lib/utils';
 import type { Report } from '@/types';
 import { Head, Link, router, usePoll } from '@inertiajs/react';
-import { ChevronLeft, Lock, Pencil, Trash2 } from 'lucide-react';
+import { CaretLeft, Lock, PencilSimple, Trash, User, Users } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 
 export default function ReportsShow({ report }: { report: Report }) {
@@ -30,11 +32,25 @@ export default function ReportsShow({ report }: { report: Report }) {
         <>
             <Head title={`${ticket(report.id)} · ${report.title}`} />
 
-            <Link href={route('reports.index')} className="mb-5 inline-flex min-h-10 items-center gap-1 text-[16px] font-semibold text-accent-text hover:underline">
-                <ChevronLeft className="size-5" /> Karcis saya
-            </Link>
+            {/* Baris atas: kembali di kiri, aksi pada laporan di kanan (Hapus sengaja lebih kecil karena tidak bisa dibatalkan) */}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <Link href={route('reports.index')} className="inline-flex min-h-11 items-center gap-1 text-[16px] font-semibold text-accent-text hover:underline">
+                    <CaretLeft className="size-5" /> Laporan saya
+                </Link>
 
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+                {report.can.update && (
+                    <div className="flex items-center gap-1">
+                        <ButtonLink href={route('reports.edit', report.id)} variant="secondary" size="sm" icon={<PencilSimple aria-hidden className="size-4" />}>
+                            Ubah
+                        </ButtonLink>
+                        <Button type="button" variant="ghost" size="sm" className="text-signal hover:bg-signal-soft" icon={<Trash aria-hidden className="size-4" />} onClick={() => setConfirming(true)}>
+                            Hapus
+                        </Button>
+                    </div>
+                )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
                 <div className="min-w-0 space-y-6">
                     <Ticket
                         size="lg"
@@ -43,9 +59,9 @@ export default function ReportsShow({ report }: { report: Report }) {
                         date={report.created_at}
                         location={report.location}
                         category={report.category?.name ?? (report.ai_status === 'pending' ? 'Sedang dianalisis…' : null)}
+                        categoryInfo={report.category}
                         urgency={report.urgency}
                         status={report.status}
-                        torn={false}
                         className="shadow-lift"
                         footer={
                             <>
@@ -67,6 +83,9 @@ export default function ReportsShow({ report }: { report: Report }) {
                         }
                     />
 
+                    <NextStepCard report={report} />
+                    <ResolutionCard report={report} />
+
                     <section>
                         <h2 className="text-[20px] font-bold">
                             Tanggapan petugas <span className="font-mono text-mute">{report.responses?.length ?? 0}</span>
@@ -87,7 +106,7 @@ export default function ReportsShow({ report }: { report: Report }) {
                                     </div>
                                 ))
                             ) : (
-                                <p className="text-[16px] text-mute">Belum ada tanggapan. Kamu akan diberi tahu lewat notifikasi dan email saat petugas menanggapi.</p>
+                                <p className="text-[16px] text-mute">Belum ada tanggapan. Anda akan diberi tahu lewat notifikasi dan email saat petugas menanggapi.</p>
                             )}
                         </div>
                     </section>
@@ -96,24 +115,47 @@ export default function ReportsShow({ report }: { report: Report }) {
                 <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
                     <AiPanel report={report} />
 
+                    {(report.assignee || (report.supports_count ?? 0) > 0) && (
+                        <section className="ticket space-y-3 p-5">
+                            {report.assignee && (
+                                <div className="flex items-start gap-3">
+                                    <User className="mt-0.5 size-5 shrink-0 text-accent-text" />
+                                    <div className="min-w-0">
+                                        <p className="text-[16px] font-bold">Ditangani oleh {report.assignee.name}</p>
+                                        <p className="mt-1 text-[14px] text-mute">
+                                            {report.assigned_at && `Ditugaskan ${formatDateTime(report.assigned_at)}`}
+                                        </p>
+                                        <SlaBadge sla={report.sla} className="mt-2" />
+                                    </div>
+                                </div>
+                            )}
+                            {(report.supports_count ?? 0) > 0 && (
+                                <p className="flex items-center gap-3 text-[15px] text-ink-2">
+                                    <Users className="size-5 shrink-0 text-accent-text" />
+                                    <span>
+                                        <span className="font-mono font-bold text-ink">{report.supports_count}</span> warga lain mengalami hal yang sama
+                                    </span>
+                                </p>
+                            )}
+                        </section>
+                    )}
+
+                    {report.latitude !== null && report.longitude !== null && (
+                        <section className="ticket p-4">
+                            <h2 className="mb-3 text-[16px] font-bold">Lokasi di peta</h2>
+                            <PinMap latitude={report.latitude} longitude={report.longitude} label={report.location} />
+                        </section>
+                    )}
+
                     <section className="ticket p-5">
-                        <h2 className="mb-4 text-[16px] font-bold">Riwayat karcis</h2>
+                        <h2 className="mb-4 text-[16px] font-bold">Riwayat laporan</h2>
                         <StatusTimeline report={report} />
                     </section>
 
-                    {report.can.update ? (
-                        <div className="grid grid-cols-2 gap-2">
-                            <ButtonLink href={route('reports.edit', report.id)} variant="secondary" icon={<Pencil className="size-4" />}>
-                                Ubah
-                            </ButtonLink>
-                            <Button type="button" variant="danger" icon={<Trash2 className="size-4" />} onClick={() => setConfirming(true)}>
-                                Hapus
-                            </Button>
-                        </div>
-                    ) : (
+                    {!report.can.update && (
                         <p className="flex items-start gap-2 px-1 text-[15px] leading-relaxed text-mute">
-                            <Lock className="mt-1 size-4 shrink-0" />
-                            Karcis yang sudah dipanggil petugas tidak bisa diubah atau dihapus.
+                            <Lock aria-hidden className="mt-1 size-4 shrink-0" />
+                            Laporan yang sudah ditangani petugas tidak bisa diubah atau dihapus.
                         </p>
                     )}
                 </aside>
@@ -125,7 +167,7 @@ export default function ReportsShow({ report }: { report: Report }) {
                 onConfirm={destroy}
                 loading={deleting}
                 danger
-                title="Hapus karcis ini?"
+                title="Hapus laporan ini?"
                 description="Laporan beserta fotonya akan dihapus permanen dan tidak bisa dikembalikan."
                 confirmLabel="Hapus"
             />

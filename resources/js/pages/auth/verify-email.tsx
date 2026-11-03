@@ -2,7 +2,6 @@ import { AuthHeading, StatusNote } from '@/components/auth-parts';
 import { Button } from '@/components/ui/button';
 import type { SharedData } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { MailCheck } from 'lucide-react';
 import type { FormEvent } from 'react';
 
 export default function VerifyEmail({ status, devVerifyUrl }: { status?: string; devVerifyUrl?: string | null }) {
@@ -17,11 +16,24 @@ export default function VerifyEmail({ status, devVerifyUrl }: { status?: string;
     return (
         <>
             <Head title="Verifikasi email" />
-            <MailCheck className="mb-5 size-12 rounded-xl bg-accent-soft p-2.5 text-accent-text" />
             <AuthHeading title="Cek email Anda">
                 Kami mengirim tautan verifikasi ke <strong className="text-ink">{email}</strong>. Klik tautan itu untuk memastikan email ini milik Anda, sehingga pemberitahuan status
                 laporan bisa sampai. Belum ketemu? Cek juga folder spam.
             </AuthHeading>
+
+            <ol aria-label="Tahapan pendaftaran" className="mb-6 flex items-center gap-2 text-[13px] font-semibold text-mute">
+                <li className="flex items-center gap-2">
+                    <span aria-hidden className="grid size-6 place-items-center rounded-full bg-mint-soft text-mint-text">✓</span> Akun dibuat
+                </li>
+                <span aria-hidden className="h-px w-6 bg-line-strong" />
+                <li aria-current="step" className="flex items-center gap-2 text-ink">
+                    <span aria-hidden className="grid size-6 place-items-center rounded-full bg-ink font-mono text-[12px] text-paper">2</span> Verifikasi email
+                </li>
+                <span aria-hidden className="h-px w-6 bg-line-strong" />
+                <li className="flex items-center gap-2">
+                    <span aria-hidden className="grid size-6 place-items-center rounded-full bg-paper-2 font-mono text-[12px]">3</span> Mulai melapor
+                </li>
+            </ol>
 
             {status === 'verification-link-sent' && <StatusNote>Tautan verifikasi baru sudah dikirim ke email Anda.</StatusNote>}
 
@@ -46,7 +58,7 @@ export default function VerifyEmail({ status, devVerifyUrl }: { status?: string;
                 </Button>
                 <div className="flex items-center justify-between text-[15px]">
                     <Link href={route('dashboard')} className="link">
-                        Nanti saja
+                        Nanti saja (belum bisa melapor)
                     </Link>
                     <Link href={route('logout')} method="post" as="button" className="link">
                         Keluar

@@ -5,7 +5,7 @@ import { ConfirmDialog, PageHeader } from '@/components/ui/misc';
 import { formatDate, timeAgo } from '@/lib/utils';
 import { Head, router, useForm } from '@inertiajs/react';
 import { usePasskeyRegister } from '@laravel/passkeys/react';
-import { Copy, Fingerprint, KeyRound, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
+import { Copy, Fingerprint, Key, ShieldCheck, ShieldSlash, Trash } from '@phosphor-icons/react';
 import { GoogleMark } from '@/components/auth-parts';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
@@ -56,7 +56,7 @@ function RecoveryCodes() {
             </div>
         </div>
     ) : (
-        <Button type="button" size="sm" variant="outline" icon={<KeyRound className="size-3.5" />} onClick={load}>
+        <Button type="button" size="sm" variant="outline" icon={<Key className="size-3.5" />} onClick={load}>
             Tampilkan kode pemulihan
         </Button>
     );
@@ -141,7 +141,7 @@ function Passkeys({ passkeys }: { passkeys: Props['passkeys'] }) {
                 <ul className="-mt-2">
                     {passkeys.map((item) => (
                         <li key={item.id} className="flex items-center gap-4 border-b border-line py-3.5">
-                            <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent-text"><Fingerprint className="size-[18px]" /></span>
+                            <Fingerprint aria-hidden className="size-6 shrink-0 text-lilac-text" />
                             <div className="min-w-0 flex-1">
                                 <p className="truncate font-medium">{item.name}</p>
                                 <p className="text-[12px] text-mute">
@@ -149,7 +149,7 @@ function Passkeys({ passkeys }: { passkeys: Props['passkeys'] }) {
                                 </p>
                             </div>
                             <button type="button" onClick={() => setRemoving(item)} className="rounded-full p-2 text-mute hover:bg-signal-soft hover:text-signal" aria-label={`Hapus ${item.name}`}>
-                                <Trash2 className="size-4" />
+                                <Trash className="size-4" />
                             </button>
                         </li>
                     ))}
@@ -211,7 +211,7 @@ export default function Security({ twoFactorEnabled, twoFactorPending, google, p
             <SettingsSection
                 index="01"
                 title="Verifikasi dua langkah (2FA)"
-                description="Selain password, masuk juga membutuhkan kode dari aplikasi autentikator di HP Anda. Sangat disarankan untuk akun admin."
+                description="Selain password, masuk butuh kode dari aplikasi autentikator. Disarankan untuk admin."
             >
                 {twoFactorEnabled ? (
                     <div className="space-y-6">
@@ -219,7 +219,7 @@ export default function Security({ twoFactorEnabled, twoFactorPending, google, p
                             <ShieldCheck className="size-4" /> 2FA aktif
                         </p>
                         <RecoveryCodes />
-                        <Button type="button" variant="danger" size="sm" icon={<ShieldOff className="size-3.5" />} onClick={() => setDisabling(true)}>
+                        <Button type="button" variant="danger" size="sm" icon={<ShieldSlash className="size-3.5" />} onClick={() => setDisabling(true)}>
                             Nonaktifkan 2FA
                         </Button>
                     </div>
@@ -236,7 +236,7 @@ export default function Security({ twoFactorEnabled, twoFactorPending, google, p
                 <SettingsSection
                     index="02"
                     title="Passkey"
-                    description="Masuk tanpa password memakai sidik jari, wajah, atau PIN perangkat. Lebih aman dari password karena tidak bisa dicuri lewat phishing."
+                    description="Masuk dengan sidik jari, wajah, atau PIN perangkat. Lebih aman dari password."
                 >
                     <Passkeys passkeys={passkeys} />
                 </SettingsSection>
@@ -246,7 +246,7 @@ export default function Security({ twoFactorEnabled, twoFactorPending, google, p
                 <SettingsSection
                     index="03"
                     title="Masuk dengan Google"
-                    description="Hubungkan akun Google agar bisa masuk dengan satu ketukan. Akun tidak pernah ditautkan otomatis: hanya Anda, setelah masuk dengan password, yang bisa menghubungkannya."
+                    description="Hubungkan Google agar bisa masuk dengan satu ketukan."
                 >
                     {google.linked ? (
                         <div className="space-y-4">

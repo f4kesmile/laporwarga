@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Region;
 use App\Support\PasswordPolicy;
 use Carbon\Carbon;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -25,7 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Wilayah yang sedang dilayani, dihitung sekali per request (lihat Region::resolve)
+        $this->app->scoped(Region::CONTAINER_KEY, fn () => Region::resolve());
     }
 
     /**

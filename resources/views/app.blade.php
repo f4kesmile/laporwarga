@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description" content="LaporWarga — laporkan masalah di lingkunganmu. AI memilah kategori dan urgensi, petugas kelurahan menindaklanjuti.">
-    <meta name="theme-color" content="#f4f3f8" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0f0d18" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="LaporWarga — laporkan masalah di lingkungan Anda. AI memilah kategori dan prioritasnya, petugas menindaklanjuti sampai beres.">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
     <meta name="color-scheme" content="light dark">
 
     {{-- Terapkan tema sebelum halaman digambar agar tidak berkedip --}}

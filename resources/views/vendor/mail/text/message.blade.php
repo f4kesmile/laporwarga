@@ -21,7 +21,7 @@
     {{-- Footer --}}
     <x-slot:footer>
         <x-mail::footer>
-            {{ config('app.name') }} - layanan pengaduan warga kelurahan. Email ini dikirim otomatis, mohon tidak membalasnya.
+            {{ config('app.name') }} - layanan pengaduan warga. Email ini dikirim otomatis, mohon tidak membalasnya.
         </x-mail::footer>
     </x-slot:footer>
 </x-mail::layout>

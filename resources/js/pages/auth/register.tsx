@@ -45,6 +45,20 @@ export default function Register({ googleEnabled }: { googleEnabled: boolean }) 
                 </Link>
             </AuthHeading>
 
+            <ol aria-label="Tahapan pendaftaran" className="-mt-2 mb-6 flex items-center gap-2 text-[13px] font-semibold text-mute">
+                <li className="flex items-center gap-2 text-ink">
+                    <span aria-hidden className="grid size-6 place-items-center rounded-full bg-ink font-mono text-[12px] text-paper">1</span> Buat akun
+                </li>
+                <span aria-hidden className="h-px w-6 bg-line-strong" />
+                <li className="flex items-center gap-2">
+                    <span aria-hidden className="grid size-6 place-items-center rounded-full bg-paper-2 font-mono text-[12px]">2</span> Verifikasi email
+                </li>
+                <span aria-hidden className="h-px w-6 bg-line-strong" />
+                <li className="flex items-center gap-2">
+                    <span aria-hidden className="grid size-6 place-items-center rounded-full bg-paper-2 font-mono text-[12px]">3</span> Mulai melapor
+                </li>
+            </ol>
+
             {googleEnabled && (
                 <>
                     <GoogleButton label="Daftar dengan Google" />
@@ -74,7 +88,7 @@ export default function Register({ googleEnabled }: { googleEnabled: boolean }) 
                     Daftar
                 </Button>
                 <p className="text-center text-[12px] leading-relaxed text-mute">
-                    Dengan mendaftar, Anda setuju laporan Anda diproses petugas kelurahan dan dianalisis AI untuk menentukan kategori.
+                    Dengan mendaftar, Anda setuju laporan Anda diproses petugas dan dianalisis AI untuk menentukan kategori.
                 </p>
             </form>
         </>

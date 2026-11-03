@@ -2,7 +2,7 @@ import { Field, Input } from '@/components/ui/field';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
-import { Check, Circle, CircleCheck, Info } from 'lucide-react';
+import { Check, Circle, CheckCircle, Info } from '@phosphor-icons/react';
 
 /** Syarat password dari server (app/Support/PasswordPolicy.php), dicek langsung saat mengetik. */
 function usePasswordChecks(value: string) {
@@ -28,7 +28,7 @@ export function PasswordChecklist({ value, id, hideWhenEmpty }: { value: string;
             <ul className="space-y-1">
                 {items.map((item) => (
                     <li key={item.label} className={cn('flex items-start gap-2 text-[14px] leading-snug transition-colors', item.met ? 'font-semibold text-moss' : 'text-mute')}>
-                        {item.met ? <CircleCheck aria-hidden className="mt-px size-4 shrink-0" /> : <Circle aria-hidden className="mt-px size-4 shrink-0" />}
+                        {item.met ? <CheckCircle aria-hidden className="mt-px size-4 shrink-0" /> : <Circle aria-hidden className="mt-px size-4 shrink-0" />}
                         <span>
                             {item.label}
                             <span className="sr-only">{item.met ? ', sudah terpenuhi' : ', belum terpenuhi'}</span>

@@ -1,6 +1,6 @@
 import { cn, formatNumber } from '@/lib/utils';
 import type { Urgency } from '@/types';
-import { motion } from 'motion/react';
+import { ProgressBar } from '@heroui/react';
 import type { ReactNode } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
@@ -98,7 +98,7 @@ export function BarList({
 
     return (
         <ul className="space-y-4">
-            {items.map((item, i) => (
+            {items.map((item) => (
                 <li key={item.key} title={`${item.label}: ${item.value} laporan`}>
                     <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[15px]">
                         <span className="truncate text-ink-2">{renderLabel ? renderLabel(item) : item.label}</span>
@@ -107,15 +107,11 @@ export function BarList({
                             <span className="ml-1.5 font-normal text-mute">{total ? Math.round((item.value / total) * 100) : 0}%</span>
                         </span>
                     </div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-paper-2">
-                        <motion.div
-                            className={cn('h-full rounded-full', item.barClass ?? 'bg-ink-2')}
-                            initial={{ width: 0 }}
-                            whileInView={{ width: `${(item.value / max) * 100}%` }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.7, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
-                        />
-                    </div>
+                    <ProgressBar aria-label={`${item.label}: ${item.value} laporan`} value={item.value} maxValue={max} size="md">
+                        <ProgressBar.Track className="h-2.5 bg-paper-2">
+                            <ProgressBar.Fill className={cn('rounded-full', item.barClass ?? 'bg-ink-2')} />
+                        </ProgressBar.Track>
+                    </ProgressBar>
                 </li>
             ))}
         </ul>

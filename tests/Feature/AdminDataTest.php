@@ -89,12 +89,36 @@ class AdminDataTest extends TestCase
             ->get(route('admin.users.index', ['search' => 'zxqv']))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/users/index')
-                ->has('users.data', 1)
-                ->where('users.data.0.name', 'Budi Zxqv'));
+                ->loadDeferredProps(fn (Assert $reload) => $reload
+                    ->has('users.data', 1)
+                    ->where('users.data.0.name', 'Budi Zxqv')));
 
         $this->actingAs($admin)
             ->get(route('admin.users.index', ['role' => 'admin']))
-            ->assertInertia(fn (Assert $page) => $page->has('users.data', 1)->where('counts.warga', 2));
+            ->assertInertia(fn (Assert $page) => $page->where('counts.warga', 2)->loadDeferredProps(fn (Assert $reload) => $reload->has('users.data', 1)));
+    }
+
+    public function test_users_can_be_sorted_and_page_size_is_whitelisted(): void
+    {
+        $admin = User::factory()->admin()->create(['name' => 'Zed Admin']);
+        User::factory()->create(['name' => 'Aaron Warga']);
+        User::factory(12)->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['sort' => 'nama', 'dir' => 'asc', 'per_page' => 25]))
+            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+                ->has('users.data', 14)
+                ->where('users.per_page', 25)
+                ->where('users.data.0.name', 'Aaron Warga')));
+
+        $this->actingAs($admin)->get(route('admin.users.index', ['per_page' => 9999]))->assertSessionHasErrors('per_page');
+        $this->actingAs($admin)->get(route('admin.users.index', ['sort' => 'password']))->assertSessionHasErrors('sort');
+    }
+
+    public function test_listing_indexes_exist(): void
+    {
+        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasIndex('reports', 'reports_status_created_idx'));
+        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasIndex('users', 'users_role_created_idx'));
     }
 
     public function test_admin_can_create_a_verified_account(): void

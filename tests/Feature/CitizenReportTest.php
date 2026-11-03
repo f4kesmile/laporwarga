@@ -39,8 +39,8 @@ class CitizenReportTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('reports/index')
-                ->has('reports.data', 2)
-                ->where('counts.menunggu', 2));
+                ->where('counts.menunggu', 2)
+                ->loadDeferredProps(fn (Assert $reload) => $reload->has('reports.data', 2)));
     }
 
     public function test_waiting_report_shows_how_many_tickets_are_ahead_in_the_queue(): void
@@ -72,7 +72,7 @@ class CitizenReportTest extends TestCase
 
         $this->actingAs($this->warga)
             ->get(route('reports.index', ['status' => 'selesai']))
-            ->assertInertia(fn (Assert $page) => $page->has('reports.data', 1)->where('reports.data.0.status', 'selesai'));
+            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload->has('reports.data', 1)->where('reports.data.0.status', 'selesai')));
     }
 
     public function test_warga_can_submit_a_report_with_photo(): void
@@ -102,13 +102,20 @@ class CitizenReportTest extends TestCase
         Bus::assertDispatchedAfterResponse(ClassifyReport::class, fn (ClassifyReport $job) => $job->report->is($report) && $job->notifyAdmins);
     }
 
-    public function test_report_requires_title_and_content(): void
+    public function test_report_requires_content_and_a_missing_title_is_derived_from_it(): void
     {
         $this->actingAs($this->warga)
             ->post(route('reports.store'), ['title' => '', 'content' => 'pendek'])
-            ->assertSessionHasErrors(['title', 'content']);
+            ->assertSessionHasErrors(['content']);
 
         $this->assertDatabaseCount('reports', 0);
+
+        $this->actingAs($this->warga)->post(route('reports.store'), [
+            'title' => '',
+            'content' => 'Lampu jalan di gang melati mati sejak seminggu. Warga takut lewat malam hari.',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('reports', ['title' => 'Lampu jalan di gang melati mati sejak seminggu']);
     }
 
     public function test_photo_larger_than_two_megabytes_is_rejected(): void

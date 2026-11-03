@@ -10,6 +10,8 @@ use App\Http\Resources\ReportResource;
 use App\Models\Category;
 use App\Models\Report;
 use App\Models\ReportStatusHistory;
+use App\Services\PublicStats;
+use App\Services\ReportMaintenance;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -17,8 +19,11 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(PublicStats $publicStats): Response
     {
+        // Skor memuat umur laporan dan SLA berjalan: segarkan di belakang layar bila sudah lewat 30 menit
+        defer(fn () => app(ReportMaintenance::class)->runIfDue());
+
         $byStatus = Report::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
 
         $resolved = Report::whereNotNull('resolved_at')->get(['created_at', 'resolved_at']);
@@ -26,25 +31,40 @@ class DashboardController extends Controller
             ? null
             : round($resolved->avg(fn (Report $report) => $report->created_at->diffInMinutes($report->resolved_at)) / 60, 1);
 
+        $open = fn () => Report::open();
+
         return Inertia::render('admin/dashboard', [
             'stats' => [
                 'total' => (int) $byStatus->sum(),
                 'by_status' => $byStatus,
                 'ai_failed' => Report::where('ai_status', AiStatus::Failed)->count(),
-                'urgent_open' => Report::where('urgency', Urgency::Tinggi)
-                    ->whereIn('status', [ReportStatus::Menunggu, ReportStatus::Diproses])
+                'urgent_open' => $open()->where('urgency', Urgency::Tinggi)->count(),
+                'unassigned' => Report::where('status', ReportStatus::Menunggu)->count(),
+                'overdue' => $open()->whereNotNull('due_at')->where('due_at', '<', now())->count(),
+                'awaiting_confirmation' => Report::where('status', ReportStatus::Selesai)
+                    ->whereNull('citizen_confirmation')
+                    ->whereNotNull('resolved_at')
                     ->count(),
                 'avg_resolution_hours' => $avgHours,
                 'this_week' => Report::where('created_at', '>=', now()->startOfWeek())->count(),
             ],
             'urgentQueue' => ReportResource::collection(
-                Report::with(['user', 'category'])
-                    ->whereIn('status', [ReportStatus::Menunggu, ReportStatus::Diproses])
-                    ->orderByUrgency()
+                Report::with(['user', 'category', 'assignee'])
+                    ->open()
+                    ->orderByPriority()
                     ->oldest()
                     ->limit(5)
                     ->get()
             ),
+            'slaQueue' => ReportResource::collection(
+                Report::with(['user', 'category', 'assignee'])
+                    ->open()
+                    ->whereNotNull('due_at')
+                    ->orderBy('due_at')
+                    ->limit(5)
+                    ->get()
+            ),
+            'hotspots' => $publicStats->snapshot()['hotspots'],
             'activity' => ReportStatusHistory::with(['report:id,title', 'user:id,name'])
                 ->latest()
                 ->orderByDesc('id')

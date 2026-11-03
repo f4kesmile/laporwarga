@@ -31,6 +31,8 @@ class CategoryController extends Controller
                     'id' => $category->id,
                     'name' => $category->name,
                     'description' => $category->description,
+                    'slug' => $category->slug,
+                    'priority_weight' => $category->priority_weight,
                     'reports_count' => $category->reports_count,
                     'is_fallback' => $category->slug === self::FALLBACK,
                 ]),
@@ -39,16 +41,27 @@ class CategoryController extends Controller
 
     public function store(CategoryRequest $request): RedirectResponse
     {
-        $category = Category::create($request->validated());
+        $category = Category::create($this->payload($request));
 
         return back()->with('success', "Kategori \"{$category->name}\" ditambahkan.");
     }
 
     public function update(CategoryRequest $request, Category $category): RedirectResponse
     {
-        $category->update($request->validated());
+        $category->update($this->payload($request));
 
         return back()->with('success', 'Perubahan kategori tersimpan.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function payload(CategoryRequest $request): array
+    {
+        $data = $request->validated();
+        $data['priority_weight'] = (int) ($data['priority_weight'] ?? 0);
+
+        return $data;
     }
 
     public function destroy(Category $category): RedirectResponse

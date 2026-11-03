@@ -1,27 +1,150 @@
-import { AiStatusBadge, StatusBadge, UrgencyBadge } from '@/components/badges';
+import { AiStatusBadge, CategoryTag, PriorityScore, SlaBadge, StatusBadge, UrgencyBadge } from '@/components/badges';
 import { ReportCard } from '@/components/report-parts';
-import { Select } from '@/components/ui/field';
-import { EmptyState, PageHeader, Pagination } from '@/components/ui/misc';
+import { Button } from '@/components/ui/button';
+import { Checkbox, Input, Select } from '@/components/ui/field';
+import { ListFooter, ListSkeleton, ResultsBar, SortColumn, type SortOption } from '@/components/ui/list-controls';
+import { EmptyState, PageHeader } from '@/components/ui/misc';
 import { useEnumLabels } from '@/lib/enums';
-import { cn, formatDate, ticket } from '@/lib/utils';
-import type { Category, Paginated, Report } from '@/types';
-import { Head, Link, router } from '@inertiajs/react';
-import { ChevronRight, Download, Search, X } from 'lucide-react';
+import { formatDate, ticket } from '@/lib/utils';
+import type { Assignee, Category, Paginated, Report } from '@/types';
+import { Table } from '@heroui/react';
+import { Deferred, Head, Link, router } from '@inertiajs/react';
+import { DownloadSimple, MagnifyingGlass, SlidersHorizontal, X } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 
-type Filters = { search?: string; category?: string; status?: string; urgency?: string; ai_status?: string };
+type Filters = { search?: string; category?: string; status?: string; urgency?: string; ai_status?: string; assignee?: string; overdue?: string; per_page?: string; sort?: string; dir?: string };
 
 interface Props {
-    reports: Paginated<Report>;
+    reports?: Paginated<Report>;
     filters: Filters;
     categories: Category[];
+    assignees: Assignee[];
 }
 
-export default function AdminReportsIndex({ reports, filters, categories }: Props) {
+const SORT_OPTIONS: SortOption[] = [
+    { value: '', label: 'Prioritas tertinggi' },
+    { value: 'tanggal:desc', label: 'Terbaru' },
+    { value: 'tanggal:asc', label: 'Terlama' },
+    { value: 'judul:asc', label: 'Judul A–Z' },
+    { value: 'urgensi:desc', label: 'Urgensi tertinggi' },
+    { value: 'status:asc', label: 'Status' },
+];
+
+function Results({
+    reports,
+    filters,
+    sortValue,
+    onSort,
+    onPerPage,
+}: {
+    reports: Paginated<Report>;
+    filters: Filters;
+    sortValue: string;
+    onSort: (value: string) => void;
+    onPerPage: (value: number) => void;
+}) {
+    const sortDescriptor = filters.sort ? { column: filters.sort, direction: (filters.dir === 'asc' ? 'ascending' : 'descending') as 'ascending' | 'descending' } : undefined;
+
+    return (
+        <>
+            <ResultsBar
+                className="mb-4"
+                total={reports.meta.total}
+                noun="laporan"
+                sort={sortValue}
+                onSort={onSort}
+                sortOptions={SORT_OPTIONS}
+            />
+
+            {reports.data.length === 0 ? (
+                <EmptyState title="Tidak ada yang cocok" description="Tidak ada laporan yang cocok dengan filter. Coba longgarkan filternya." />
+            ) : (
+                <>
+                    {/* Tabel desktop */}
+                    <div className="hidden lg:block">
+                        <Table>
+                            <Table.ScrollContainer>
+                                <Table.Content
+                                    aria-label="Daftar laporan"
+                                    sortDescriptor={sortDescriptor}
+                                    onSortChange={(descriptor) => onSort(descriptor.column ? `${descriptor.column}:${descriptor.direction === 'ascending' ? 'asc' : 'desc'}` : '')}
+                                    onRowAction={(key) => router.visit(route('admin.reports.show', Number(key)))}
+                                >
+                                    <Table.Header>
+                                        <SortColumn id="judul" label="Laporan" isRowHeader />
+                                        <Table.Column>Kategori (AI)</Table.Column>
+                                        <SortColumn id="urgensi" label="Prioritas" />
+                                        <SortColumn id="status" label="Status" />
+                                        <SortColumn id="tanggal" label="Petugas & tanggal" />
+                                    </Table.Header>
+                                    <Table.Body>
+                                        {reports.data.map((report) => (
+                                            <Table.Row key={report.id} id={String(report.id)} className="cursor-pointer">
+                                                <Table.Cell className="max-w-[300px]">
+                                                    <p className="truncate font-bold">
+                                                        <span className="mr-2 font-mono text-accent-text">{ticket(report.id)}</span>
+                                                        {report.title}
+                                                    </p>
+                                                    <p className="text-[14px] text-mute">{report.user?.name}</p>
+                                                </Table.Cell>
+                                                <Table.Cell>
+                                                    {report.ai_status === 'done' ? (
+                                                        report.category ? <CategoryTag category={report.category} /> : <span className="text-mute">-</span>
+                                                    ) : (
+                                                        <AiStatusBadge status={report.ai_status} />
+                                                    )}
+                                                </Table.Cell>
+                                                <Table.Cell>
+                                                    <div className="flex flex-col gap-0.5">
+                                                        <PriorityScore score={report.priority?.score} />
+                                                        <UrgencyBadge urgency={report.urgency} />
+                                                    </div>
+                                                </Table.Cell>
+                                                <Table.Cell>
+                                                    <StatusBadge status={report.status} />
+                                                </Table.Cell>
+                                                <Table.Cell>
+                                                    <p className="text-[14px] font-semibold">{report.assignee?.name ?? <span className="font-normal text-mute">Belum ditugaskan</span>}</p>
+                                                    <div className="mt-1 flex flex-col items-start gap-1">
+                                                        <SlaBadge sla={report.sla} />
+                                                        <span className="font-mono text-[13px] whitespace-nowrap text-mute">{formatDate(report.created_at)}</span>
+                                                    </div>
+                                                </Table.Cell>
+                                            </Table.Row>
+                                        ))}
+                                    </Table.Body>
+                                </Table.Content>
+                            </Table.ScrollContainer>
+                        </Table>
+                    </div>
+
+                    {/* Daftar HP & tablet */}
+                    <ul className="space-y-3 lg:hidden">
+                        {reports.data.map((report, i) => (
+                            <ReportCard key={report.id} report={report} index={i} showReporter href={route('admin.reports.show', report.id)} />
+                        ))}
+                    </ul>
+
+                    <ListFooter from={reports.meta.from} to={reports.meta.to} total={reports.meta.total} noun="laporan" perPage={reports.meta.per_page} onPerPage={onPerPage} links={reports.meta.links} />
+                </>
+            )}
+        </>
+    );
+}
+
+export default function AdminReportsIndex({ reports, filters, categories, assignees }: Props) {
     const { enums } = useEnumLabels();
     const [search, setSearch] = useState(filters.search ?? '');
     const firstRender = useRef(true);
-    const active = Object.values(filters).some(Boolean);
+    const [showFilters, setShowFilters] = useState(() => Object.entries(filters).some(([key, value]) => ['category', 'status', 'urgency', 'ai_status', 'assignee', 'overdue'].includes(key) && Boolean(value)));
+    const FILTER_KEYS = ['category', 'status', 'urgency', 'ai_status', 'assignee', 'overdue'] as const;
+    const active = Boolean(filters.search) || FILTER_KEYS.some((key) => Boolean(filters[key]));
+    const activeCount = FILTER_KEYS.filter((key) => Boolean(filters[key])).length;
+    const sortValue = filters.sort ? `${filters.sort}:${filters.dir ?? 'desc'}` : '';
+    const setSort = (value: string) => {
+        const [sort = '', dir = ''] = value.split(':');
+        apply({ sort, dir });
+    };
 
     const apply = (next: Filters) => {
         const query = Object.fromEntries(Object.entries({ ...filters, ...next }).filter(([, v]) => v));
@@ -43,6 +166,7 @@ export default function AdminReportsIndex({ reports, filters, categories }: Prop
         { key: 'category', label: 'Semua kategori', options: categories.map((c) => ({ value: String(c.id), label: c.name })) },
         { key: 'status', label: 'Semua status', options: enums.statuses },
         { key: 'urgency', label: 'Semua urgensi', options: enums.urgencies },
+        { key: 'assignee', label: 'Semua petugas', options: assignees.map((a) => ({ value: String(a.id), label: a.name })) },
         { key: 'ai_status', label: 'Semua status AI', options: enums.aiStatuses },
     ];
 
@@ -52,123 +176,83 @@ export default function AdminReportsIndex({ reports, filters, categories }: Prop
 
             <PageHeader
                 title="Semua laporan"
-                description="Diurutkan dari urgensi tertinggi. Saring per kategori, status, atau hasil AI."
+                description="Urut dari prioritas tertinggi."
                 actions={
                     <a href={exportUrl} className="inline-flex h-11 items-center gap-2 rounded-xl bg-paper-2 px-4 text-[15px] font-semibold hover:bg-paper-3">
-                        <Download className="size-4" /> Ekspor CSV
+                        <DownloadSimple className="size-4" /> Ekspor CSV
                     </a>
                 }
             />
 
-            <div className="mt-6 grid gap-2.5 md:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))_auto]">
-                <label className="relative md:col-span-2 xl:col-span-1">
-                    <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-mute" />
-                    <input
-                        type="search"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Judul, lokasi, atau nama pelapor"
-                        aria-label="Cari laporan"
-                        className="h-12 w-full rounded-xl border border-line-strong bg-surface pr-3 pl-11 text-[16px] outline-none placeholder:text-mute focus:border-accent focus:shadow-[0_0_0_4px_var(--c-violet-soft)]"
-                    />
-                </label>
-                {selects.map((select) => (
-                    <Select key={select.key} aria-label={select.label} value={filters[select.key] ?? ''} onChange={(e) => apply({ [select.key]: e.target.value })}>
-                        <option value="">{select.label}</option>
-                        {select.options.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
+            <div className="mt-6 space-y-3">
+                <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <div className="relative flex-1">
+                        <MagnifyingGlass aria-hidden className="pointer-events-none absolute top-1/2 left-4 z-10 size-4 -translate-y-1/2 text-mute" />
+                        <Input
+                            type="search"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Judul, lokasi, atau nama pelapor"
+                            aria-label="Cari laporan"
+                            className="rounded-full pl-11"
+                        />
+                    </div>
+                    <div className="flex gap-2.5">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="flex-1 sm:flex-none"
+                            aria-expanded={showFilters}
+                            aria-controls="panel-filter"
+                            onClick={() => setShowFilters((v) => !v)}
+                            icon={<SlidersHorizontal aria-hidden className="size-4" />}
+                        >
+                            Filter{activeCount ? ` (${activeCount})` : ''}
+                        </Button>
+                        {active && (
+                            <Link
+                                href={route('admin.reports.index')}
+                                onClick={() => setSearch('')}
+                                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-semibold text-accent-text hover:bg-accent-soft"
+                            >
+                                <X aria-hidden className="size-4" /> Reset
+                            </Link>
+                        )}
+                    </div>
+                </div>
+
+                {showFilters && (
+                    <div id="panel-filter" className="grid grid-cols-1 gap-2.5 rounded-3xl border border-line bg-surface p-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {selects.map((select) => (
+                            <Select key={select.key} aria-label={select.label} value={filters[select.key] ?? ''} onChange={(e) => apply({ [select.key]: e.target.value })}>
+                                <option value="">{select.label}</option>
+                                {select.options.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </Select>
                         ))}
-                    </Select>
-                ))}
-                {active && (
-                    <Link
-                        href={route('admin.reports.index')}
-                        onClick={() => setSearch('')}
-                        className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl px-4 text-[15px] font-semibold text-accent-text hover:bg-accent-soft"
-                    >
-                        <X className="size-4" /> Reset
-                    </Link>
+                        <div className="inline-flex h-12 items-center rounded-2xl border border-line-strong bg-surface px-4">
+                            <Checkbox label="Terlambat saja" checked={Boolean(filters.overdue)} onChange={(e) => apply({ overdue: e.target.checked ? '1' : '' })} />
+                        </div>
+                    </div>
                 )}
             </div>
 
-            <p className="mt-5 mb-3 text-[15px] text-mute">
-                {reports.meta.total > 0 ? `${reports.meta.from}–${reports.meta.to} dari ${reports.meta.total} karcis` : 'Tidak ada karcis'}
-            </p>
-
-            {reports.data.length === 0 ? (
-                <EmptyState title="Tidak ada yang cocok" description="Tidak ada karcis yang cocok dengan filter. Coba longgarkan filternya." />
-            ) : (
-                <>
-                    {/* Tabel desktop */}
-                    <div className="ticket hidden overflow-hidden lg:block">
-                        <table className="w-full text-left text-[15px]">
-                            <thead className="border-b border-line bg-paper-2 text-[14px] text-mute">
-                                <tr>
-                                    <th className="px-5 py-3 font-semibold">Karcis</th>
-                                    <th className="px-3 py-3 font-semibold">Kategori (AI)</th>
-                                    <th className="px-3 py-3 font-semibold">Urgensi</th>
-                                    <th className="px-3 py-3 font-semibold">Status</th>
-                                    <th className="px-3 py-3 font-semibold">Tanggal</th>
-                                    <th className="px-5 py-3">
-                                        <span className="sr-only">Aksi</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {reports.data.map((report) => (
-                                    <tr
-                                        key={report.id}
-                                        className="group cursor-pointer border-t border-line transition-colors first:border-0 hover:bg-accent-soft/40"
-                                        onClick={() => router.visit(route('admin.reports.show', report.id))}
-                                    >
-                                        <td className="max-w-[420px] px-5 py-3.5">
-                                            <p className="truncate font-bold">
-                                                <span className="mr-2 font-mono text-accent-text">{ticket(report.id)}</span>
-                                                {report.title}
-                                            </p>
-                                            <p className="text-[14px] text-mute">{report.user?.name}</p>
-                                        </td>
-                                        <td className="px-3 py-3.5">
-                                            {report.ai_status === 'done' ? (
-                                                <span className={cn(!report.category && 'text-mute')}>{report.category?.name ?? '-'}</span>
-                                            ) : (
-                                                <AiStatusBadge status={report.ai_status} />
-                                            )}
-                                        </td>
-                                        <td className="px-3 py-3.5">
-                                            <UrgencyBadge urgency={report.urgency} />
-                                        </td>
-                                        <td className="px-3 py-3.5">
-                                            <StatusBadge status={report.status} />
-                                        </td>
-                                        <td className="px-3 py-3.5 font-mono text-[14px] whitespace-nowrap text-mute">{formatDate(report.created_at)}</td>
-                                        <td className="px-5 py-3.5 text-right">
-                                            <Link
-                                                href={route('admin.reports.show', report.id)}
-                                                className="inline-flex items-center font-semibold whitespace-nowrap text-accent-text"
-                                                onClick={(e) => e.stopPropagation()}
-                                            >
-                                                Kelola <ChevronRight className="size-4" />
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* Daftar HP & tablet */}
-                    <ul className="space-y-3 lg:hidden">
-                        {reports.data.map((report, i) => (
-                            <ReportCard key={report.id} report={report} index={i} showReporter href={route('admin.reports.show', report.id)} />
-                        ))}
-                    </ul>
-
-                    <Pagination links={reports.meta.links} className="mt-6" />
-                </>
-            )}
+            <div className="mt-6">
+                <Deferred data="reports" fallback={<ListSkeleton />}>
+                    {reports && (
+                        <Results
+                            reports={reports}
+                            filters={filters}
+                            sortValue={sortValue}
+                            onSort={(value) => setSort(value)}
+                            onPerPage={(value) => apply({ per_page: value === 10 ? '' : String(value) })}
+                        />
+                    )}
+                </Deferred>
+            </div>
         </>
     );
 }

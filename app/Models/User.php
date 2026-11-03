@@ -7,19 +7,22 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 use Throwable;
 
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, HasPushSubscriptions, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'phone', 'google_id', 'avatar'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'region_id', 'phone', 'google_id', 'avatar'];
 
     protected $hidden = [
         'password',
@@ -63,6 +66,10 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
                 $user->password_is_random = false;
             }
         });
+
+        static::creating(function (User $user) {
+            $user->region_id ??= Region::current()->id;
+        });
     }
 
     public function hasGoogleLinked(): bool
@@ -76,9 +83,55 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return ! $this->password_is_random || $this->passkeys()->exists();
     }
 
+    /** Admin: mengelola semua data, penugasan, dan pengaturan wilayah. */
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;
+    }
+
+    public function isLurah(): bool
+    {
+        return $this->role === UserRole::Lurah;
+    }
+
+    public function isPetugas(): bool
+    {
+        return $this->role === UserRole::Petugas;
+    }
+
+    /** Bekerja di sisi kelurahan (admin, lurah, atau petugas lapangan), bukan pelapor. */
+    public function isStaff(): bool
+    {
+        return $this->role->isStaff();
+    }
+
+    /** Boleh melihat papan, peta, dan semua laporan (admin dan lurah). */
+    public function canOverview(): bool
+    {
+        return $this->isAdmin() || $this->isLurah();
+    }
+
+    /** Nama rute halaman kerja staf: petugas ke daftar tugas, admin dan lurah ke daftar laporan. */
+    public function staffHome(): string
+    {
+        return $this->isPetugas() ? 'tasks.index' : 'admin.reports.index';
+    }
+
+    public function region(): BelongsTo
+    {
+        return $this->belongsTo(Region::class);
+    }
+
+    /** Laporan warga lain yang didukung lewat "Saya juga mengalami". */
+    public function supportedReports(): BelongsToMany
+    {
+        return $this->belongsToMany(Report::class, 'report_supports')->withTimestamps();
+    }
+
+    /** Laporan yang ditugaskan kepada petugas ini. */
+    public function assignedReports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'assigned_to');
     }
 
     /** Inisial nama untuk avatar, contoh: "Siti Aminah" -> "SA". */

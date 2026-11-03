@@ -11,7 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { toast, Toaster } from 'sonner';
 
 const appName = import.meta.env.VITE_APP_NAME || 'LaporWarga';
-const BARE_PAGES = ['welcome', 'error', 'offline'];
+const BARE_PAGES = ['welcome', 'map', 'error', 'offline'];
 
 /** Tampilkan pesan flash dari server (session) sebagai toast. */
 function showFlash(flash: SharedData['flash'] | undefined) {
@@ -38,10 +38,13 @@ createInertiaApp({
 
         const role = (page.props as unknown as SharedData).auth?.user?.role;
 
-        return name.startsWith('admin/') || role === 'admin' ? AdminLayout : AppLayout;
+        // Staf (admin, lurah, petugas) memakai layout dengan sidebar; warga memakai layout ringkas
+        const isStaff = role === 'admin' || role === 'lurah' || role === 'petugas';
+
+        return name.startsWith('admin/') || name.startsWith('tasks/') || isStaff ? AdminLayout : AppLayout;
     },
-    // Warna diambil dari token tema (--c-violet) agar ikut mode terang/gelap
-    progress: { color: 'var(--c-violet)', delay: 180, showSpinner: false },
+    // Warna diambil dari token tema (--c-azure) agar ikut mode terang/gelap
+    progress: { color: 'var(--c-azure)', delay: 180, showSpinner: false },
     setup({ el, App, props }) {
         createRoot(el).render(
             <MotionConfig reducedMotion="user">

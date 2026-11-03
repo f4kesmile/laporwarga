@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 export function AuthHeading({ title, children }: { eyebrow?: string; title: ReactNode; children?: ReactNode }) {
     return (
         <div className="mb-8 space-y-2">
-            <h1 className="display text-[32px]">{title}</h1>
+            <h1 className="display text-[30px]">{title}</h1>
             {children && <div className="text-[16px] leading-relaxed text-mute">{children}</div>}
         </div>
     );

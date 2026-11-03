@@ -24,9 +24,13 @@ class LoginResponse implements LoginResponseContract
 
         $intended = (string) $request->session()->get('url.intended', '');
         $path = '/'.ltrim((string) parse_url($intended, PHP_URL_PATH), '/');
-        $isAdminArea = str_starts_with($path, '/admin');
+        $user = $request->user();
 
-        if ($isAdminArea && ! $request->user()->isAdmin()) {
+        // Tujuan semula hanya dipakai bila sesuai peran: area admin untuk admin/lurah, /tugas untuk petugas
+        $blocked = (str_starts_with($path, '/admin') && ! $user->canOverview())
+            || (str_starts_with($path, '/tugas') && ! $user->isPetugas());
+
+        if ($blocked) {
             $request->session()->forget('url.intended');
         }
 

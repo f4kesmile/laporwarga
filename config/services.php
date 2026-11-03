@@ -35,6 +35,21 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
+    // Data fasilitas penting (sekolah, puskesmas, pasar, ...) dari OpenStreetMap, gratis tanpa kunci API.
+    'wilayah' => [
+        'url' => env('WILAYAH_URL', 'https://www.emsifa.com/api-wilayah-indonesia/api'),
+    ],
+
+    'nominatim' => [
+        'url' => env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org'),
+    ],
+
+    'overpass' => [
+        'url' => env('OVERPASS_URL', 'https://overpass-api.de/api/interpreter'),
+        'fallbacks' => array_filter(explode(',', (string) env('OVERPASS_FALLBACKS', 'https://overpass.kumi.systems/api/interpreter,https://overpass.private.coffee/api/interpreter'))),
+        'radius' => (int) env('OVERPASS_RADIUS', 3000),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

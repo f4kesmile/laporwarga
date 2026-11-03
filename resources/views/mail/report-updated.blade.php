@@ -18,14 +18,14 @@ Tanggapan dari petugas:
 
 @endif
 <x-mail::button :url="$url">
-Lihat karcis
+Lihat laporan
 </x-mail::button>
 
 Salam,<br>
 Tim {{ config('app.name') }}
 
 <x-slot:subcopy>
-Jika tombol "Lihat karcis" tidak bisa diklik, salin dan tempel tautan berikut ke browser Anda:
+Jika tombol "Lihat laporan" tidak bisa diklik, salin dan tempel tautan berikut ke browser Anda:
 <span class="break-all">[{{ $url }}]({{ $url }})</span>
 </x-slot:subcopy>
 </x-mail::message>

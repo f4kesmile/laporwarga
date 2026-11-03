@@ -1,14 +1,17 @@
 import { Button } from '@/components/ui/button';
-import { Field, Input, Textarea } from '@/components/ui/field';
+import { Field, Input, Select, Textarea } from '@/components/ui/field';
+import { CategoryTag } from '@/components/badges';
 import { ConfirmDialog, EmptyState, FormDialog, PageHeader } from '@/components/ui/misc';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ChevronRight, CircleAlert, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CaretRight, WarningCircle, PencilSimple, Plus, Trash } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 interface CategoryRow {
     id: number;
     name: string;
     description: string | null;
+    slug: string;
+    priority_weight: number;
     reports_count: number;
     is_fallback: boolean;
 }
@@ -19,11 +22,11 @@ export default function AdminCategoriesIndex({ categories }: { categories: Categ
     const [deleting, setDeleting] = useState<CategoryRow | null>(null);
     const [removing, setRemoving] = useState(false);
 
-    const form = useForm({ name: '', description: '' });
+    const form = useForm({ name: '', description: '', priority_weight: '0' });
 
     const openForm = (category: CategoryRow | 'new') => {
         form.clearErrors();
-        form.setData(category === 'new' ? { name: '', description: '' } : { name: category.name, description: category.description ?? '' });
+        form.setData(category === 'new' ? { name: '', description: '', priority_weight: '0' } : { name: category.name, description: category.description ?? '', priority_weight: String(category.priority_weight) });
         setEditing(category);
     };
 
@@ -56,7 +59,7 @@ export default function AdminCategoriesIndex({ categories }: { categories: Categ
 
             <PageHeader
                 title="Kategori"
-                description="AI memakai daftar ini untuk memilah laporan warga. Tulis contoh masalah di deskripsi supaya pilihan AI makin tepat."
+                description="Dipakai AI untuk memilah laporan. Contoh masalah di deskripsi membuatnya lebih tepat."
                 actions={
                     <Button type="button" icon={<Plus className="size-4" />} onClick={() => openForm('new')}>
                         Tambah kategori
@@ -74,14 +77,14 @@ export default function AdminCategoriesIndex({ categories }: { categories: Categ
                         <li key={category.id} className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:gap-6">
                             <div className="min-w-0 flex-1">
                                 <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[18px] font-bold">
-                                    {category.name}
+                                    <CategoryTag category={category} name={category.name} className="text-[18px]" />
                                     {category.is_fallback && <span className="text-[14px] font-semibold text-mute">· cadangan bila AI ragu</span>}
                                 </p>
                                 {category.description ? (
                                     <p className="mt-1 max-w-[70ch] text-[15px] leading-relaxed text-mute">{category.description}</p>
                                 ) : (
                                     <p className="mt-1 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ochre">
-                                        <CircleAlert className="size-4 shrink-0" /> Belum ada deskripsi, AI akan sulit mengenali kategori ini.
+                                        <WarningCircle className="size-4 shrink-0" /> Belum ada deskripsi, AI akan sulit mengenali kategori ini.
                                     </p>
                                 )}
                             </div>
@@ -93,10 +96,10 @@ export default function AdminCategoriesIndex({ categories }: { categories: Categ
                                     title="Lihat laporan di kategori ini"
                                 >
                                     <span className="font-mono">{category.reports_count}</span> laporan
-                                    <ChevronRight className="size-4 text-mute" />
+                                    <CaretRight className="size-4 text-mute" />
                                 </Link>
                                 <div className="flex items-center gap-1">
-                                    <Button type="button" variant="secondary" icon={<Pencil className="size-4" />} onClick={() => openForm(category)}>
+                                    <Button type="button" variant="secondary" icon={<PencilSimple className="size-4" />} onClick={() => openForm(category)}>
                                         Ubah
                                     </Button>
                                     {category.is_fallback ? (
@@ -109,7 +112,7 @@ export default function AdminCategoriesIndex({ categories }: { categories: Categ
                                             title="Hapus kategori"
                                             className="grid size-11 place-items-center rounded-xl text-mute transition-colors hover:bg-signal-soft hover:text-signal"
                                         >
-                                            <Trash2 className="size-[18px]" />
+                                            <Trash className="size-[18px]" />
                                         </button>
                                     )}
                                 </div>
@@ -129,6 +132,22 @@ export default function AdminCategoriesIndex({ categories }: { categories: Categ
             >
                 <Field label="Nama kategori" error={form.errors.name}>
                     {(f) => <Input {...f} required maxLength={100} placeholder="Contoh: Air & Drainase" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />}
+                </Field>
+                <Field
+                    label="Bobot prioritas"
+                    error={form.errors.priority_weight}
+                    hint="Tambahan skor untuk kategori yang berbahaya (listrik, banjir). 0 = tidak ada tambahan, 5 = paling berat."
+                >
+                    {(f) => (
+                        <Select {...f} value={form.data.priority_weight} onChange={(e) => form.setData('priority_weight', e.target.value)}>
+                            {[0, 1, 2, 3, 4, 5].map((weight) => (
+                                <option key={weight} value={weight}>
+                                    {weight}
+                                    {weight === 0 ? ' (tanpa tambahan)' : weight === 5 ? ' (paling berat)' : ''}
+                                </option>
+                            ))}
+                        </Select>
+                    )}
                 </Field>
                 <Field
                     label="Contoh masalah (untuk AI)"

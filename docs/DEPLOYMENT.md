@@ -239,7 +239,29 @@ Perintah ini menampilkan berhasil atau gagal beserta penyebabnya. Cara ini memas
 
 Setelah mengubah environment variable di Render, lakukan *Manual Deploy* agar nilai baru dipakai. `APP_URL` harus berupa alamat `https://` situs Anda karena tautan verifikasi dibuat dari alamat itu.
 
-## 8. Pembaruan berikutnya
+## 8. Wilayah, peta, petugas, dan notifikasi HP
+
+Fitur ini perlu beberapa langkah setelah migration dijalankan.
+
+**1. Atur wilayah dari dashboard (tanpa mengubah `.env`).** Masuk sebagai admin, buka **Wilayah**, lalu isi nama kelurahan/desa, titik pusat peta (ketuk peta), dan batas waktu penanganan (SLA). Satu instalasi untuk satu wilayah; untuk desa lain, pasang instalasi terpisah dengan database sendiri. Kolom `region_id` di database sudah menyiapkan satu sistem untuk banyak wilayah kelak.
+
+**2. Isi fasilitas penting.** Di halaman Wilayah tekan **Ambil dari OpenStreetMap** (sekolah, puskesmas, pasar, tempat ibadah dalam radius 3 km, dapat diubah lewat `OVERPASS_RADIUS`), lalu tambahkan yang belum ada secara manual. Skor prioritas memakai data ini.
+
+**3. Buat akun petugas dan lurah.** Di menu **Pengguna**, buat akun dengan peran *Petugas lapangan* dan *Lurah / pimpinan*. Admin menugaskan laporan dari halaman detail laporan.
+
+**4. Pekerjaan berkala.** Skor dan SLA dihitung ulang setiap 30 menit. Di Vercel/Render gratis tidak ada penjadwal, jadi pekerjaan itu berjalan otomatis ketika admin, lurah, atau petugas membuka papan. Bila ada penjadwal, jalankan `php artisan schedule:run` tiap menit.
+
+**5. Push notification (opsional).** Buat kunci sekali dari komputer lokal:
+
+```bash
+php artisan webpush:vapid --show
+```
+
+Salin `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` ke environment variable hosting, tambahkan `VAPID_SUBJECT=mailto:email-kelurahan@contoh.go.id`, lalu deploy ulang. Warga mengaktifkannya di **Pengaturan → Profil → Notifikasi di HP**. Di iPhone, aplikasi harus dipasang ke Layar Utama lebih dulu.
+
+**6. Ubin peta.** Bawaannya server OpenStreetMap standar yang cocok untuk pemakaian ringan. Untuk trafik besar, daftar ke penyedia ubin (MapTiler, Stadia, dsb.) dan isi `VITE_MAP_TILE_URL` serta `VITE_MAP_ATTRIBUTION` sebelum `npm run build`.
+
+## 9. Pembaruan berikutnya
 
 Setiap `git push` ke branch utama memicu deploy ulang otomatis. Jika ada migration baru, jalankan dari komputer lokal:
 

@@ -3,9 +3,11 @@
 namespace App\Notifications;
 
 use App\Models\Report;
+use App\Support\Push;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
+use NotificationChannels\WebPush\WebPushMessage;
 
 /** Memberi tahu warga bahwa status laporannya berubah atau ada tanggapan petugas. */
 class ReportUpdated extends Notification
@@ -21,7 +23,12 @@ class ReportUpdated extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        return ['database', 'mail', ...Push::channels($notifiable)];
+    }
+
+    public function toWebPush(object $notifiable, mixed $notification = null): WebPushMessage
+    {
+        return Push::message($this->title(), $this->body(), route('reports.show', $this->report, absolute: false), "laporan-{$this->report->id}");
     }
 
     public function toMail(object $notifiable): MailMessage

@@ -32,8 +32,8 @@ export default defineConfig({
                 scope: "/",
                 display: "standalone",
                 orientation: "portrait",
-                background_color: "#F4F3F8",
-                theme_color: "#5B32E0",
+                background_color: "#FFFFFF",
+                theme_color: "#0B4EA2",
                 categories: ["government", "utilities"],
                 icons: [
                     {
@@ -77,6 +77,7 @@ export default defineConfig({
                     "icons/*.png",
                     "favicon.svg",
                 ],
+                importScripts: ["/push-sw.js"],
                 navigateFallback: null,
                 cleanupOutdatedCaches: true,
                 additionalManifestEntries: [

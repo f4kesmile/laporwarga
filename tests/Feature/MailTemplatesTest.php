@@ -86,6 +86,6 @@ class MailTemplatesTest extends TestCase
         $html = (new TestMail)->render();
 
         $this->assertStringContainsString('Pengaturan email berfungsi', $html);
-        $this->assertStringContainsString('layanan pengaduan warga kelurahan', $html);
+        $this->assertStringContainsString('layanan pengaduan warga', $html);
     }
 }

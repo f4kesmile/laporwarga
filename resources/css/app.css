@@ -1,7 +1,8 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/atkinson-hyperlegible-next';
-@import '@fontsource/atkinson-hyperlegible-mono/500.css';
-@import '@fontsource/atkinson-hyperlegible-mono/700.css';
+@import '@heroui/styles';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/geist-mono';
+@import 'leaflet/dist/leaflet.css';
 
 @source '../js/**/*.tsx';
 @source '../views/app.blade.php';
@@ -10,98 +11,206 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * LaporWarga — "Karcis Antrean".
- * Setiap laporan adalah karcis bernomor: kertas karcis putih, tinta gelap,
- * satu cap stempel ungu sebagai warna identitas, koral hanya untuk yang mendesak.
- * Mode gelap = papan panggilan antrean: dasar tinta pekat, angka menyala ungu.
- * Huruf: Atkinson Hyperlegible (dirancang untuk keterbacaan pembaca berpenglihatan rendah).
+ * LaporWarga: layanan pengaduan kelurahan/desa.
+ * Dasar putih cerah (terang) dan hitam AMOLED pekat (gelap). Aksi utama berwarna tinta (hitam di
+ * terang, putih di gelap); warna dipakai untuk MAKNA: status, urgensi, kategori, dan blok bagian halaman.
+ * Enam rona (coral, sun, mint, azure, lilac, blush) bergantian, tidak ada satu warna yang mendominasi.
+ * Huruf: Inter (seluruh antarmuka, bentuk biasa dan mudah dibaca), Geist Mono (nomor dan kode).
  */
 :root {
     color-scheme: light;
 
-    --c-bg: #f4f3f8;
+    --c-bg: #ffffff;
     --c-surface: #ffffff;
-    --c-surface-2: #eceaf3;
-    --c-surface-3: #e1deec;
-    --c-ink: #16131f;
-    --c-ink-2: #3d3950;
-    --c-mute: #625e76;
-    --c-line: #e1deeb;
-    --c-line-strong: #c9c5d8;
+    --c-surface-2: #f6f6f3;
+    --c-surface-3: #ecece7;
+    --c-ink: #0c0c0d;
+    --c-ink-2: #3b3b41;
+    --c-mute: #66666e;
+    --c-line: #ebebe6;
+    --c-line-strong: #d3d3cc;
 
-    --c-violet: #5b32e0;
-    --c-violet-hover: #4c26c9;
-    --c-violet-ink: #ffffff;
-    --c-violet-soft: #ece6ff;
-    --c-violet-text: #4a22c9;
+    /* Aksi utama = tinta. Nama --c-brand dipertahankan agar komponen lama ikut berganti. */
+    --c-brand: #0c0c0d;
+    --c-brand-hover: #2b2b30;
+    --c-brand-ink: #ffffff;
+    --c-brand-soft: #f1f1ed;
+    --c-brand-text: #0c0c0d;
 
-    --c-coral: #d93a1e;
-    --c-coral-soft: #ffe8e2;
-    --c-amber: #8a5300;
-    --c-amber-soft: #fff0d6;
-    --c-green: #1b7446;
-    --c-green-soft: #e1f4e9;
+    /* Rona penanda (warna isi, latar lembut, dan versi teks yang lolos kontras 4.5:1) */
+    --c-coral: #c4533c;
+    --c-coral-soft: #f6e4de;
+    --c-coral-text: #a33f2a;
+    --c-sun: #d8a22f;
+    --c-sun-ink: #201700;
+    --c-sun-soft: #f5ecd3;
+    --c-sun-text: #74540f;
+    --c-mint: #3d8b6a;
+    --c-mint-soft: #dfeee6;
+    --c-mint-text: #2c6f52;
+    --c-azure: #3c6fb0;
+    --c-azure-soft: #e0e9f5;
+    --c-azure-text: #2d5a96;
+    --c-lilac: #6c5aa8;
+    --c-lilac-soft: #e8e4f3;
+    --c-lilac-text: #54448f;
+    --c-blush: #b85a7e;
+    --c-blush-soft: #f3e1e8;
+    --c-blush-text: #96405f;
+    --c-teal: #2f8a86;
+    --c-teal-soft: #dcecea;
+    --c-teal-text: #226b68;
 
-    /* Papan panggilan: selalu gelap, di kedua tema */
-    --c-board: #16131f;
-    --c-board-ink: #f3f1fb;
-    --c-board-mute: #aaa4c0;
-    --c-board-lit: #b8a5ff;
-    --c-board-line: #2d2940;
+    --c-green: var(--c-mint-text);
+    --c-green-soft: var(--c-mint-soft);
+    --c-amber: var(--c-sun-text);
+    --c-amber-soft: var(--c-sun-soft);
 
-    /* Grafik: amber & teal, kontras cukup di kedua tema */
-    --c-chart-1: #b25e00;
-    --c-chart-2: #1f6f9e;
+    /* Kategori */
+    --c-k1: #c25f2a;
+    --c-k1-soft: #f6e6d9;
+    --c-k2: #3d8b6a;
+    --c-k2-soft: #dfeee6;
+    --c-k3: #3c6fb0;
+    --c-k3-soft: #e0e9f5;
+    --c-k4: #6c5aa8;
+    --c-k4-soft: #e8e4f3;
+    --c-k5: #b85a7e;
+    --c-k5-soft: #f3e1e8;
+    --c-k6: #59627a;
+    --c-k6-soft: #e6e9ef;
+    --c-k7: #2f8a86;
+    --c-k7-soft: #dcecea;
+    --c-k8: #7a7f2a;
+    --c-k8-soft: #eeefd3;
 
-    --c-glass: rgb(244 243 248 / 0.72);
-    --shadow-ticket: 0 1px 1px rgb(22 19 31 / 0.04), 0 6px 18px -8px rgb(22 19 31 / 0.14);
-    --shadow-lift: 0 2px 4px rgb(22 19 31 / 0.05), 0 18px 40px -16px rgb(22 19 31 / 0.22);
+    /* Papan panggilan: selalu gelap */
+    --c-board: #0c0c0d;
+    --c-board-ink: #f4f4f2;
+    --c-board-mute: #a4a4ab;
+    --c-board-lit: #d8a22f;
+    --c-board-line: #262629;
+
+    --c-chart-1: #c98a1e;
+    --c-chart-2: #3c6fb0;
+
+    --c-glass: rgb(255 255 255 / 0.72);
+    --shadow-ticket: 0 1px 2px rgb(12 12 13 / 0.04);
+    --shadow-lift: 0 1px 2px rgb(12 12 13 / 0.05), 0 24px 48px -24px rgb(12 12 13 / 0.28);
+
+    /* HeroUI membaca variabel ini */
+    --background: var(--c-bg);
+    --foreground: var(--c-ink);
+    --surface: var(--c-surface);
+    --surface-foreground: var(--c-ink);
+    --surface-secondary: var(--c-surface-2);
+    --surface-tertiary: var(--c-surface-3);
+    --overlay: var(--c-surface);
+    --overlay-foreground: var(--c-ink);
+    --muted: var(--c-mute);
+    --default: var(--c-surface-2);
+    --default-foreground: var(--c-ink);
+    --field-background: var(--c-surface);
+    --field-foreground: var(--c-ink);
+    --field-placeholder: var(--c-mute);
+    --accent: var(--c-brand);
+    --accent-foreground: var(--c-brand-ink);
+    --success: var(--c-mint);
+    --warning: var(--c-sun);
+    --danger: var(--c-coral);
+    --border: var(--c-line);
+    --separator: var(--c-line);
+    --focus: var(--c-azure);
+    --link: var(--c-ink);
+    --segment: var(--c-surface);
+    --segment-foreground: var(--c-ink);
+    --radius: 0.875rem;
+    /* Sidebar (shadcn/ui) memakai token proyek, otomatis mengikuti tema terang/gelap */
+    --sidebar: var(--c-surface);
+    --sidebar-foreground: var(--c-ink-2);
+    --sidebar-primary: var(--c-ink);
+    --sidebar-primary-foreground: var(--c-bg);
+    --sidebar-accent: var(--c-surface-3);
+    --sidebar-accent-foreground: var(--c-ink);
+    --sidebar-border: var(--c-line);
+    --sidebar-ring: var(--c-azure);
 }
 
 .dark {
     color-scheme: dark;
 
-    --c-bg: #0f0d18;
-    --c-surface: #1a1727;
-    --c-surface-2: #231f33;
-    --c-surface-3: #2d2841;
-    --c-ink: #f3f1fb;
-    --c-ink-2: #cfcae0;
-    --c-mute: #a19bb8;
-    --c-line: #2d2940;
-    --c-line-strong: #423c5a;
+    /* AMOLED: latar hitam murni; kartu naik satu tingkat tipis supaya tepinya terbaca */
+    --c-bg: #000000;
+    --c-surface: #0b0b0c;
+    --c-surface-2: #131315;
+    --c-surface-3: #1c1c1f;
+    --c-ink: #f4f4f1;
+    --c-ink-2: #cacacf;
+    --c-mute: #9b9ba3;
+    --c-line: #212124;
+    --c-line-strong: #36363c;
 
-    --c-violet: #a38bff;
-    --c-violet-hover: #b8a5ff;
-    --c-violet-ink: #150f2b;
-    --c-violet-soft: #2a2150;
-    --c-violet-text: #bba9ff;
+    --c-brand: #f4f4f1;
+    --c-brand-hover: #ffffff;
+    --c-brand-ink: #0c0c0d;
+    --c-brand-soft: #1a1a1d;
+    --c-brand-text: #f4f4f1;
 
-    --c-coral: #ff8a6e;
-    --c-coral-soft: #3b1f1b;
-    --c-amber: #f2b85a;
-    --c-amber-soft: #352817;
-    --c-green: #6fd7a0;
-    --c-green-soft: #16301f;
+    --c-coral: #e08a74;
+    --c-coral-soft: #2c1814;
+    --c-coral-text: #eaa08c;
+    --c-sun: #d9ae49;
+    --c-sun-ink: #201700;
+    --c-sun-soft: #272010;
+    --c-sun-text: #e3be66;
+    --c-mint: #6fbf9a;
+    --c-mint-soft: #11251c;
+    --c-mint-text: #8dd1b3;
+    --c-azure: #7fa6dc;
+    --c-azure-soft: #131f31;
+    --c-azure-text: #9dbbe6;
+    --c-lilac: #a495d8;
+    --c-lilac-soft: #1d1a2e;
+    --c-lilac-text: #bbb0e3;
+    --c-blush: #d98aa8;
+    --c-blush-soft: #2b1620;
+    --c-blush-text: #e5a6bd;
+    --c-teal: #6cc1bc;
+    --c-teal-soft: #0f2423;
+    --c-teal-text: #8bd0cb;
 
-    --c-board: #08070d;
-    --c-board-ink: #f3f1fb;
-    --c-board-mute: #9b95b3;
-    --c-board-lit: #b8a5ff;
-    --c-board-line: #25213a;
+    --c-k1: #e0925c;
+    --c-k1-soft: #2a1a0f;
+    --c-k2: #6fbf9a;
+    --c-k2-soft: #11251c;
+    --c-k3: #7fa6dc;
+    --c-k3-soft: #131f31;
+    --c-k4: #a495d8;
+    --c-k4-soft: #1d1a2e;
+    --c-k5: #d98aa8;
+    --c-k5-soft: #2b1620;
+    --c-k6: #a3adc0;
+    --c-k6-soft: #1a1e27;
+    --c-k7: #6cc1bc;
+    --c-k7-soft: #0f2423;
+    --c-k8: #bcc45c;
+    --c-k8-soft: #222608;
 
-    --c-chart-1: #c27a26;
-    --c-chart-2: #4e9ccb;
+    --c-board: #070708;
+    --c-board-line: #1d1d20;
 
-    --c-glass: rgb(15 13 24 / 0.7);
-    --shadow-ticket: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 22px -10px rgb(0 0 0 / 0.6);
-    --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 22px 44px -18px rgb(0 0 0 / 0.75);
+    --c-chart-1: #d9ae49;
+    --c-chart-2: #7fa6dc;
+
+    --c-glass: rgb(0 0 0 / 0.7);
+    --shadow-ticket: 0 0 0 1px rgb(255 255 255 / 0.05);
+    --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.07), 0 28px 56px -24px rgb(0 0 0 / 0.95);
 }
 
 @theme inline {
-    --font-sans: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
     /* Utilitas Tailwind (bg-surface, text-ink, ...) membaca variabel di atas, jadi ikut berganti tema */
     --color-paper: var(--c-bg);
@@ -114,21 +223,75 @@
     --color-line: var(--c-line);
     --color-line-strong: var(--c-line-strong);
 
-    --color-accent: var(--c-violet);
-    --color-accent-hover: var(--c-violet-hover);
-    --color-accent-ink: var(--c-violet-ink);
-    --color-accent-soft: var(--c-violet-soft);
-    --color-accent-text: var(--c-violet-text);
+    --color-accent: var(--c-brand);
+    --color-accent-hover: var(--c-brand-hover);
+    --color-accent-ink: var(--c-brand-ink);
+    --color-accent-soft: var(--c-brand-soft);
+    --color-accent-text: var(--c-brand-text);
+    /* Nama token shadcn/ui diarahkan ke token proyek (komponen di components/shadcn) */
+    --color-background: var(--c-bg);
+    --color-foreground: var(--c-ink);
+    --color-primary: var(--c-ink);
+    --color-primary-foreground: var(--c-bg);
+    --color-secondary: var(--c-surface-2);
+    --color-secondary-foreground: var(--c-ink);
+    --color-muted-foreground: var(--c-mute);
+    --color-destructive: var(--c-coral);
+    --color-input: var(--c-line-strong);
+    --color-ring: var(--c-azure);
+    --color-popover: var(--c-surface);
+    --color-popover-foreground: var(--c-ink);
 
-    --color-signal: var(--c-coral);
-    --color-signal-deep: var(--c-coral);
+    --color-coral: var(--c-coral);
+    --color-coral-soft: var(--c-coral-soft);
+    --color-coral-text: var(--c-coral-text);
+    --color-sun: var(--c-sun);
+    --color-sun-ink: var(--c-sun-ink);
+    --color-sun-soft: var(--c-sun-soft);
+    --color-sun-text: var(--c-sun-text);
+    --color-mint: var(--c-mint);
+    --color-mint-soft: var(--c-mint-soft);
+    --color-mint-text: var(--c-mint-text);
+    --color-azure: var(--c-azure);
+    --color-azure-soft: var(--c-azure-soft);
+    --color-azure-text: var(--c-azure-text);
+    --color-lilac: var(--c-lilac);
+    --color-lilac-soft: var(--c-lilac-soft);
+    --color-lilac-text: var(--c-lilac-text);
+    --color-blush: var(--c-blush);
+    --color-blush-soft: var(--c-blush-soft);
+    --color-blush-text: var(--c-blush-text);
+    --color-teal: var(--c-teal);
+    --color-teal-soft: var(--c-teal-soft);
+    --color-teal-text: var(--c-teal-text);
+
+    /* Nama lama tetap dipakai komponen yang belum dipindah */
+    --color-signal: var(--c-coral-text);
+    --color-signal-deep: var(--c-coral-text);
     --color-signal-soft: var(--c-coral-soft);
-    --color-ochre: var(--c-amber);
-    --color-ochre-soft: var(--c-amber-soft);
-    --color-moss: var(--c-green);
-    --color-moss-soft: var(--c-green-soft);
-    --color-cobalt: var(--c-violet);
-    --color-cobalt-soft: var(--c-violet-soft);
+    --color-ochre: var(--c-sun-text);
+    --color-ochre-soft: var(--c-sun-soft);
+    --color-moss: var(--c-mint-text);
+    --color-moss-soft: var(--c-mint-soft);
+    --color-cobalt: var(--c-azure-text);
+    --color-cobalt-soft: var(--c-azure-soft);
+
+    --color-k1: var(--c-k1);
+    --color-k1-soft: var(--c-k1-soft);
+    --color-k2: var(--c-k2);
+    --color-k2-soft: var(--c-k2-soft);
+    --color-k3: var(--c-k3);
+    --color-k3-soft: var(--c-k3-soft);
+    --color-k4: var(--c-k4);
+    --color-k4-soft: var(--c-k4-soft);
+    --color-k5: var(--c-k5);
+    --color-k5-soft: var(--c-k5-soft);
+    --color-k6: var(--c-k6);
+    --color-k6-soft: var(--c-k6-soft);
+    --color-k7: var(--c-k7);
+    --color-k7-soft: var(--c-k7-soft);
+    --color-k8: var(--c-k8);
+    --color-k8-soft: var(--c-k8-soft);
 
     --color-board: var(--c-board);
     --color-board-ink: var(--c-board-ink);
@@ -138,11 +301,20 @@
 
     --shadow-ticket: var(--shadow-ticket);
     --shadow-lift: var(--shadow-lift);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
 }
 
 @theme {
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --animate-pulse-dot: pulse-dot 1.8s ease-in-out infinite;
+    --animate-float: float 7s ease-in-out infinite;
 
     @keyframes pulse-dot {
         0%,
@@ -153,31 +325,42 @@
             opacity: 0.35;
         }
     }
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0) rotate(var(--tilt, 0deg));
+        }
+        50% {
+            transform: translateY(-8px) rotate(var(--tilt, 0deg));
+        }
+    }
 }
 
 @layer base {
     html {
         -webkit-tap-highlight-color: transparent;
-        scroll-padding-top: 5rem;
+        scroll-padding-top: 6rem;
+        scroll-behavior: smooth;
         background: var(--c-bg);
     }
 
     body {
         @apply bg-paper font-sans text-[16px] leading-normal text-ink antialiased;
         font-variant-numeric: tabular-nums;
-        caret-color: var(--c-violet);
+        caret-color: var(--c-azure);
         scrollbar-color: var(--c-line-strong) var(--c-bg);
+        text-rendering: optimizeLegibility;
     }
 
     ::selection {
-        background: var(--c-violet-soft);
-        color: var(--c-ink);
+        background: var(--c-sun);
+        color: var(--c-sun-ink);
     }
 
     :focus-visible {
-        outline: 3px solid color-mix(in oklab, var(--c-violet) 55%, transparent);
-        outline-offset: 2px;
-        border-radius: 6px;
+        outline: 2px solid var(--c-azure);
+        outline-offset: 3px;
+        border-radius: 8px;
     }
 
     a {
@@ -196,6 +379,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
         *,
         *::before,
         *::after {
@@ -208,12 +395,22 @@
 }
 
 @layer components {
+    /* Judul besar: huruf biasa yang tebal sedang dan rapat, tanpa gaya dekoratif */
     .display {
-        @apply font-display leading-[1.05] font-bold tracking-[-0.03em];
+        @apply font-display leading-[1.08] font-semibold tracking-[-0.035em];
+    }
+
+    /* Penekanan satu kata di judul: warna solid dan garis bawah, bukan huruf miring */
+    .display em {
+        font-style: normal;
+        text-decoration: underline;
+        text-decoration-color: var(--c-sun);
+        text-decoration-thickness: 0.09em;
+        text-underline-offset: 0.12em;
     }
 
     .link {
-        @apply font-semibold text-accent-text underline decoration-accent/35 decoration-2 underline-offset-4 transition-colors hover:decoration-accent;
+        @apply font-semibold text-ink underline decoration-ink/30 decoration-1 underline-offset-4 transition-colors hover:decoration-ink;
     }
 
     /* Validasi setelah interaksi pengguna (bukan saat halaman dibuka) */
@@ -229,57 +426,214 @@
     .scrollbar-none::-webkit-scrollbar {
         display: none;
     }
+
+    /* Tautan lompat untuk pengguna keyboard dan pembaca layar */
+    .skip-link {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 200;
+        transform: translateY(-160%);
+        border-radius: 999px;
+        background: var(--c-ink);
+        color: var(--c-bg);
+        padding: 10px 18px;
+        font-weight: 700;
+        transition: transform 0.2s;
+    }
+    .skip-link:focus {
+        transform: translateY(0);
+    }
+
+    /*
+     * Karcis sungguhan: dua bagian (kupon berwarna kategori + badan), takik setengah lingkaran di
+     * garis sobek, dan bayangan mengikuti bentuk. Dibuat dengan mask, jadi tepinya benar-benar bertakik.
+     */
+    .ticket-wrap {
+        filter: drop-shadow(0 0 0.6px var(--c-line-strong)) drop-shadow(0 12px 18px rgb(12 12 13 / 0.07));
+    }
+    .dark .ticket-wrap {
+        filter: drop-shadow(0 0 0.6px rgb(255 255 255 / 0.28)) drop-shadow(0 14px 22px rgb(0 0 0 / 0.7));
+    }
+
+    .ticket-shape {
+        --stub: 96px;
+        --stub-h: 60px;
+        --r: 11px;
+        --tone: var(--c-k6);
+        --tone-soft: var(--c-k6-soft);
+        display: grid;
+        grid-template-columns: var(--stub) minmax(0, 1fr);
+        border-radius: 22px;
+        background: var(--c-surface);
+        -webkit-mask:
+            radial-gradient(circle var(--r) at var(--stub) 0, #0000 calc(var(--r) - 0.5px), #000 var(--r)) top / 100% 51% no-repeat,
+            radial-gradient(circle var(--r) at var(--stub) 100%, #0000 calc(var(--r) - 0.5px), #000 var(--r)) bottom / 100% 51% no-repeat;
+        mask:
+            radial-gradient(circle var(--r) at var(--stub) 0, #0000 calc(var(--r) - 0.5px), #000 var(--r)) top / 100% 51% no-repeat,
+            radial-gradient(circle var(--r) at var(--stub) 100%, #0000 calc(var(--r) - 0.5px), #000 var(--r)) bottom / 100% 51% no-repeat;
+    }
+
+    .ticket-stub {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 10px;
+        background: var(--tone-soft);
+        color: var(--tone);
+        border-right: 2px dashed color-mix(in oklab, var(--tone) 38%, transparent);
+    }
+
+    .ticket-serial {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: var(--c-ink);
+        white-space: nowrap;
+    }
+
+    .ticket-barcode {
+        width: 100%;
+        height: 26px;
+        opacity: 0.55;
+        background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px, currentColor 8px 11px, transparent 11px 13px);
+    }
+
+    @media (max-width: 639px) {
+        .ticket-shape {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: var(--stub-h) minmax(0, 1fr);
+            -webkit-mask:
+                radial-gradient(circle var(--r) at 0 var(--stub-h), #0000 calc(var(--r) - 0.5px), #000 var(--r)) left / 51% 100% no-repeat,
+                radial-gradient(circle var(--r) at 100% var(--stub-h), #0000 calc(var(--r) - 0.5px), #000 var(--r)) right / 51% 100% no-repeat;
+            mask:
+                radial-gradient(circle var(--r) at 0 var(--stub-h), #0000 calc(var(--r) - 0.5px), #000 var(--r)) left / 51% 100% no-repeat,
+                radial-gradient(circle var(--r) at 100% var(--stub-h), #0000 calc(var(--r) - 0.5px), #000 var(--r)) right / 51% 100% no-repeat;
+        }
+
+        .ticket-stub {
+            flex-direction: row;
+            padding: 0 18px;
+            border-right: 0;
+            border-bottom: 2px dashed color-mix(in oklab, var(--tone) 38%, transparent);
+        }
+
+        .ticket-serial {
+            writing-mode: horizontal-tb;
+            transform: none;
+        }
+
+        .ticket-barcode {
+            width: 96px;
+            height: 22px;
+        }
+    }
 }
 
-/* Kaca: hanya untuk bilah atas & tab bar, seperti penutup akrilik mesin karcis */
+/* Kaca: hanya untuk bilah atas dan navigasi bawah */
 @utility glass {
     background: var(--c-glass);
-    -webkit-backdrop-filter: saturate(160%) blur(18px);
-    backdrop-filter: saturate(160%) blur(18px);
+    -webkit-backdrop-filter: saturate(170%) blur(20px);
+    backdrop-filter: saturate(170%) blur(20px);
 }
 
-/* Kertas karcis */
+/* Kartu polos: permukaan dengan garis rambut, tanpa bayangan berat */
 @utility ticket {
     position: relative;
-    border-radius: 18px;
+    border-radius: 22px;
     background: var(--c-surface);
+    border: 1px solid var(--c-line);
     box-shadow: var(--shadow-ticket);
 }
 
-/* Garis sobek bertitik dengan dua takik setengah lingkaran di tepinya */
+/* Pemisah putus-putus di dalam kartu atau dialog */
 @utility perforation {
-    position: relative;
     height: 0;
-    border-top: 2px dotted var(--c-line-strong);
-    margin-inline: 14px;
-
-    &::before,
-    &::after {
-        content: '';
-        position: absolute;
-        top: -12px;
-        width: 22px;
-        height: 22px;
-        border-radius: 999px;
-        background: var(--notch-bg, var(--c-bg));
-    }
-    &::before {
-        left: -26px;
-    }
-    &::after {
-        right: -26px;
-    }
-}
-
-/* Tepi bawah bergerigi seperti karcis yang baru disobek */
-@utility torn-bottom {
-    -webkit-mask: conic-gradient(from -45deg at bottom, transparent, var(--c-ink) 1deg 89deg, transparent 90deg) 50% / 14px 100%;
-    mask: conic-gradient(from -45deg at bottom, transparent, var(--c-ink) 1deg 89deg, transparent 90deg) 50% / 14px 100%;
-    padding-bottom: 7px;
+    border-top: 1.5px dashed var(--c-line-strong);
+    margin-inline: 20px;
 }
 
 /* Recharts */
 .recharts-cartesian-axis-tick-value {
     font-size: 12px;
     fill: var(--c-mute);
+}
+
+/* Peta (Leaflet) mengikuti token tema */
+.leaflet-container {
+    font-family: inherit;
+    background: var(--c-surface-2);
+    color: var(--c-ink);
+    -webkit-tap-highlight-color: transparent;
+}
+.leaflet-bar a,
+.leaflet-bar a:hover {
+    background: var(--c-surface);
+    color: var(--c-ink);
+    border-color: var(--c-line-strong);
+}
+.leaflet-bar {
+    border: 1px solid var(--c-line-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-ticket);
+}
+.leaflet-control-attribution {
+    background: var(--c-glass) !important;
+    color: var(--c-mute) !important;
+    font-size: 11px;
+    border-radius: 8px 0 0 0;
+}
+.leaflet-control-attribution a {
+    color: var(--c-ink) !important;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+    background: var(--c-surface);
+    color: var(--c-ink);
+    box-shadow: var(--shadow-lift);
+}
+.leaflet-popup-content-wrapper {
+    border-radius: 16px;
+}
+.leaflet-popup-content {
+    margin: 12px 14px;
+    font-size: 14px;
+    line-height: 1.45;
+}
+.leaflet-tooltip {
+    background: var(--c-surface);
+    color: var(--c-ink);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 10px;
+    box-shadow: var(--shadow-ticket);
+    font-weight: 600;
+    font-size: 13px;
+}
+.lw-pin {
+    background: transparent;
+    border: 0;
+}
+/* Ubin diredam warnanya supaya lingkaran dan pin laporan yang menonjol */
+.lw-tiles {
+    filter: saturate(0.5) contrast(0.96);
+}
+/* Peta gelap: ubin terang dibalik agar tidak menyilaukan di layar AMOLED */
+.dark .lw-tiles {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.45);
+}
+
+
+/* Kontrol zoom peta: sasaran sentuh 40px agar mudah ditekan satu tangan */
+.leaflet-bar a,
+.leaflet-bar a:hover {
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
 }

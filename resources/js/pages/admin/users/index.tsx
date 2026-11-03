@@ -4,9 +4,11 @@ import { Checkbox, Field, Input, Segmented } from '@/components/ui/field';
 import { Avatar, ConfirmDialog, EmptyState, FormDialog, PageHeader } from '@/components/ui/misc';
 import { formatDate } from '@/lib/utils';
 import type { PaginationLink, Role } from '@/types';
-import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, CircleAlert, Pencil, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ListFooter, ListSkeleton, ResultsBar, SortColumn, sortToParam, type SortOption } from '@/components/ui/list-controls';
+import { Table } from '@heroui/react';
+import { Deferred, Head, router, useForm } from '@inertiajs/react';
+import { WarningCircle, PencilSimple, Plus, MagnifyingGlass, ShieldCheck, Trash } from '@phosphor-icons/react';
+import { useEffect, useRef, useState } from 'react';
 
 interface UserRow {
     id: number;
@@ -25,15 +27,24 @@ interface UserRow {
 }
 
 interface Props {
-    users: { data: UserRow[]; links: PaginationLink[]; total: number; from: number | null; to: number | null; prev_page_url: string | null; next_page_url: string | null };
-    filters: { search?: string; role?: Role };
-    counts: { all: number; warga: number; admin: number };
+    users?: { data: UserRow[]; links: PaginationLink[]; total: number; from: number | null; to: number | null; per_page: number; prev_page_url: string | null; next_page_url: string | null };
+    filters: { search?: string; role?: Role; per_page?: string; sort?: string; dir?: string };
+    counts: { all: number; warga: number; petugas: number; lurah: number; admin: number };
 }
 
-const ROLE_LABEL: Record<Role, string> = { warga: 'Warga', admin: 'Admin kelurahan' };
+const ROLE_LABEL: Record<Role, string> = { warga: 'Warga', petugas: 'Petugas lapangan', lurah: 'Lurah / pimpinan', admin: 'Admin' };
 
 type FormData = { name: string; email: string; phone: string; role: Role; password: string; email_verified: boolean };
 const EMPTY: FormData = { name: '', email: '', phone: '', role: 'warga', password: '', email_verified: true };
+
+const SORT_OPTIONS: SortOption[] = [
+    { value: '', label: 'Terbaru' },
+    { value: 'bergabung:asc', label: 'Terlama' },
+    { value: 'nama:asc', label: 'Nama A–Z' },
+    { value: 'nama:desc', label: 'Nama Z–A' },
+    { value: 'laporan:desc', label: 'Laporan terbanyak' },
+    { value: 'peran:asc', label: 'Peran' },
+];
 
 export default function AdminUsersIndex({ users, filters, counts }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
@@ -42,6 +53,13 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
     const [deleting, setDeleting] = useState<UserRow | null>(null);
     const [removing, setRemoving] = useState(false);
     const form = useForm<FormData>(EMPTY);
+
+    const sortValue = filters.sort ? `${filters.sort}:${filters.dir ?? 'desc'}` : '';
+    const sortDescriptor = filters.sort ? { column: filters.sort, direction: (filters.dir === 'asc' ? 'ascending' : 'descending') as 'ascending' | 'descending' } : undefined;
+    const setSort = (value: string) => {
+        const [sort, dir] = value.split(':');
+        apply({ sort: sort || undefined, dir: dir || undefined });
+    };
 
     const apply = (next: Props['filters']) => {
         const query = Object.fromEntries(Object.entries({ ...filters, ...next }).filter(([, v]) => v));
@@ -94,20 +112,20 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
 
     const actions = (user: UserRow) => (
         <div className="flex items-center gap-1">
-            <Button type="button" variant="secondary" size="sm" icon={<Pencil className="size-4" />} onClick={() => openForm(user)}>
+            <Button type="button" variant="secondary" size="sm" icon={<PencilSimple className="size-4" />} onClick={() => openForm(user)}>
                 Ubah
             </Button>
             {user.is_self ? (
-                <span aria-hidden className="size-9" />
+                <span aria-hidden className="size-11" />
             ) : (
                 <button
                     type="button"
                     onClick={() => setDeleting(user)}
                     aria-label={`Hapus akun ${user.name}`}
                     title="Hapus akun"
-                    className="grid size-9 place-items-center rounded-xl text-mute transition-colors hover:bg-signal-soft hover:text-signal"
+                    className="grid size-11 place-items-center rounded-xl text-mute transition-colors hover:bg-signal-soft hover:text-signal"
                 >
-                    <Trash2 className="size-[18px]" />
+                    <Trash className="size-[18px]" />
                 </button>
             )}
         </div>
@@ -122,9 +140,10 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                     {user.is_self && <span className="ml-2 text-[14px] font-semibold text-mute">(Anda)</span>}
                 </p>
                 <p className="truncate text-[14px] text-mute">{user.email}</p>
+                {user.phone && <p className="truncate font-mono text-[13px] text-mute">{user.phone}</p>}
                 {!user.email_verified && (
                     <p className="mt-0.5 inline-flex items-center gap-1 text-[13px] font-semibold text-ochre">
-                        <CircleAlert className="size-3.5" /> Email belum diverifikasi
+                        <WarningCircle className="size-3.5" /> Email belum diverifikasi
                     </p>
                 )}
             </div>
@@ -133,7 +152,7 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
 
     const role = (user: UserRow) => (
         <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold whitespace-nowrap text-ink-2">
-            {user.role === 'admin' && <ShieldCheck className="size-4 text-accent-text" />}
+            {user.role !== 'warga' && <ShieldCheck className="size-4 text-accent-text" />}
             {ROLE_LABEL[user.role]}
         </span>
     );
@@ -144,7 +163,7 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
 
             <PageHeader
                 title="Pengguna"
-                description="Akun warga yang melapor dan petugas kelurahan yang menanggapi."
+                description="Kelola akun warga, petugas, lurah, dan admin."
                 actions={
                     <Button type="button" icon={<Plus className="size-4" />} onClick={() => openForm('new')}>
                         Tambah akun
@@ -152,78 +171,90 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                 }
             />
 
-            <div className="mt-6 flex flex-col gap-2.5 md:flex-row">
-                <label className="relative flex-1">
-                    <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-mute" />
-                    <input
+            <div className="mt-6 flex flex-col gap-2.5 xl:flex-row xl:items-center">
+                <div className="relative flex-1">
+                    <MagnifyingGlass aria-hidden className="pointer-events-none absolute top-1/2 left-4 z-10 size-4 -translate-y-1/2 text-mute" />
+                    <Input
                         type="search"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Cari nama, email, atau No. HP"
+                        placeholder="Cari nama, email, HP"
                         aria-label="Cari pengguna"
-                        className="h-12 w-full rounded-xl border border-line-strong bg-surface pr-3 pl-11 text-[16px] outline-none placeholder:text-mute focus:border-accent focus:shadow-[0_0_0_4px_var(--c-violet-soft)]"
+                        className="rounded-full pl-11"
                     />
-                </label>
-                <Segmented
+                </div>
+                <Segmented label="Saring menurut peran"
                     name="role"
-                    className="md:w-[420px]"
+                    className="xl:w-[40rem]"
                     value={filters.role ?? ''}
                     onChange={(value) => apply({ role: (value || undefined) as Role | undefined })}
                     options={[
                         { value: '', label: <>Semua <span className="font-mono text-mute">{counts.all}</span></> },
                         { value: 'warga', label: <>Warga <span className="font-mono text-mute">{counts.warga}</span></> },
+                        { value: 'petugas', label: <>Petugas <span className="font-mono text-mute">{counts.petugas}</span></> },
+                        { value: 'lurah', label: <>Lurah <span className="font-mono text-mute">{counts.lurah}</span></> },
                         { value: 'admin', label: <>Admin <span className="font-mono text-mute">{counts.admin}</span></> },
                     ]}
                 />
             </div>
 
-            <p className="mt-5 mb-3 text-[15px] text-mute">{users.total > 0 ? `${users.from}–${users.to} dari ${users.total} akun` : 'Tidak ada akun'}</p>
+            <Deferred data="users" fallback={<div className="mt-6"><ListSkeleton /></div>}>
+                {users && (
+                    <>
+            <ResultsBar
+                className="mt-6 mb-4"
+                total={users.total}
+                noun="akun"
+                sort={sortValue}
+                onSort={setSort}
+                sortOptions={SORT_OPTIONS}
+            />
 
             {users.data.length === 0 ? (
                 <EmptyState title="Tidak ada yang cocok" description="Coba kata kunci lain, atau pilih “Semua”." />
             ) : (
                 <>
                     {/* Tabel desktop */}
-                    <div className="ticket hidden overflow-hidden lg:block">
-                        <table className="w-full text-left text-[15px]">
-                            <thead className="border-b border-line bg-paper-2 text-[14px] text-mute">
-                                <tr>
-                                    <th className="px-5 py-3 font-semibold">Nama</th>
-                                    <th className="px-3 py-3 font-semibold">Peran</th>
-                                    <th className="px-3 py-3 font-semibold">No. HP</th>
-                                    <th className="px-3 py-3 text-right font-semibold">Laporan</th>
-                                    <th className="px-3 py-3 font-semibold">Bergabung</th>
-                                    <th className="px-5 py-3">
-                                        <span className="sr-only">Aksi</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {users.data.map((user) => (
-                                    <tr key={user.id} className="border-t border-line first:border-0">
-                                        <td className="max-w-[360px] px-5 py-3.5">{identity(user)}</td>
-                                        <td className="px-3 py-3.5">{role(user)}</td>
-                                        <td className="px-3 py-3.5 font-mono text-[14px] whitespace-nowrap text-ink-2">{user.phone ?? <span className="text-mute">-</span>}</td>
-                                        <td className="px-3 py-3.5 text-right font-mono text-[14px]">{user.reports_count}</td>
-                                        <td className="px-3 py-3.5 font-mono text-[14px] whitespace-nowrap text-mute">{formatDate(user.created_at)}</td>
-                                        <td className="px-5 py-3.5">
-                                            <div className="flex justify-end">{actions(user)}</div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    <div className="hidden lg:block">
+                        <Table>
+                            <Table.ScrollContainer>
+                                <Table.Content aria-label="Daftar pengguna" sortDescriptor={sortDescriptor} onSortChange={(descriptor) => setSort(sortToParam(descriptor))}>
+                                    <Table.Header>
+                                        <SortColumn id="nama" label="Nama" isRowHeader />
+                                        <SortColumn id="peran" label="Peran" />
+                                        <SortColumn id="laporan" label="Laporan" className="text-right" />
+                                        <SortColumn id="bergabung" label="Bergabung" />
+                                        <Table.Column>
+                                            <span className="sr-only">Aksi</span>
+                                        </Table.Column>
+                                    </Table.Header>
+                                    <Table.Body>
+                                        {users.data.map((user) => (
+                                            <Table.Row key={user.id} id={String(user.id)}>
+                                                <Table.Cell className="max-w-[360px]">{identity(user)}</Table.Cell>
+                                                <Table.Cell>{role(user)}</Table.Cell>
+                                                <Table.Cell className="text-right font-mono text-[14px]">{user.reports_count}</Table.Cell>
+                                                <Table.Cell className="font-mono text-[14px] whitespace-nowrap text-mute">{formatDate(user.created_at)}</Table.Cell>
+                                                <Table.Cell>
+                                                    <div className="flex justify-end">{actions(user)}</div>
+                                                </Table.Cell>
+                                            </Table.Row>
+                                        ))}
+                                    </Table.Body>
+                                </Table.Content>
+                            </Table.ScrollContainer>
+                        </Table>
                     </div>
 
                     {/* Daftar HP & tablet */}
                     <ul className="ticket divide-y divide-line lg:hidden">
                         {users.data.map((user) => (
-                            <li key={user.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-5">
+                            <li key={user.id} className="flex flex-col gap-3 px-4 py-4 sm:px-5">
                                 <div className="min-w-0 flex-1">{identity(user)}</div>
-                                <div className="flex flex-wrap items-center justify-between gap-2 pl-[52px] sm:gap-6 sm:pl-0">
+                                <div className="flex flex-wrap items-center justify-between gap-2 pl-[52px]">
                                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-mute">
-                                        <span className="sm:w-40">{role(user)}</span>
-                                        <span className="sm:w-20 sm:text-right">
+                                        <span>{role(user)}</span>
+                                        <span>
                                             <span className="font-mono">{user.reports_count}</span> laporan
                                         </span>
                                     </p>
@@ -233,14 +264,12 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                         ))}
                     </ul>
 
-                    {(users.prev_page_url || users.next_page_url) && (
-                        <nav aria-label="Halaman" className="mt-6 flex items-center justify-between gap-2">
-                            <PageLink href={users.prev_page_url} label="Sebelumnya" icon={<ChevronLeft className="size-4" />} />
-                            <PageLink href={users.next_page_url} label="Berikutnya" icon={<ChevronRight className="size-4" />} trailing />
-                        </nav>
-                    )}
+                    <ListFooter from={users.from} to={users.to} total={users.total} noun="akun" perPage={users.per_page} onPerPage={(value) => apply({ per_page: value === 10 ? undefined : String(value) })} links={users.links} />
                 </>
             )}
+                    </>
+                )}
+            </Deferred>
 
             <FormDialog
                 open={editing !== null}
@@ -267,13 +296,16 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                     {editingSelf ? (
                         <p className="text-[15px] text-mute">Anda tidak bisa mengubah peran akun sendiri.</p>
                     ) : (
-                        <Segmented
+                        <Segmented label="Peran akun"
                             name="form-role"
                             value={form.data.role}
                             onChange={(value) => form.setData('role', value)}
+                            className="grid-cols-2! sm:grid-cols-4!"
                             options={[
                                 { value: 'warga', label: 'Warga' },
-                                { value: 'admin', label: 'Admin kelurahan' },
+                                { value: 'petugas', label: 'Petugas' },
+                                { value: 'lurah', label: 'Lurah' },
+                                { value: 'admin', label: 'Admin' },
                             ]}
                         />
                     )}
@@ -305,18 +337,5 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                 confirmLabel="Hapus akun"
             />
         </>
-    );
-}
-
-function PageLink({ href, label, icon, trailing }: { href: string | null; label: string; icon: ReactNode; trailing?: boolean }) {
-    const cls = 'inline-flex h-11 items-center gap-1.5 rounded-xl px-4 text-[15px] font-semibold';
-    if (!href) return <span aria-hidden className={`${cls} opacity-0`} />;
-
-    return (
-        <Link href={href} preserveScroll className={`${cls} text-ink-2 hover:bg-paper-2 hover:text-ink`}>
-            {!trailing && icon}
-            {label}
-            {trailing && icon}
-        </Link>
     );
 }
