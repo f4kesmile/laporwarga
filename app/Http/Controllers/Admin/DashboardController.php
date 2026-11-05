@@ -13,6 +13,8 @@ use App\Models\ReportStatusHistory;
 use App\Services\PublicStats;
 use App\Services\ReportMaintenance;
 use Carbon\CarbonPeriod;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,6 +26,25 @@ class DashboardController extends Controller
         // Skor memuat umur laporan dan SLA berjalan: segarkan di belakang layar bila sudah lewat 30 menit
         defer(fn () => app(ReportMaintenance::class)->runIfDue());
 
+        return Inertia::render('admin/dashboard', [
+            'stats' => $this->stats(),
+            'urgentQueue' => ReportResource::collection($this->urgentQueue()),
+            'slaQueue' => ReportResource::collection($this->slaQueue()),
+            'hotspots' => $publicStats->snapshot()['hotspots'],
+            'activity' => $this->activity(),
+            'byCategory' => Inertia::defer(fn () => $this->byCategory(), 'charts'),
+            'byUrgency' => Inertia::defer(fn () => $this->byUrgency(), 'charts'),
+            'trend' => Inertia::defer(fn () => $this->trend(), 'charts'),
+        ]);
+    }
+
+    /**
+     * Angka ringkas di bagian atas dasbor.
+     *
+     * @return array<string, mixed>
+     */
+    private function stats(): array
+    {
         $byStatus = Report::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
 
         $resolved = Report::whereNotNull('resolved_at')->get(['created_at', 'resolved_at']);
@@ -31,58 +52,73 @@ class DashboardController extends Controller
             ? null
             : round($resolved->avg(fn (Report $report) => $report->created_at->diffInMinutes($report->resolved_at)) / 60, 1);
 
-        $open = fn () => Report::open();
+        return [
+            'total' => (int) $byStatus->sum(),
+            'by_status' => $byStatus,
+            'ai_failed' => Report::where('ai_status', AiStatus::Failed)->count(),
+            'urgent_open' => Report::open()->where('urgency', Urgency::Tinggi)->count(),
+            'unassigned' => Report::where('status', ReportStatus::Menunggu)->count(),
+            'overdue' => Report::open()->whereNotNull('due_at')->where('due_at', '<', now())->count(),
+            'awaiting_confirmation' => Report::where('status', ReportStatus::Selesai)
+                ->whereNull('citizen_confirmation')
+                ->whereNotNull('resolved_at')
+                ->count(),
+            'avg_resolution_hours' => $avgHours,
+            'this_week' => Report::where('created_at', '>=', now()->startOfWeek())->count(),
+        ];
+    }
 
-        return Inertia::render('admin/dashboard', [
-            'stats' => [
-                'total' => (int) $byStatus->sum(),
-                'by_status' => $byStatus,
-                'ai_failed' => Report::where('ai_status', AiStatus::Failed)->count(),
-                'urgent_open' => $open()->where('urgency', Urgency::Tinggi)->count(),
-                'unassigned' => Report::where('status', ReportStatus::Menunggu)->count(),
-                'overdue' => $open()->whereNotNull('due_at')->where('due_at', '<', now())->count(),
-                'awaiting_confirmation' => Report::where('status', ReportStatus::Selesai)
-                    ->whereNull('citizen_confirmation')
-                    ->whereNotNull('resolved_at')
-                    ->count(),
-                'avg_resolution_hours' => $avgHours,
-                'this_week' => Report::where('created_at', '>=', now()->startOfWeek())->count(),
-            ],
-            'urgentQueue' => ReportResource::collection(
-                Report::with(['user', 'category', 'assignee'])
-                    ->open()
-                    ->orderByPriority()
-                    ->oldest()
-                    ->limit(5)
-                    ->get()
-            ),
-            'slaQueue' => ReportResource::collection(
-                Report::with(['user', 'category', 'assignee'])
-                    ->open()
-                    ->whereNotNull('due_at')
-                    ->orderBy('due_at')
-                    ->limit(5)
-                    ->get()
-            ),
-            'hotspots' => $publicStats->snapshot()['hotspots'],
-            'activity' => ReportStatusHistory::with(['report:id,title', 'user:id,name'])
-                ->latest()
-                ->orderByDesc('id')
-                ->limit(6)
-                ->get()
-                ->map(fn (ReportStatusHistory $history) => [
-                    'id' => $history->id,
-                    'report_id' => $history->report_id,
-                    'report_title' => $history->report?->title,
-                    'from' => $history->from_status?->value,
-                    'to' => $history->to_status->value,
-                    'actor' => $history->user?->name,
-                    'created_at' => $history->created_at->toIso8601String(),
-                ]),
-            'byCategory' => Inertia::defer(fn () => $this->byCategory(), 'charts'),
-            'byUrgency' => Inertia::defer(fn () => $this->byUrgency(), 'charts'),
-            'trend' => Inertia::defer(fn () => $this->trend(), 'charts'),
-        ]);
+    /**
+     * Lima laporan terbuka yang paling perlu ditangani.
+     *
+     * @return EloquentCollection<int, Report>
+     */
+    private function urgentQueue(): EloquentCollection
+    {
+        return Report::with(['user', 'category', 'assignee'])
+            ->open()
+            ->orderByPriority()
+            ->oldest()
+            ->limit(5)
+            ->get();
+    }
+
+    /**
+     * Lima laporan terbuka dengan batas waktu paling dekat.
+     *
+     * @return EloquentCollection<int, Report>
+     */
+    private function slaQueue(): EloquentCollection
+    {
+        return Report::with(['user', 'category', 'assignee'])
+            ->open()
+            ->whereNotNull('due_at')
+            ->orderBy('due_at')
+            ->limit(5)
+            ->get();
+    }
+
+    /**
+     * Enam perubahan status terakhir.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function activity(): Collection
+    {
+        return ReportStatusHistory::with(['report:id,title', 'user:id,name'])
+            ->latest()
+            ->orderByDesc('id')
+            ->limit(6)
+            ->get()
+            ->map(fn (ReportStatusHistory $history) => [
+                'id' => $history->id,
+                'report_id' => $history->report_id,
+                'report_title' => $history->report?->title,
+                'from' => $history->from_status?->value,
+                'to' => $history->to_status->value,
+                'actor' => $history->user?->name,
+                'created_at' => $history->created_at->toIso8601String(),
+            ]);
     }
 
     /**
