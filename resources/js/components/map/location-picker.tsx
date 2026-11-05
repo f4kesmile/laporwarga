@@ -6,7 +6,7 @@ import type L from 'leaflet';
 import { Crosshair, CircleNotch, MapPinSimpleLine } from '@phosphor-icons/react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useMap, useMapEvents } from 'react-leaflet';
-import { AutoResize, CONTROL_POS, MAP_FILL, MapFrame, PinIcon } from './parts';
+import { AutoResize, CONTROL_POS, TILE_PROPS, MAP_FILL, MapFrame, PinIcon } from './parts';
 
 export interface PickedLocation {
     latitude: number;
@@ -150,7 +150,7 @@ export function LocationPicker({
                     scrollWheelZoom={false}
                     aria-label="Peta untuk menandai lokasi masalah. Ketuk peta untuk menaruh pin."
                 >
-                    <MapTileLayer />
+                    <MapTileLayer {...TILE_PROPS} />
                     <AutoResize />
                     <ClickToPlace onPlace={dropPin} />
                     <SyncView value={value} skip={skip} />

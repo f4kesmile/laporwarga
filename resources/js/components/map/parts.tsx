@@ -8,6 +8,16 @@ export function MapFrame({ className, children }: { className?: string; children
     return <div className={cn('relative isolate overflow-hidden rounded-[18px] border border-line bg-paper-2', className)}>{children}</div>;
 }
 
+/**
+ * Penyedia ubin pilihan lewat .env (opsional). Bawaan: ubin vektor OpenFreeMap dengan cadangan
+ * OpenStreetMap. VITE_MAP_STYLE_URL = gaya vektor (MapLibre), VITE_MAP_TILE_URL = ubin gambar (raster).
+ */
+const env = import.meta.env as Record<string, string | undefined>;
+export const TILE_PROPS = {
+    ...(env.VITE_MAP_STYLE_URL ? { vectorStyleUrl: env.VITE_MAP_STYLE_URL, darkVectorStyleUrl: env.VITE_MAP_STYLE_DARK_URL || env.VITE_MAP_STYLE_URL } : {}),
+    ...(env.VITE_MAP_TILE_URL ? { rasterUrl: env.VITE_MAP_TILE_URL, darkRasterUrl: env.VITE_MAP_TILE_URL, rasterAttribution: env.VITE_MAP_ATTRIBUTION } : {}),
+};
+
 /** Kelas untuk `<Map>` agar mengisi bingkai (komponen dasar memberi tinggi minimal 24rem). */
 export const MAP_FILL = 'absolute inset-0 !min-h-0 !rounded-none';
 

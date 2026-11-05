@@ -259,7 +259,7 @@ php artisan webpush:vapid --show
 
 Salin `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` ke environment variable hosting, tambahkan `VAPID_SUBJECT=mailto:email-kelurahan@contoh.go.id`, lalu deploy ulang. Warga mengaktifkannya di **Pengaturan → Profil → Notifikasi di HP**. Di iPhone, aplikasi harus dipasang ke Layar Utama lebih dulu.
 
-**6. Ubin peta.** Bawaannya server OpenStreetMap standar yang cocok untuk pemakaian ringan. Untuk trafik besar, daftar ke penyedia ubin (MapTiler, Stadia, dsb.) dan isi `VITE_MAP_TILE_URL` serta `VITE_MAP_ATTRIBUTION` sebelum `npm run build`.
+**6. Ubin peta.** Bawaannya ubin vektor OpenFreeMap (tanpa kunci) dengan cadangan OpenStreetMap. Untuk trafik besar, daftar ke penyedia ubin (MapTiler, Stadia, dsb.) dan isi `VITE_MAP_STYLE_URL` (gaya vektor, opsional `VITE_MAP_STYLE_DARK_URL` untuk mode gelap) atau `VITE_MAP_TILE_URL` dan `VITE_MAP_ATTRIBUTION` (ubin gambar) sebelum `npm run build`.
 
 ## 9. Pembaruan berikutnya
 

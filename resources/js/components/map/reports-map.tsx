@@ -18,7 +18,7 @@ import { Link } from '@inertiajs/react';
 import type { MarkerCluster } from 'leaflet';
 import { FacilityLayers, facilityGroupName, facilityTypesIn, type MapFacility } from './facility-layers';
 import { ScaleLegend } from './legend';
-import { badgeSize, CONTROL_POS, CountBadge, DotIcon, FitBounds, MAP_FILL, MapFrame } from './parts';
+import { badgeSize, CONTROL_POS, TILE_PROPS, CountBadge, DotIcon, FitBounds, MAP_FILL, MapFrame } from './parts';
 
 export type { MapFacility } from './facility-layers';
 
@@ -78,7 +78,7 @@ export function ReportsMap({
         <MapFrame className={cn('min-h-[420px]', className)}>
             <MapLayers defaultTileLayer="Peta bersih" defaultLayerGroups={groups}>
                 <Map center={[region.latitude, region.longitude]} zoom={region.zoom} className={MAP_FILL} attributionControl scrollWheelZoom={false}>
-                    <MapTileLayer name="Peta bersih" />
+                    <MapTileLayer name="Peta bersih" {...TILE_PROPS} />
                     <MapTileLayer name="OpenStreetMap" rasterUrl="https://tile.openstreetmap.org/{z}/{x}/{y}.png" darkRasterUrl="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
                     <MapLayerGroup name={REPORTS_GROUP}>

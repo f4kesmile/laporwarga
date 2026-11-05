@@ -37,7 +37,7 @@ Mengganti pengaduan yang tercecer di grup WhatsApp atau lisan ke RT/RW dengan ka
 - Stack: Laravel 13, Inertia v3 + React 19 + TypeScript, Tailwind v4, Leaflet, Fortify, Socialite, Gemini, MySQL/PostgreSQL.
 - Domain: status Menunggu / Diproses / Selesai / Ditolak; urgensi diturunkan dari skor (>= 50 tinggi, >= 22 sedang); enam kategori bawaan, dapat ditambah admin.
 - Peran: warga, petugas, lurah, admin.
-- Ubin peta OpenStreetMap standar untuk trafik ringan; penyedia lain lewat `VITE_MAP_TILE_URL`.
+- Ubin peta vektor OpenFreeMap (cadangan OpenStreetMap) untuk trafik ringan; penyedia lain lewat `VITE_MAP_STYLE_URL` atau `VITE_MAP_TILE_URL`.
 
 ## Brand Commitments
 
