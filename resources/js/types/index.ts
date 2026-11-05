@@ -207,6 +207,7 @@ export interface PublicStats {
     categories: { id: number; name: string; total: number }[];
     cells: MapCell[];
     hotspots: MapCell[];
+    facilities: { id: number; name: string; type: FacilityType; lat: number; lng: number }[];
     region: Region;
 }
 

@@ -56,7 +56,7 @@ export default function PublicMap({ stats }: { stats: PublicStats }) {
                     <div className="space-y-3">
                         {hasCells ? (
                             <>
-                                <CellMap cells={stats.cells} region={region} selected={selected} onSelect={setSelected} className="h-[60vh] min-h-[380px]" />
+                                <CellMap cells={stats.cells} facilities={stats.facilities} region={region} selected={selected} onSelect={setSelected} className="h-[60vh] min-h-[380px]" />
                                 <CellLegend />
                             </>
                         ) : (

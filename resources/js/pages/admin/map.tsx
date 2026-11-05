@@ -57,7 +57,7 @@ export default function AdminMap({ reports, facilities, stats }: Props) {
                     {mode === 'titik' ? (
                         <ReportsMap reports={reports} facilities={facilities} region={region} className="h-[62vh] min-h-[420px]" />
                     ) : (
-                        <CellMap cells={stats.cells} region={region} className="h-[62vh] min-h-[420px]" />
+                        <CellMap cells={stats.cells} facilities={facilities} region={region} className="h-[62vh] min-h-[420px]" />
                     )}
                     {mode === 'titik' ? <UrgencyLegend /> : <p className="text-[14px] text-mute">Lingkaran = kotak ±275 m. Makin besar makin banyak laporan 90 hari terakhir.</p>}
                 </div>

@@ -235,6 +235,25 @@ class RegionAndMapTest extends TestCase
 
     // ---------- Peta publik ----------
 
+    public function test_public_map_lists_facilities_of_the_region_without_personal_data(): void
+    {
+        Facility::query()->delete();
+        Facility::create([
+            'region_id' => $this->region->id,
+            'name' => 'Puskesmas Ampelgading',
+            'type' => FacilityType::Kesehatan,
+            'latitude' => $this->region->latitude,
+            'longitude' => $this->region->longitude,
+        ]);
+
+        $json = $this->getJson(route('map.data'))->assertOk()->json();
+
+        $this->assertCount(1, $json['facilities']);
+        $this->assertSame('Puskesmas Ampelgading', $json['facilities'][0]['name']);
+        $this->assertSame('kesehatan', $json['facilities'][0]['type']);
+        $this->assertSame(['id', 'name', 'type', 'lat', 'lng'], array_keys($json['facilities'][0]));
+    }
+
     public function test_public_map_is_open_to_guests_and_hides_personal_data(): void
     {
         $road = Category::where('slug', 'jalan-infrastruktur')->value('id');

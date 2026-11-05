@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ReportStatus;
 use App\Models\Category;
+use App\Models\Facility;
 use App\Models\Region;
 use App\Models\Report;
 use Illuminate\Support\Collection;
@@ -60,6 +61,17 @@ class PublicStats
                 ->map(fn (Category $category) => ['id' => $category->id, 'name' => $category->name, 'total' => $category->reports_count])
                 ->all(),
             'cells' => $cells->values()->all(),
+            // Fasilitas penting (sekolah, puskesmas, dst.) adalah data peta terbuka, bukan data warga
+            'facilities' => Facility::where('region_id', $region->id)->get(['id', 'name', 'type', 'latitude', 'longitude'])
+                ->map(fn (Facility $facility) => [
+                    'id' => $facility->id,
+                    'name' => $facility->name,
+                    'type' => $facility->type->value,
+                    'lat' => $facility->latitude,
+                    'lng' => $facility->longitude,
+                ])
+                ->values()
+                ->all(),
             'hotspots' => $cells->sortByDesc('total')->take(5)->map(fn (array $cell) => $this->withStreet($cell))->values()->all(),
             'region' => $region->toPublicArray(),
         ];

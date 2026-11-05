@@ -13,12 +13,14 @@ import {
     MapZoomControl,
 } from '@/components/shadcn/map';
 import { cn } from '@/lib/utils';
-import type { FacilityType, Region, Urgency } from '@/types';
-import type { MarkerCluster } from 'leaflet';
+import type { Region, Urgency } from '@/types';
 import { Link } from '@inertiajs/react';
-import { Buildings, FirstAid, GraduationCap, MapPinSimple, Mosque, Storefront, type Icon } from '@phosphor-icons/react';
+import type { MarkerCluster } from 'leaflet';
+import { FacilityLayers, facilityGroupName, facilityTypesIn, type MapFacility } from './facility-layers';
 import { ScaleLegend } from './legend';
-import { CONTROL_POS, DotIcon, FitBounds, MAP_FILL, MapFrame } from './parts';
+import { badgeSize, CONTROL_POS, CountBadge, DotIcon, FitBounds, MAP_FILL, MapFrame } from './parts';
+
+export type { MapFacility } from './facility-layers';
 
 export interface MapReport {
     id: number;
@@ -34,14 +36,6 @@ export interface MapReport {
     url: string;
 }
 
-export interface MapFacility {
-    id: number;
-    name: string;
-    type: FacilityType;
-    lat: number;
-    lng: number;
-}
-
 const URGENCY_COLOR: Record<string, string> = {
     tinggi: 'var(--c-coral)',
     sedang: 'var(--c-sun)',
@@ -49,79 +43,20 @@ const URGENCY_COLOR: Record<string, string> = {
     none: 'var(--c-mute)',
 };
 
-/** Sisi gugus (px): makin banyak laporan makin besar, dibatasi agar peta tidak tertutup. */
-const clusterSize = (count: number) => Math.min(56, 34 + Math.round(Math.sqrt(count) * 5));
+const REPORTS_GROUP = 'Laporan warga';
 
-/**
- * Gugus laporan: lingkaran gelap berisi jumlah, dengan cincin berwarna menurut laporan paling mendesak
- * di dalamnya (merah bila ada yang tinggi atau terlambat, kuning bila ada yang sedang, hijau selebihnya).
- */
+/** Gugus laporan: cincin berwarna menurut laporan paling mendesak di dalamnya (merah bila ada yang tinggi atau terlambat). */
 function ClusterIcon({ count, cluster }: { count: number; cluster: MarkerCluster }) {
     const children = cluster.getAllChildMarkers().map((marker) => marker.options as { urgency?: string | null; overdue?: boolean });
     const worst = children.some((child) => child.urgency === 'tinggi' || child.overdue) ? 'tinggi' : children.some((child) => child.urgency === 'sedang') ? 'sedang' : 'rendah';
-    const ring = URGENCY_COLOR[worst];
-    const size = clusterSize(count);
 
-    return (
-        <span
-            style={{
-                display: 'grid',
-                placeItems: 'center',
-                width: size,
-                height: size,
-                borderRadius: 999,
-                background: 'var(--c-ink)',
-                color: 'var(--c-bg)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 13,
-                fontWeight: 700,
-                boxShadow: `0 0 0 3px var(--c-surface), 0 0 0 6px ${ring}`,
-            }}
-        >
-            {count}
-        </span>
-    );
-}
-
-const REPORTS_GROUP = 'Laporan warga';
-
-/** Fasilitas penting: satu ikon dan satu lapisan per jenis, supaya bisa disaring dari kontrol peta. */
-const FACILITY_META: Record<FacilityType, { label: string; Icon: Icon }> = {
-    sekolah: { label: 'Sekolah', Icon: GraduationCap },
-    kesehatan: { label: 'Kesehatan', Icon: FirstAid },
-    pasar: { label: 'Pasar', Icon: Storefront },
-    ibadah: { label: 'Tempat ibadah', Icon: Mosque },
-    kantor: { label: 'Kantor', Icon: Buildings },
-    lainnya: { label: 'Fasilitas lain', Icon: MapPinSimple },
-};
-
-/** Penanda fasilitas: kotak bersudut dengan ikon jenisnya (berbeda dari titik bulat laporan). */
-function FacilityIcon({ type }: { type: FacilityType }) {
-    const { Icon } = FACILITY_META[type] ?? FACILITY_META.lainnya;
-
-    return (
-        <span
-            style={{
-                display: 'grid',
-                placeItems: 'center',
-                width: 24,
-                height: 24,
-                borderRadius: 8,
-                background: 'var(--c-surface)',
-                border: '2px solid var(--c-azure)',
-                color: 'var(--c-azure)',
-                boxShadow: '0 2px 6px rgb(0 0 0 / .3)',
-            }}
-        >
-            <Icon size={14} weight="fill" />
-        </span>
-    );
+    return <CountBadge count={count} ring={URGENCY_COLOR[worst]} size={badgeSize(count)} />;
 }
 
 /**
  * Peta kerja admin/lurah: laporan sebagai titik berwarna urgensi (dikelompokkan otomatis bila rapat),
- * fasilitas penting sebagai lapisan yang bisa dimatikan. Tooltip saat sorot, popup berisi ringkasan dan
- * tautan ke laporan saat diketuk, plus pilihan jenis peta, layar penuh, lokasi saya, dan zoom.
+ * fasilitas penting sebagai lapisan per jenis yang bisa dimatikan. Tooltip saat sorot, popup berisi
+ * ringkasan dan tautan ke laporan saat diketuk, plus pilihan jenis peta, layar penuh, lokasi saya, dan zoom.
  */
 export function ReportsMap({
     reports,
@@ -136,9 +71,8 @@ export function ReportsMap({
     showFacilities?: boolean;
     className?: string;
 }) {
-    const facilityTypes = showFacilities ? (Object.keys(FACILITY_META) as FacilityType[]).filter((type) => facilities.some((facility) => facility.type === type)) : [];
-    const groupName = (type: FacilityType) => `Fasilitas: ${FACILITY_META[type].label}`;
-    const groups = [REPORTS_GROUP, ...facilityTypes.map(groupName)];
+    const shown = showFacilities ? facilities : [];
+    const groups = [REPORTS_GROUP, ...facilityTypesIn(shown).map(facilityGroupName)];
 
     return (
         <MapFrame className={cn('min-h-[420px]', className)}>
@@ -148,7 +82,12 @@ export function ReportsMap({
                     <MapTileLayer name="OpenStreetMap" rasterUrl="https://tile.openstreetmap.org/{z}/{x}/{y}.png" darkRasterUrl="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
                     <MapLayerGroup name={REPORTS_GROUP}>
-                        <MapMarkerClusterGroup maxClusterRadius={46} iconSize={clusterSize} icon={(count, cluster) => <ClusterIcon count={count} cluster={cluster} />}>
+                        <MapMarkerClusterGroup
+                            maxClusterRadius={46}
+                            showCoverageOnHover={false}
+                            iconSize={(count) => badgeSize(count)}
+                            icon={(count, cluster) => <ClusterIcon count={count} cluster={cluster} />}
+                        >
                             {reports.map((report) => (
                                 <MapMarker
                                     key={report.id}
@@ -180,27 +119,7 @@ export function ReportsMap({
                         </MapMarkerClusterGroup>
                     </MapLayerGroup>
 
-                    {facilityTypes.map((type) => (
-                        <MapLayerGroup key={type} name={groupName(type)}>
-                            {facilities
-                                .filter((facility) => facility.type === type)
-                                .map((facility) => (
-                                    <MapMarker
-                                        key={`f${facility.id}`}
-                                        position={[facility.lat, facility.lng]}
-                                        icon={<FacilityIcon type={type} />}
-                                        iconAnchor={[12, 12]}
-                                        zIndexOffset={-1000}
-                                        title={`${FACILITY_META[type].label}: ${facility.name}`}
-                                    >
-                                        <MapTooltip side="top" sideOffset={14} className="!w-48 !whitespace-normal !rounded-lg !px-3 !py-2">
-                                            <span className="block font-mono text-[11px] opacity-70">{FACILITY_META[type].label}</span>
-                                            <span className="block text-[13px] leading-snug font-semibold">{facility.name}</span>
-                                        </MapTooltip>
-                                    </MapMarker>
-                                ))}
-                        </MapLayerGroup>
-                    ))}
+                    <FacilityLayers facilities={shown} />
 
                     <FitBounds points={reports.map((report) => [report.lat, report.lng])} />
 

@@ -66,6 +66,7 @@ import {
 } from "lucide-react"
 import type { Map as MaplibreMap } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url"
 import React, {
     Suspense,
     createContext,
@@ -350,6 +351,9 @@ function MapVectorLayer({
         }
 
         async function addLayer() {
+            // maplibre-gl 6 memisahkan worker: alamatnya harus diberi tahu bundler
+            const maplibre = await import("maplibre-gl")
+            maplibre.setWorkerUrl(maplibreWorkerUrl)
             const { maplibreGL } = await import("@maplibre/maplibre-gl-leaflet")
             if (cancelled) return
 
@@ -814,7 +818,7 @@ function MapMarkerClusterGroup({
     /** Ikon gugus; menerima jumlah penanda dan gugus itu sendiri (untuk membaca anak-anaknya). */
     icon?: (markerCount: number, cluster: MarkerCluster) => ReactNode
     /** Sisi ikon (px) menurut jumlah penanda; dipakai juga sebagai jangkar agar ikon terpusat. */
-    iconSize?: (markerCount: number) => number
+    iconSize?: (markerCount: number, cluster: MarkerCluster) => number
 }) {
     const { L } = useLeaflet()
     if (!L) return null
@@ -823,7 +827,7 @@ function MapMarkerClusterGroup({
         ? (cluster: MarkerCluster) => {
               const markerCount = cluster.getChildCount()
               const iconNode = icon(markerCount, cluster)
-              const size = iconSize(markerCount)
+              const size = iconSize(markerCount, cluster)
               return L.divIcon({
                   html: renderToString(iconNode),
                   className: "",

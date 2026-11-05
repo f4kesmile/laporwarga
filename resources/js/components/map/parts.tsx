@@ -101,3 +101,32 @@ export function PinIcon({ color = 'var(--c-coral)' }: { color?: string }) {
         </svg>
     );
 }
+
+/**
+ * Lencana jumlah untuk gugus dan kotak kawasan: lingkaran gelap berisi angka dengan cincin berwarna
+ * (urgensi tertinggi atau jumlah laporan terbuka). `emphasis` menebalkan cincin untuk yang dipilih.
+ */
+export function CountBadge({ count, ring, size, emphasis = false }: { count: number; ring: string; size: number; emphasis?: boolean }) {
+    return (
+        <span
+            style={{
+                display: 'grid',
+                placeItems: 'center',
+                width: size,
+                height: size,
+                borderRadius: 999,
+                background: 'var(--c-ink)',
+                color: 'var(--c-bg)',
+                fontFamily: 'var(--font-mono)',
+                fontSize: size >= 44 ? 14 : 13,
+                fontWeight: 700,
+                boxShadow: emphasis ? `0 0 0 3px var(--c-surface), 0 0 0 8px ${ring}` : `0 0 0 3px var(--c-surface), 0 0 0 6px ${ring}`,
+            }}
+        >
+            {count}
+        </span>
+    );
+}
+
+/** Sisi lencana (px): makin banyak makin besar, dibatasi agar peta tidak tertutup. */
+export const badgeSize = (count: number) => Math.min(56, 34 + Math.round(Math.sqrt(count) * 5));
