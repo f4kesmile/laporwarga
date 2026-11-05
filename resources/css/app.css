@@ -241,6 +241,11 @@
     --color-ring: var(--c-azure);
     --color-popover: var(--c-surface);
     --color-popover-foreground: var(--c-ink);
+    --color-card: var(--c-surface);
+    --color-card-foreground: var(--c-ink);
+    --color-muted: var(--c-surface-2);
+    --color-border: var(--c-line);
+    --color-accent-foreground: var(--c-brand-ink);
 
     --color-coral: var(--c-coral);
     --color-coral-soft: var(--c-coral-soft);
@@ -565,75 +570,59 @@
     fill: var(--c-mute);
 }
 
-/* Peta (Leaflet) mengikuti token tema */
+/* Peta (komponen shadcn-map di atas Leaflet) mengikuti token tema */
+@layer base {
 .leaflet-container {
-    font-family: inherit;
-    background: var(--c-surface-2);
-    color: var(--c-ink);
-    -webkit-tap-highlight-color: transparent;
+    @apply !bg-card !font-[inherit];
 }
-.leaflet-bar a,
-.leaflet-bar a:hover {
-    background: var(--c-surface);
-    color: var(--c-ink);
-    border-color: var(--c-line-strong);
+.leaflet-container a {
+    @apply !text-inherit;
 }
-.leaflet-bar {
-    border: 1px solid var(--c-line-strong);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: var(--shadow-ticket);
+.leaflet-div-icon {
+    @apply !bg-transparent !border-none;
+}
+.leaflet-popup-content-wrapper, .leaflet-popup-content, .leaflet-popup-content p {
+    @apply ![all:unset];
+}
+.leaflet-popup {
+    @apply !animate-none;
+}
+.leaflet-popup-close-button {
+    @apply ring-offset-background focus:ring-ring bg-secondary rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:outline-hidden;
+}
+.leaflet-tooltip, .leaflet-draw-tooltip {
+    @apply !bg-foreground !text-background !animate-none !rounded-md !border-none !p-0 !px-3 !py-1.5 !shadow-none;
+}
+.leaflet-draw-tooltip:before {
+    @apply bg-foreground !top-1/2 !right-0.5 size-2.5 translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] !border-none;
+}
+.leaflet-error-draw-tooltip {
+    @apply !bg-destructive !text-white;
+}
+.leaflet-error-draw-tooltip:before {
+    @apply bg-destructive;
+}
+.leaflet-draw-tooltip-subtext {
+    @apply !text-background;
+}
+.leaflet-popup-tip-container, .leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before {
+    @apply hidden;
 }
 .leaflet-control-attribution {
-    background: var(--c-glass) !important;
-    color: var(--c-mute) !important;
-    font-size: 11px;
-    border-radius: 8px 0 0 0;
+    @apply !bg-muted rounded-md !px-[4px] !py-[2px] text-[10px] !leading-none !text-inherit;
 }
-.leaflet-control-attribution a {
-    color: var(--c-ink) !important;
+.leaflet-draw-guide-dash {
+    @apply rounded-full;
 }
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip {
-    background: var(--c-surface);
-    color: var(--c-ink);
-    box-shadow: var(--shadow-lift);
+.leaflet-edit-marker-selected {
+    @apply !border-transparent !bg-transparent;
 }
-.leaflet-popup-content-wrapper {
-    border-radius: 16px;
+.marker-cluster div {
+    @apply font-[inherit];
 }
-.leaflet-popup-content {
-    margin: 12px 14px;
-    font-size: 14px;
-    line-height: 1.45;
 }
-.leaflet-tooltip {
-    background: var(--c-surface);
-    color: var(--c-ink);
-    border: 1px solid var(--c-line-strong);
-    border-radius: 10px;
-    box-shadow: var(--shadow-ticket);
-    font-weight: 600;
-    font-size: 13px;
-}
+
 .lw-pin {
     background: transparent;
     border: 0;
-}
-/* Ubin diredam warnanya supaya lingkaran dan pin laporan yang menonjol */
-.lw-tiles {
-    filter: saturate(0.5) contrast(0.96);
-}
-/* Peta gelap: ubin terang dibalik agar tidak menyilaukan di layar AMOLED */
-.dark .lw-tiles {
-    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.45);
-}
-
-
-/* Kontrol zoom peta: sasaran sentuh 40px agar mudah ditekan satu tangan */
-.leaflet-bar a,
-.leaflet-bar a:hover {
-    width: 40px;
-    height: 40px;
-    line-height: 40px;
 }

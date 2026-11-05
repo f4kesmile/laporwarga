@@ -1,15 +1,53 @@
 import { Button } from '@/components/ui/button';
+import { Map, MapFullscreenControl, MapMarker, MapTileLayer, MapZoomControl } from '@/components/shadcn/map';
 import { cn } from '@/lib/utils';
 import type { LocationSource, Region } from '@/types';
-import L from 'leaflet';
+import type L from 'leaflet';
 import { Crosshair, CircleNotch, MapPinSimpleLine } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
-import { MapCanvas, pinIcon, type LeafletMap } from './map-canvas';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useMap, useMapEvents } from 'react-leaflet';
+import { AutoResize, CONTROL_POS, MAP_FILL, MapFrame, PinIcon } from './parts';
 
 export interface PickedLocation {
     latitude: number;
     longitude: number;
     source: LocationSource;
+}
+
+/** Ketuk peta untuk menaruh pin. */
+function ClickToPlace({ onPlace }: { onPlace: (lat: number, lng: number) => void }) {
+    useMapEvents({ click: (event) => onPlace(event.latlng.lat, event.latlng.lng) });
+
+    return null;
+}
+
+/** Peta ikut berpindah bila nilai berubah dari luar (GPS, foto, draf); ketukan dan geseran sendiri tidak memicunya. */
+function SyncView({ value, skip }: { value: PickedLocation | null; skip: RefObject<string | null> }) {
+    const map = useMap();
+    const first = useRef(true);
+
+    useEffect(() => {
+        // Nilai awal sudah menjadi pusat peta; peta di panel yang tertutup juga belum punya ukuran
+        if (first.current) {
+            first.current = false;
+            return;
+        }
+        if (!value) return;
+
+        const key = `${value.latitude},${value.longitude}`;
+        if (skip.current === key) {
+            skip.current = null;
+            return;
+        }
+
+        const target: [number, number] = [value.latitude, value.longitude];
+        const zoom = Math.max(map.getZoom(), 17);
+        if (map.getSize().x === 0) map.setView(target, zoom, { animate: false });
+        else map.flyTo(target, zoom, { duration: 0.6 });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [value?.latitude, value?.longitude]);
+
+    return null;
 }
 
 /** Pesan galat GPS dalam bahasa sehari-hari beserta jalan keluarnya. */
@@ -42,59 +80,21 @@ export function LocationPicker({
     clearable?: boolean;
     className?: string;
 }) {
-    const mapRef = useRef<LeafletMap | null>(null);
-    const markerRef = useRef<L.Marker | null>(null);
-    const onChangeRef = useRef(onChange);
-    onChangeRef.current = onChange;
+    const skip = useRef<string | null>(null);
 
     const [locating, setLocating] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [accuracy, setAccuracy] = useState<number | null>(null);
 
-    const place = (latitude: number, longitude: number, source: LocationSource, fly = true) => {
-        const map = mapRef.current;
-        if (!map) return;
-
-        const latlng = L.latLng(latitude, longitude);
-
-        if (!markerRef.current) {
-            const marker = L.marker(latlng, { draggable: true, icon: pinIcon(), keyboard: true, title: 'Titik lokasi laporan. Geser untuk memindahkan.' }).addTo(map);
-            marker.on('dragend', () => {
-                const { lat, lng } = marker.getLatLng();
-                setAccuracy(null);
-                onChangeRef.current({ latitude: lat, longitude: lng, source: 'pin' });
-            });
-            markerRef.current = marker;
-        } else {
-            markerRef.current.setLatLng(latlng);
-        }
-
-        if (fly) map.flyTo(latlng, Math.max(map.getZoom(), 17), { duration: 0.6 });
-        onChangeRef.current({ latitude, longitude, source });
+    /** Pin ditaruh lewat ketukan atau geseran: peta tidak perlu terbang ke titiknya. */
+    const dropPin = (latitude: number, longitude: number) => {
+        skip.current = `${latitude},${longitude}`;
+        setAccuracy(null);
+        setError(null);
+        onChange({ latitude, longitude, source: 'pin' });
     };
 
-    // Sinkronkan pin bila nilai berubah dari luar (misalnya titik dari foto atau draf)
-    useEffect(() => {
-        const map = mapRef.current;
-        if (!map) return;
-
-        if (!value) {
-            markerRef.current?.remove();
-            markerRef.current = null;
-            return;
-        }
-
-        const latlng = L.latLng(value.latitude, value.longitude);
-
-        if (!markerRef.current) {
-            place(value.latitude, value.longitude, value.source, false);
-            map.setView(latlng, Math.max(map.getZoom(), 17));
-        } else if (!markerRef.current.getLatLng().equals(latlng, 1e-7)) {
-            markerRef.current.setLatLng(latlng);
-            map.setView(latlng, Math.max(map.getZoom(), 17));
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value?.latitude, value?.longitude]);
+    const place = (latitude: number, longitude: number, source: LocationSource) => onChange({ latitude, longitude, source });
 
     const locate = () => {
         if (!('geolocation' in navigator)) {
@@ -141,32 +141,39 @@ export function LocationPicker({
                 )}
             </div>
 
-            <MapCanvas
-                label="Peta untuk menandai lokasi masalah. Ketuk peta untuk menaruh pin."
-                center={[region.latitude, region.longitude]}
-                zoom={region.zoom}
-                scrollWheelZoom={false}
-                gestureHandling={false}
-                className="h-[280px] sm:h-[340px]"
-                onReady={(map) => {
-                    mapRef.current = map;
-                    map.on('click', (event: L.LeafletMouseEvent) => {
-                        setAccuracy(null);
-                        setError(null);
-                        place(event.latlng.lat, event.latlng.lng, 'pin', false);
-                    });
-
-                    if (value) {
-                        place(value.latitude, value.longitude, value.source, false);
-                        map.setView([value.latitude, value.longitude], 17);
-                    }
-
-                    return () => {
-                        markerRef.current = null;
-                        mapRef.current = null;
-                    };
-                }}
-            />
+            <MapFrame className="h-[280px] sm:h-[340px]">
+                <Map
+                    center={[value?.latitude ?? region.latitude, value?.longitude ?? region.longitude]}
+                    zoom={value ? 17 : region.zoom}
+                    className={MAP_FILL}
+                    attributionControl
+                    scrollWheelZoom={false}
+                    aria-label="Peta untuk menandai lokasi masalah. Ketuk peta untuk menaruh pin."
+                >
+                    <MapTileLayer />
+                    <AutoResize />
+                    <ClickToPlace onPlace={dropPin} />
+                    <SyncView value={value} skip={skip} />
+                    {value && (
+                        <MapMarker
+                            position={[value.latitude, value.longitude]}
+                            icon={<PinIcon />}
+                            iconAnchor={[17, 42]}
+                            draggable
+                            keyboard
+                            title="Titik lokasi laporan. Geser untuk memindahkan."
+                            eventHandlers={{
+                                dragend: (event) => {
+                                    const { lat, lng } = (event.target as L.Marker).getLatLng();
+                                    dropPin(lat, lng);
+                                },
+                            }}
+                        />
+                    )}
+                    <MapFullscreenControl position="top-2 right-2" />
+                    <MapZoomControl position={CONTROL_POS.zoom} />
+                </Map>
+            </MapFrame>
 
             <p role="status" aria-live="polite" className={cn('text-[14px] leading-relaxed', error ? 'font-semibold text-signal' : 'text-mute')}>
                 {error ??

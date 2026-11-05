@@ -1,3 +1,4 @@
+import { Magnetic } from '@/components/motion/magnetic';
 import { cn } from '@/lib/utils';
 import { Button as HeroButton } from '@heroui/react';
 import { buttonVariants } from '@heroui/styles';
@@ -43,6 +44,8 @@ interface CommonProps {
     variant?: Variant;
     size?: Size;
     arrow?: boolean;
+    /** Tombol ikut tertarik ke kursor (GSAP); untuk tombol ajakan di halaman pemasaran. */
+    magnetic?: boolean;
     loading?: boolean;
     icon?: ReactNode;
     className?: string;
@@ -93,12 +96,13 @@ export function ButtonLink({
     variant = 'primary',
     size = 'md',
     arrow,
+    magnetic,
     icon,
     className,
     children,
     ...props
 }: CommonProps & Omit<InertiaLinkProps, 'size'>) {
-    return (
+    const link = (
         <Link
             className={cn(buttonVariants({ variant: HERO_VARIANT[variant], size }), base, 'inline-flex items-center justify-center', sizes[size], extra[variant], className)}
             {...props}
@@ -108,4 +112,6 @@ export function ButtonLink({
             </Inner>
         </Link>
     );
+
+    return magnetic ? <Magnetic>{link}</Magnetic> : link;
 }

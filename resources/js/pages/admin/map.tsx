@@ -3,7 +3,6 @@ import { ReportsMap, UrgencyLegend, type MapFacility, type MapReport } from '@/c
 import { PageHeader } from '@/components/ui/misc';
 import { formatNumber } from '@/lib/utils';
 import { Segmented } from '@/components/ui/field';
-import { Switch } from '@heroui/react';
 import type { PublicStats, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { MapPin } from '@phosphor-icons/react';
@@ -20,7 +19,6 @@ type Mode = 'titik' | 'kawasan';
 export default function AdminMap({ reports, facilities, stats }: Props) {
     const { region } = usePage<SharedData>().props;
     const [mode, setMode] = useState<Mode>('titik');
-    const [showFacilities, setShowFacilities] = useState(true);
     const overdue = reports.filter((report) => report.overdue).length;
 
     return (
@@ -43,16 +41,6 @@ export default function AdminMap({ reports, facilities, stats }: Props) {
                         { value: 'kawasan', label: 'Per kawasan' },
                     ]}
                 />
-
-                {mode === 'titik' && (
-                    <Switch isSelected={showFacilities} onChange={setShowFacilities}>
-                        <Switch.Control>
-                            <Switch.Thumb />
-                        </Switch.Control>
-                        <Switch.Content className="text-[15px] font-semibold">Tampilkan fasilitas penting</Switch.Content>
-                    </Switch>
-                )}
-
                 <p className="text-[15px] text-mute sm:ml-auto">
                     <span className="font-mono font-bold text-ink">{formatNumber(reports.length)}</span> laporan bertitik
                     {overdue > 0 && (
@@ -67,7 +55,7 @@ export default function AdminMap({ reports, facilities, stats }: Props) {
             <div className="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="space-y-3">
                     {mode === 'titik' ? (
-                        <ReportsMap reports={reports} facilities={facilities} region={region} showFacilities={showFacilities} className="h-[62vh] min-h-[420px]" />
+                        <ReportsMap reports={reports} facilities={facilities} region={region} className="h-[62vh] min-h-[420px]" />
                     ) : (
                         <CellMap cells={stats.cells} region={region} className="h-[62vh] min-h-[420px]" />
                     )}

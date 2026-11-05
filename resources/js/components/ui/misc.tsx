@@ -23,7 +23,23 @@ export function LogoMark({ className }: { className?: string }) {
     );
 }
 
-export function Wordmark({ className, region }: { className?: string; light?: boolean; region?: string }) {
+export function Wordmark({ className, region, inline }: { className?: string; light?: boolean; region?: string; inline?: boolean }) {
+    // Versi navbar: satu baris kecil, nama wilayah di sebelahnya (disembunyikan di layar sempit)
+    if (inline) {
+        return (
+            <span className={cn('inline-flex min-w-0 items-center gap-2', className)}>
+                <LogoMark className="size-6" />
+                <span className="text-[15px] font-bold tracking-[-0.02em] text-ink">LaporWarga</span>
+                {region && (
+                    <>
+                        <span aria-hidden className="hidden h-3.5 w-px bg-line-strong lg:block" />
+                        <span className="hidden max-w-[9rem] truncate text-[13px] font-medium text-mute lg:block">{region}</span>
+                    </>
+                )}
+            </span>
+        );
+    }
+
     return (
         <span className={cn('inline-flex min-w-0 items-center gap-2.5', className)}>
             <LogoMark className="size-8" />

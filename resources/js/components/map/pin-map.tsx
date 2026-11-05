@@ -1,22 +1,21 @@
+import { Map, MapFullscreenControl, MapMarker, MapTileLayer, MapZoomControl } from '@/components/shadcn/map';
 import { cn } from '@/lib/utils';
-import L from 'leaflet';
 import { MapPin } from '@phosphor-icons/react';
-import { MapCanvas, pinIcon } from './map-canvas';
+import { AutoResize, CONTROL_POS, MAP_FILL, MapFrame, PinIcon } from './parts';
 
-/** Peta kecil dengan satu pin: lokasi sebuah laporan. Bisa digeser tetapi pin tidak bisa dipindah. */
+/** Peta kecil dengan satu pin: lokasi sebuah laporan. Bisa digeser dan diperbesar, tetapi pin tidak bisa dipindah. */
 export function PinMap({ latitude, longitude, label, className }: { latitude: number; longitude: number; label?: string | null; className?: string }) {
     return (
         <div className={cn('space-y-2', className)}>
-            <MapCanvas
-                key={`${latitude}:${longitude}`}
-                label={`Lokasi laporan${label ? `: ${label}` : ''}`}
-                center={[latitude, longitude]}
-                zoom={17}
-                className="h-[220px]"
-                onReady={(map) => {
-                    L.marker([latitude, longitude], { icon: pinIcon(), keyboard: false, interactive: false }).addTo(map);
-                }}
-            />
+            <MapFrame className="h-[220px]">
+                <Map key={`${latitude}:${longitude}`} center={[latitude, longitude]} zoom={17} className={MAP_FILL} attributionControl scrollWheelZoom={false}>
+                    <MapTileLayer />
+                    <AutoResize />
+                    <MapMarker position={[latitude, longitude]} icon={<PinIcon />} iconAnchor={[17, 42]} interactive={false} keyboard={false} title={label ? `Lokasi laporan: ${label}` : 'Lokasi laporan'} />
+                    <MapFullscreenControl position="top-2 right-2" />
+                    <MapZoomControl position={CONTROL_POS.zoom} />
+                </Map>
+            </MapFrame>
             <a
                 href={`https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`}
                 target="_blank"

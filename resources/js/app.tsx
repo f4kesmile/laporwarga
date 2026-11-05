@@ -1,5 +1,6 @@
 import '../css/app.css';
 
+import { PageTransition } from '@/components/motion/page-transition';
 import AdminLayout from '@/layouts/admin-layout';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
@@ -49,6 +50,7 @@ createInertiaApp({
         createRoot(el).render(
             <MotionConfig reducedMotion="user">
                 <App {...props} />
+                <PageTransition initial={props.initialPage.component} />
                 <Toaster
                     position="bottom-center"
                     offset={88}

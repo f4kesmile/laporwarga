@@ -1,11 +1,11 @@
 import { ThemeToggle } from '@/components/theme-toggle';
 import { ButtonLink } from '@/components/ui/button';
 import { Wordmark } from '@/components/ui/misc';
+import { gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ArrowUpRight, CaretRight } from '@phosphor-icons/react';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
+import { ArrowUpRight } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 export interface NavItem {
@@ -41,52 +41,74 @@ function useActiveSection(ids: string[]): string | null {
     return active;
 }
 
-/** Tombol menu: dua garis yang berubah menjadi tanda silang. */
-function MenuButton({ open, onClick, controls }: { open: boolean; onClick: () => void; controls: string }) {
+/** Teks tautan yang "bergulir": teks lama naik keluar, salinannya naik masuk saat disorot. */
+function Roll({ children }: { children: string }) {
     return (
-        <button
-            type="button"
-            onClick={onClick}
-            aria-label={open ? 'Tutup menu' : 'Buka menu'}
-            aria-expanded={open}
-            aria-controls={controls}
-            className="relative grid size-11 shrink-0 place-items-center rounded-full bg-paper-2 text-ink transition-colors hover:bg-paper-3 md:hidden"
-        >
-            <span className="relative block h-3 w-5">
-                <motion.span
-                    aria-hidden
-                    className="absolute left-0 h-0.5 w-5 rounded-full bg-current"
-                    animate={open ? { top: 5, rotate: 45 } : { top: 0, rotate: 0 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                />
-                <motion.span
-                    aria-hidden
-                    className="absolute left-0 h-0.5 w-5 rounded-full bg-current"
-                    animate={open ? { top: 5, rotate: -45 } : { top: 10, rotate: 0 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                />
+        <span className="relative block overflow-hidden">
+            <span className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/roll:-translate-y-full group-focus-visible/roll:-translate-y-full">{children}</span>
+            <span
+                aria-hidden
+                className="absolute inset-0 block translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/roll:translate-y-0 group-focus-visible/roll:translate-y-0"
+            >
+                {children}
             </span>
-        </button>
+        </span>
     );
 }
 
-/**
- * Navbar utama: kapsul melayang yang mengecil saat digulir, indikator progres baca,
- * penanda hover yang mengikuti kursor, tautan aktif sesuai bagian yang dilihat, dan di HP
- * panel menu yang turun dari kapsul (bukan laci samping) dengan tombol garis-ke-silang.
+/*
+ * Navbar gaya karcis: bilah datar selebar halaman yang dibagi sel-sel bergaris (logo | tautan bernomor
+ * | tema | masuk | tombol daftar berupa blok penuh). Tanpa kaca, tanpa kapsul, tanpa bayangan. Selalu
+ * terlihat di atas halaman. Di HP dan tablet (di bawah 1024px) hanya logo dan satu sel hamburger dua
+ * garis yang berubah menjadi tanda silang saat menu layar penuh terbuka. Gerak memakai GSAP dan
+ * dimatikan bila pengguna meminta gerak dikurangi.
  */
 export function SiteNavbar({ items }: { items: NavItem[] }) {
     const { auth, region } = usePage<SharedData>().props;
-    const [compact, setCompact] = useState(false);
-    const [hovered, setHovered] = useState<string | null>(null);
     const [open, setOpen] = useState(false);
     const panelId = useId();
+
+    const root = useRef<HTMLDivElement>(null);
+    const bar = useRef<HTMLDivElement>(null);
+    const overlay = useRef<HTMLElement>(null);
+    const lineTop = useRef<HTMLSpanElement>(null);
+    const lineBottom = useRef<HTMLSpanElement>(null);
     const firstLink = useRef<HTMLAnchorElement>(null);
-    const { scrollY, scrollYProgress } = useScroll();
-    const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
+    const menu = useRef<gsap.core.Timeline | null>(null);
     const active = useActiveSection(items.filter((item) => !item.page).map((item) => item.href.replace('#', '')));
 
-    useMotionValueEvent(scrollY, 'change', (value) => setCompact(value > 24));
+    useGSAP(
+        () => {
+            const panel = overlay.current;
+            if (!panel || !lineTop.current || !lineBottom.current) return;
+
+            // Menu layar penuh: tirai turun dari atas, tautan naik satu per satu, garis hamburger menjadi silang
+            const reduce = !window.matchMedia(MOTION_OK).matches;
+            gsap.set(lineTop.current, { y: -4 });
+            gsap.set(lineBottom.current, { y: 4 });
+
+            const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+            tl.fromTo(panel, { autoAlpha: 0, clipPath: 'inset(0% 0% 100% 0%)' }, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'power4.inOut' }, 0)
+                .to(lineTop.current, { y: 0, rotate: 45, duration: 0.45, ease: 'power3.inOut' }, 0)
+                .to(lineBottom.current, { y: 0, rotate: -45, duration: 0.45, ease: 'power3.inOut' }, 0)
+                .fromTo(panel.querySelectorAll('[data-menu-in]'), { yPercent: 105 }, { yPercent: 0, duration: 0.7, stagger: 0.06 }, 0.3)
+                .fromTo(panel.querySelectorAll('[data-menu-fade]'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 }, 0.55);
+            if (reduce) tl.timeScale(50);
+            menu.current = tl;
+
+            // Progres baca: garis tipis di dasar bilah
+            gsap.matchMedia().add(MOTION_OK, () => {
+                if (bar.current) gsap.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+            });
+        },
+        { scope: root },
+    );
+
+    // Buka/tutup menu layar penuh
+    useEffect(() => {
+        if (open) menu.current?.play();
+        else menu.current?.reverse();
+    }, [open]);
 
     // Tutup menu saat pindah halaman, tekan Esc, atau layar melebar; kunci gulir saat terbuka
     useEffect(() => {
@@ -94,16 +116,18 @@ export function SiteNavbar({ items }: { items: NavItem[] }) {
 
         const close = () => setOpen(false);
         const onKey = (event: KeyboardEvent) => event.key === 'Escape' && close();
-        const media = window.matchMedia('(min-width: 768px)');
+        const media = window.matchMedia('(min-width: 1024px)');
         const previous = document.body.style.overflow;
 
         document.body.style.overflow = 'hidden';
         window.addEventListener('keydown', onKey);
         media.addEventListener('change', close);
         const off = router.on('start', close);
-        firstLink.current?.focus();
+        // Fokus pindah ke tautan pertama begitu panel terlihat (elemen tersembunyi tidak bisa difokus)
+        const focusTimer = window.setTimeout(() => firstLink.current?.focus({ preventScroll: true }), 120);
 
         return () => {
+            window.clearTimeout(focusTimer);
             document.body.style.overflow = previous;
             window.removeEventListener('keydown', onKey);
             media.removeEventListener('change', close);
@@ -111,147 +135,146 @@ export function SiteNavbar({ items }: { items: NavItem[] }) {
         };
     }, [open]);
 
-    const linkClass = 'flex items-center justify-between rounded-2xl px-4 py-3.5 text-[18px] font-semibold text-ink transition-colors hover:bg-paper-2';
+    const cell = 'group/roll flex items-center border-l border-line text-[13px] font-medium transition-colors';
 
     return (
-        <>
+        <div ref={root}>
             <a href="#konten" className="skip-link">
                 Lewati ke konten utama
             </a>
 
-            <motion.div aria-hidden style={{ scaleX: progress }} className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-ink" />
-
-            <motion.header
-                initial={{ y: -24, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="fixed inset-x-0 top-3 z-[60] px-3 sm:top-4 sm:px-4"
-            >
-                <div
-                    className={cn(
-                        'glass mx-auto flex items-center justify-between gap-3 rounded-full border border-line pr-2 pl-4 transition-[max-width,height,box-shadow] duration-500 ease-out sm:pl-5',
-                        compact ? 'h-14 max-w-4xl shadow-lift' : 'h-16 max-w-6xl',
-                    )}
-                >
-                    <Link href={route('home')} aria-label={`LaporWarga ${region.name}, beranda`} className="min-w-0 shrink">
-                        <Wordmark region={region.name} />
+            <header className="fixed inset-x-0 top-0 z-[60] border-b border-line bg-paper">
+                <div className="flex h-14 items-stretch">
+                    <Link href={route('home')} aria-label={`LaporWarga ${region.name}, beranda`} className="flex min-w-0 items-center px-4 sm:px-6">
+                        <Wordmark inline region={region.name} />
                     </Link>
 
-                    <nav aria-label="Navigasi utama" className="hidden items-center md:flex" onMouseLeave={() => setHovered(null)}>
-                        {items.map((item) => {
+                    <nav aria-label="Navigasi utama" className="ml-6 hidden items-stretch lg:flex">
+                        {items.map((item, index) => {
                             const isActive = !item.page && active === item.href.replace('#', '');
+                            const cls = cn(cell, 'gap-2 px-5', isActive ? 'bg-paper-2 text-ink' : 'text-ink-2 hover:bg-paper-2 hover:text-ink');
                             const inner = (
                                 <>
-                                    {hovered === item.label && (
-                                        <motion.span layoutId="nav-hover" className="absolute inset-0 rounded-full bg-paper-2" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />
-                                    )}
-                                    <span className="relative z-10 flex items-center gap-1">
-                                        {item.label}
-                                        {item.page && <ArrowUpRight aria-hidden weight="bold" className="size-3.5 opacity-60" />}
+                                    <span aria-hidden className="font-mono text-[11px] text-mute">
+                                        {String(index + 1).padStart(2, '0')}
                                     </span>
-                                    {isActive && <motion.span layoutId="nav-active" className="absolute inset-x-3 bottom-1 z-10 h-0.5 rounded-full bg-ink" />}
+                                    <Roll>{item.label}</Roll>
+                                    {item.page && <ArrowUpRight aria-hidden weight="bold" className="size-3 opacity-60" />}
                                 </>
                             );
-                            const cls = cn('relative rounded-full px-4 py-2 text-[14px] font-semibold transition-colors', isActive ? 'text-ink' : 'text-ink-2 hover:text-ink');
 
                             return item.page ? (
-                                <Link key={item.label} href={item.href} className={cls} onMouseEnter={() => setHovered(item.label)} onFocus={() => setHovered(item.label)}>
+                                <Link key={item.label} href={item.href} className={cls}>
                                     {inner}
                                 </Link>
                             ) : (
-                                <a key={item.label} href={item.href} className={cls} onMouseEnter={() => setHovered(item.label)} onFocus={() => setHovered(item.label)}>
+                                <a key={item.label} href={item.href} className={cls}>
                                     {inner}
                                 </a>
                             );
                         })}
                     </nav>
 
-                    <div className="flex items-center gap-1.5">
-                        <ThemeToggle compact className="max-md:hidden" />
+                    <div className="ml-auto flex items-stretch">
+                        <div className="hidden items-center border-l border-line px-2 lg:flex">
+                            <ThemeToggle compact />
+                        </div>
+
                         {auth.user ? (
-                            <ButtonLink href={route('dashboard')} size="sm" className="max-md:hidden">
-                                Buka aplikasi
-                            </ButtonLink>
+                            <div className="hidden items-center border-l border-line px-4 lg:flex">
+                                <ButtonLink href={route('dashboard')} size="sm" magnetic arrow className="h-9 px-5 text-[13px]">
+                                    Buka aplikasi
+                                </ButtonLink>
+                            </div>
                         ) : (
                             <>
-                                <Link href={route('login')} className="hidden rounded-full px-3.5 py-2 text-[14px] font-semibold text-ink-2 hover:text-ink md:inline-block">
-                                    Masuk
+                                <Link href={route('login')} className={cn(cell, 'hidden px-5 text-ink-2 hover:bg-paper-2 hover:text-ink lg:flex')}>
+                                    <Roll>Masuk</Roll>
                                 </Link>
-                                <ButtonLink href={route('register')} size="sm" className="max-md:hidden">
-                                    Daftar gratis
-                                </ButtonLink>
+                                <div className="hidden items-center border-l border-line px-4 lg:flex">
+                                    <ButtonLink href={route('register')} size="sm" magnetic arrow className="h-9 px-5 text-[13px]">
+                                        Daftar gratis
+                                    </ButtonLink>
+                                </div>
                             </>
                         )}
-                        <MenuButton open={open} onClick={() => setOpen((value) => !value)} controls={panelId} />
+
+                        {/* Sel hamburger dua garis; berubah menjadi tanda silang saat menu terbuka */}
+                        <button
+                            type="button"
+                            onClick={() => setOpen((value) => !value)}
+                            aria-label={open ? 'Tutup menu' : 'Buka menu'}
+                            aria-expanded={open}
+                            aria-controls={panelId}
+                            className="grid w-14 place-items-center border-l border-line text-ink lg:hidden"
+                        >
+                            <span aria-hidden className="relative block size-6">
+                                <span ref={lineTop} className="absolute top-1/2 left-0 -mt-px block h-0.5 w-6 bg-current" />
+                                <span ref={lineBottom} className="absolute top-1/2 left-0 -mt-px block h-0.5 w-6 bg-current" />
+                            </span>
+                        </button>
                     </div>
                 </div>
 
-                {/* Panel menu HP: turun dari kapsul */}
-                <AnimatePresence>
-                    {open && (
-                        <>
-                            <motion.button
-                                type="button"
-                                aria-label="Tutup menu"
-                                tabIndex={-1}
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                onClick={() => setOpen(false)}
-                                className="fixed inset-0 -z-10 bg-black/35 md:hidden"
-                            />
-                            <motion.nav
-                                id={panelId}
-                                aria-label="Menu"
-                                initial={{ opacity: 0, y: -12, scale: 0.98 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                                className="mx-auto mt-2 max-h-[calc(100dvh-6.5rem)] max-w-6xl origin-top overflow-y-auto overflow-x-hidden rounded-[28px] border border-line bg-surface p-3 shadow-lift md:hidden"
-                            >
-                                <ul>
-                                    {items.map((item, index) => (
-                                        <motion.li key={item.label} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * index + 0.05, duration: 0.3 }}>
-                                            {item.page ? (
-                                                <Link href={item.href} className={linkClass} onClick={() => setOpen(false)}>
-                                                    {item.label}
-                                                    <CaretRight aria-hidden className="size-4 text-mute" />
-                                                </Link>
-                                            ) : (
-                                                <a ref={index === 0 ? firstLink : undefined} href={item.href} className={linkClass} onClick={() => setOpen(false)}>
-                                                    {item.label}
-                                                    <CaretRight aria-hidden className="size-4 text-mute" />
-                                                </a>
-                                            )}
-                                        </motion.li>
-                                    ))}
-                                </ul>
+                <div aria-hidden ref={bar} style={{ transform: 'scaleX(0)' }} className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-ink" />
+            </header>
 
-                                <div className="mt-2 space-y-2.5 border-t border-line p-2 pt-4">
-                                    {auth.user ? (
-                                        <ButtonLink href={route('dashboard')} size="lg" className="w-full">
-                                            Buka aplikasi
-                                        </ButtonLink>
-                                    ) : (
-                                        <div className="grid grid-cols-2 gap-2.5">
-                                            <ButtonLink href={route('login')} size="lg" variant="outline">
-                                                Masuk
-                                            </ButtonLink>
-                                            <ButtonLink href={route('register')} size="lg">
-                                                Daftar
-                                            </ButtonLink>
-                                        </div>
-                                    )}
-                                    <div className="space-y-2 pt-1">
-                                        <span className="block text-[13px] font-semibold text-mute">Tampilan</span>
-                                        <ThemeToggle fill />
-                                    </div>
-                                </div>
-                            </motion.nav>
-                        </>
+            {/* Menu layar penuh (HP dan tablet): tautan bernomor, aksi dan tema di bawah */}
+            <nav
+                id={panelId}
+                ref={overlay}
+                aria-label="Menu"
+                className="invisible fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-paper px-4 pt-[4.5rem] pb-8 sm:px-6 lg:hidden"
+            >
+                <ul className="border-t border-line">
+                    {items.map((item, index) => {
+                        const content = (
+                            <span data-menu-in className="flex items-baseline gap-4 py-4">
+                                <span aria-hidden className="w-6 font-mono text-[12px] text-mute">
+                                    {String(index + 1).padStart(2, '0')}
+                                </span>
+                                <span className="display text-[28px] sm:text-[36px]">{item.label}</span>
+                                {item.page && <ArrowUpRight aria-hidden weight="bold" className="size-5 self-center text-mute" />}
+                            </span>
+                        );
+
+                        return (
+                            <li key={item.label} className="overflow-hidden border-b border-line">
+                                {item.page ? (
+                                    <Link href={item.href} className="block" onClick={() => setOpen(false)}>
+                                        {content}
+                                    </Link>
+                                ) : (
+                                    <a ref={index === 0 ? firstLink : undefined} href={item.href} className="block" onClick={() => setOpen(false)}>
+                                        {content}
+                                    </a>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
+
+                <div data-menu-fade className="mt-10 space-y-5 sm:max-w-md">
+                    {auth.user ? (
+                        <ButtonLink href={route('dashboard')} size="lg" arrow className="w-full">
+                            Buka aplikasi
+                        </ButtonLink>
+                    ) : (
+                        <div className="grid grid-cols-2 gap-2.5">
+                            <ButtonLink href={route('login')} size="lg" variant="outline">
+                                Masuk
+                            </ButtonLink>
+                            <ButtonLink href={route('register')} size="lg">
+                                Daftar
+                            </ButtonLink>
+                        </div>
                     )}
-                </AnimatePresence>
-            </motion.header>
-        </>
+                    <div className="space-y-2">
+                        <span className="block text-[13px] font-semibold text-mute">Tampilan</span>
+                        <ThemeToggle fill />
+                    </div>
+                </div>
+            </nav>
+        </div>
     );
 }

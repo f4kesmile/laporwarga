@@ -6,7 +6,6 @@ import { EmptyState } from '@/components/ui/misc';
 import { cn, formatNumber } from '@/lib/utils';
 import type { MapCell, PublicStats, SharedData } from '@/types';
 import { Head, usePage } from '@inertiajs/react';
-import { MapPin, Plus } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 export default function PublicMap({ stats }: { stats: PublicStats }) {
@@ -25,29 +24,30 @@ export default function PublicMap({ stats }: { stats: PublicStats }) {
                 ]}
             />
 
-            <main id="konten" className="mx-auto max-w-6xl px-4 pt-28 pb-12 sm:px-6 sm:pt-32 lg:pb-16">
-                <div className="flex flex-wrap items-end justify-between gap-4">
+            <main id="konten" className="mx-auto max-w-6xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 lg:pb-16">
+                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
                     <div>
                         <h1 className="display text-[32px] sm:text-[44px]">Peta laporan warga</h1>
-                        <p className="mt-2 max-w-[60ch] text-[18px] leading-relaxed text-mute">
-                            Sebaran laporan 90 hari terakhir di {region.name}. Data diringkas per kawasan ±275 m, tanpa identitas pelapor.
+                        <p className="mt-3 max-w-[56ch] text-[16px] leading-relaxed text-mute">
+                            Sebaran 90 hari terakhir di {region.name}, diringkas per kawasan ±275 m tanpa identitas pelapor.
                         </p>
                     </div>
-                    <ButtonLink href={auth.user ? route('reports.create') : route('register')} icon={<Plus className="size-5" />}>
+                    <ButtonLink href={auth.user ? route('reports.create') : route('register')} magnetic arrow>
                         Laporkan masalah
                     </ButtonLink>
                 </div>
 
-                <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-5 lg:grid-cols-4">
+                {/* Angka: satu baris bersekat garis, tanpa kartu */}
+                <dl className="mt-10 grid grid-cols-2 divide-x divide-line border-y border-line lg:grid-cols-4">
                     {[
-                        { label: 'Laporan diterima', value: formatNumber(stats.total) },
-                        { label: 'Sedang ditangani', value: formatNumber(stats.in_progress) },
-                        { label: 'Sudah selesai', value: `${stats.resolved_rate}%` },
-                        { label: 'Masuk bulan ini', value: formatNumber(stats.this_month) },
-                    ].map((item) => (
-                        <div key={item.label}>
-                            <dd className="font-mono text-[32px] leading-none font-bold">{item.value}</dd>
-                            <dt className="mt-1.5 text-[14px] text-mute">{item.label}</dt>
+                        { label: 'laporan diterima', value: formatNumber(stats.total) },
+                        { label: 'sedang ditangani', value: formatNumber(stats.in_progress) },
+                        { label: 'sudah selesai', value: `${stats.resolved_rate}%` },
+                        { label: 'masuk bulan ini', value: formatNumber(stats.this_month) },
+                    ].map((item, i) => (
+                        <div key={item.label} className={cn('px-4 py-5 sm:px-6', i % 2 === 0 && 'max-lg:pl-0', i >= 2 && 'max-lg:border-t max-lg:border-line')}>
+                            <dd className="font-display text-[30px] leading-none font-semibold tracking-[-0.02em] sm:text-[40px]">{item.value}</dd>
+                            <dt className="mt-2 text-[13px] text-mute">{item.label}</dt>
                         </div>
                     ))}
                 </dl>
@@ -72,57 +72,67 @@ export default function PublicMap({ stats }: { stats: PublicStats }) {
                         )}
                     </div>
 
-                    <aside className="min-w-0">
-                        <h2 className="text-[20px] font-bold">Paling sering bermasalah</h2>
-                        {stats.hotspots.length > 0 ? (
-                            <ol className="mt-4 space-y-2">
-                                {stats.hotspots.map((cell, i) => {
-                                    const active = selected?.lat === cell.lat && selected?.lng === cell.lng;
-                                    return (
-                                        <li key={`${cell.lat}:${cell.lng}`}>
-                                            <button
-                                                type="button"
-                                                onClick={() => setSelected(cell)}
-                                                aria-pressed={active}
-                                                className={cn(
-                                                    'flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors',
-                                                    active ? 'bg-accent-soft' : 'hover:bg-paper-2',
-                                                )}
-                                            >
-                                                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-paper-2 font-mono text-[14px] font-bold">{i + 1}</span>
-                                                <span className="min-w-0 flex-1">
-                                                    <span className="flex items-center gap-1.5 text-[15px] font-semibold">
-                                                        <MapPin className="size-4 shrink-0 text-mute" />
-                                                        <span className="truncate">{cell.label ?? 'Kawasan tanpa nama jalan'}</span>
+                    <aside className="min-w-0 space-y-10">
+                        <section aria-labelledby="rawan">
+                            <h2 id="rawan" className="font-mono text-[12px] tracking-wide text-mute uppercase">
+                                Paling sering bermasalah
+                            </h2>
+                            {stats.hotspots.length > 0 ? (
+                                <ol className="mt-3 border-t border-line">
+                                    {stats.hotspots.map((cell, i) => {
+                                        const active = selected?.lat === cell.lat && selected?.lng === cell.lng;
+                                        return (
+                                            <li key={`${cell.lat}:${cell.lng}`}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelected(cell)}
+                                                    aria-pressed={active}
+                                                    className={cn(
+                                                        'grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-line py-3.5 text-left transition-[padding,background-color] duration-300 hover:pl-2 focus-visible:pl-2',
+                                                        active && 'bg-paper-2 pl-2 shadow-[inset_2px_0_0_var(--c-ink)] hover:pl-3',
+                                                    )}
+                                                >
+                                                    <span className="font-mono text-[12px] text-mute">{String(i + 1).padStart(2, '0')}</span>
+                                                    <span className="min-w-0">
+                                                        <span className="block truncate text-[15px] font-semibold">{cell.label ?? 'Kawasan tanpa nama jalan'}</span>
+                                                        <span className="block truncate text-[13px] text-mute">
+                                                            {cell.category ?? 'Beragam masalah'} · {cell.open} belum selesai
+                                                        </span>
                                                     </span>
-                                                    <span className="block text-[14px] text-mute">
-                                                        {cell.category ?? 'Beragam masalah'} · {cell.open} belum selesai
-                                                    </span>
-                                                </span>
-                                                <span className="font-mono text-[20px] font-bold">{cell.total}</span>
-                                            </button>
-                                        </li>
-                                    );
-                                })}
-                            </ol>
-                        ) : (
-                            <p className="mt-4 text-[15px] text-mute">Peringkat muncul setelah ada beberapa laporan.</p>
-                        )}
+                                                    <span className="font-display text-[24px] leading-none font-semibold">{cell.total}</span>
+                                                </button>
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
+                            ) : (
+                                <p className="mt-3 text-[15px] text-mute">Peringkat muncul setelah ada beberapa laporan.</p>
+                            )}
+                        </section>
 
-                        <div className="mt-8">
-                            <h2 className="text-[20px] font-bold">Menurut kategori</h2>
-                            <ul className="mt-3 space-y-2">
-                                {stats.categories
-                                    .filter((category) => category.total > 0)
-                                    .sort((a, b) => b.total - a.total)
-                                    .map((category) => (
-                                        <li key={category.id} className="flex items-center justify-between gap-3 border-t border-line pt-2 text-[15px] first:border-0 first:pt-0">
-                                            <span>{category.name}</span>
-                                            <span className="font-mono font-bold">{formatNumber(category.total)}</span>
+                        <section aria-labelledby="kategori-peta">
+                            <h2 id="kategori-peta" className="font-mono text-[12px] tracking-wide text-mute uppercase">
+                                Menurut kategori
+                            </h2>
+                            <ul className="mt-3 border-t border-line">
+                                {(() => {
+                                    const rows = stats.categories.filter((category) => category.total > 0).sort((a, b) => b.total - a.total);
+                                    const max = Math.max(1, ...rows.map((category) => category.total));
+
+                                    return rows.map((category) => (
+                                        <li key={category.id} className="border-b border-line py-3">
+                                            <div className="flex items-baseline justify-between gap-3 text-[15px]">
+                                                <span>{category.name}</span>
+                                                <span className="font-mono text-[13px] text-ink-2">{formatNumber(category.total)}</span>
+                                            </div>
+                                            <div aria-hidden className="mt-2 h-1 bg-paper-3">
+                                                <div className="h-full bg-ink" style={{ width: `${(category.total / max) * 100}%` }} />
+                                            </div>
                                         </li>
-                                    ))}
+                                    ));
+                                })()}
                             </ul>
-                        </div>
+                        </section>
                     </aside>
                 </div>
             </main>
