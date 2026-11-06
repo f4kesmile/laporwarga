@@ -626,3 +626,10 @@
     background: transparent;
     border: 0;
 }
+/* Ubin OpenStreetMap (raster) diredam warnanya; di mode gelap dibalik agar tidak menyilaukan di layar AMOLED */
+.lw-tiles {
+    filter: saturate(0.5) contrast(0.96);
+}
+.dark .lw-tiles {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.45);
+}

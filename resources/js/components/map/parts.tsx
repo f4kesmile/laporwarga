@@ -18,6 +18,9 @@ export const TILE_PROPS = {
     ...(env.VITE_MAP_TILE_URL ? { rasterUrl: env.VITE_MAP_TILE_URL, darkRasterUrl: env.VITE_MAP_TILE_URL, rasterAttribution: env.VITE_MAP_ATTRIBUTION } : {}),
 };
 
+/** Ubin gambar OpenStreetMap untuk pilihan "OpenStreetMap" di kontrol jenis peta. */
+export const OSM_RASTER = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
 /** Kelas untuk `<Map>` agar mengisi bingkai (komponen dasar memberi tinggi minimal 24rem). */
 export const MAP_FILL = 'absolute inset-0 !min-h-0 !rounded-none';
 

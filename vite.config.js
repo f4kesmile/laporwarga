@@ -77,6 +77,8 @@ export default defineConfig({
                     "icons/*.png",
                     "favicon.svg",
                 ],
+                // Pustaka peta berat (±1,5 MB) hanya diunduh saat peta dibuka, bukan saat pemasangan PWA
+                globIgnores: ["**/maplibre-gl*", "**/leaflet-maplibre-gl*"],
                 importScripts: ["/push-sw.js"],
                 navigateFallback: null,
                 cleanupOutdatedCaches: true,
@@ -109,6 +111,20 @@ export default defineConfig({
             devOptions: { enabled: false },
         }),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                // Worker peta (.mjs) dinamai .js: server nginx bawaan tidak mengenal .mjs dan menyajikannya
+                // sebagai application/octet-stream sehingga worker modul ditolak browser dan peta kosong.
+                assetFileNames: (asset) =>
+                    (asset.names ?? [asset.name ?? ""]).some((name) =>
+                        name.endsWith(".mjs"),
+                    )
+                        ? "assets/[name]-[hash].js"
+                        : "assets/[name]-[hash][extname]",
+            },
+        },
+    },
     resolve: {
         alias: {
             "@": fileURLToPath(new URL("./resources/js", import.meta.url)),

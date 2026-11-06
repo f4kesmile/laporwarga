@@ -17,7 +17,7 @@ import type { MapCell, Region } from '@/types';
 import type { MarkerCluster } from 'leaflet';
 import { FacilityLayers, facilityGroupName, facilityTypesIn, type MapFacility } from './facility-layers';
 import { ScaleLegend } from './legend';
-import { badgeSize, CONTROL_POS, TILE_PROPS, CountBadge, FitBounds, FlyTo, MAP_FILL, MapFrame } from './parts';
+import { badgeSize, OSM_RASTER, CONTROL_POS, TILE_PROPS, CountBadge, FitBounds, FlyTo, MAP_FILL, MapFrame } from './parts';
 
 /** Warna kotak menurut jumlah laporan yang masih terbuka; kotak tanpa laporan terbuka berwarna teal. */
 export function cellColor(cell: Pick<MapCell, 'open'>): string {
@@ -131,7 +131,7 @@ export function CellMap({
             <MapLayers defaultTileLayer="Peta bersih" defaultLayerGroups={[OPEN_GROUP, DONE_GROUP, ...facilityTypesIn(shown).map(facilityGroupName)]}>
                 <Map center={[region.latitude, region.longitude]} zoom={region.zoom} className={MAP_FILL} attributionControl scrollWheelZoom={false} {...lock}>
                     <MapTileLayer name="Peta bersih" {...TILE_PROPS} />
-                    <MapTileLayer name="OpenStreetMap" rasterUrl="https://tile.openstreetmap.org/{z}/{x}/{y}.png" darkRasterUrl="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                    <MapTileLayer name="OpenStreetMap" className="lw-tiles" rasterUrl={OSM_RASTER} darkRasterUrl={OSM_RASTER} />
 
                     {group(OPEN_GROUP, cells.filter((cell) => cell.open > 0))}
                     {group(DONE_GROUP, cells.filter((cell) => cell.open === 0))}
