@@ -28,12 +28,12 @@ export function Wordmark({ className, region, inline }: { className?: string; li
     if (inline) {
         return (
             <span className={cn('inline-flex min-w-0 items-center gap-2', className)}>
-                <LogoMark className="size-6" />
-                <span className="text-[15px] font-bold tracking-[-0.02em] text-ink">LaporWarga</span>
+                <LogoMark className="size-6 sm:size-8" />
+                <span className="text-[15px] font-bold tracking-[-0.02em] text-ink sm:text-[19px]">LaporWarga</span>
                 {region && (
                     <>
-                        <span aria-hidden className="hidden h-3.5 w-px bg-line-strong lg:block" />
-                        <span className="hidden max-w-[9rem] truncate text-[13px] font-medium text-mute lg:block">{region}</span>
+                        <span aria-hidden className="hidden h-4 w-px bg-line-strong sm:block" />
+                        <span className="hidden max-w-[12rem] truncate text-[13px] font-medium text-mute sm:block sm:text-[15px]">{region}</span>
                     </>
                 )}
             </span>

@@ -100,6 +100,9 @@ class PushNotificationTest extends TestCase
     {
         $user = User::factory()->create();
 
+        // Kunci VAPID di .env pengembang tidak boleh memengaruhi hasil tes
+        config(['webpush.vapid.public_key' => null, 'webpush.vapid.private_key' => null]);
+
         $this->actingAs($user)->get(route('reports.index'))->assertInertia(fn ($page) => $page->where('push.publicKey', null));
 
         $this->enableVapid();

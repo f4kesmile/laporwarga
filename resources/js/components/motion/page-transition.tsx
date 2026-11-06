@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 
 /** Halaman "etalase" (publik dan masuk): berpindah antar halaman ini memakai tirai penuh. */
 const SHOWCASE = ['welcome', 'map', 'error', 'offline'];
-const isShowcase = (component: string) => SHOWCASE.includes(component) || component.startsWith('auth/');
+export const isShowcase = (component: string) => SHOWCASE.includes(component) || component.startsWith('auth/');
 
 /**
  * Transisi antar halaman (GSAP + Inertia). Dari halaman etalase, sebuah tirai naik menutup layar saat

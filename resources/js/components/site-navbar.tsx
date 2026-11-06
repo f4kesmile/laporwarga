@@ -144,8 +144,8 @@ export function SiteNavbar({ items }: { items: NavItem[] }) {
             </a>
 
             <header className="fixed inset-x-0 top-0 z-[60] border-b border-line bg-paper">
-                <div className="flex h-14 items-stretch">
-                    <Link href={route('home')} aria-label={`LaporWarga ${region.name}, beranda`} className="flex min-w-0 items-center px-4 sm:px-6">
+                <div className="flex h-14 items-stretch sm:h-16">
+                    <Link href={route('home')} aria-label={`LaporWarga ${region.name}, beranda`} className="flex min-w-0 items-center px-4 sm:px-8">
                         <Wordmark inline region={region.name} />
                     </Link>
 
@@ -206,7 +206,7 @@ export function SiteNavbar({ items }: { items: NavItem[] }) {
                             aria-label={open ? 'Tutup menu' : 'Buka menu'}
                             aria-expanded={open}
                             aria-controls={panelId}
-                            className="grid w-14 place-items-center border-l border-line text-ink lg:hidden"
+                            className="grid w-14 place-items-center border-l border-line text-ink sm:w-20 lg:hidden"
                         >
                             <span aria-hidden className="relative block size-6">
                                 <span ref={lineTop} className="absolute top-1/2 left-0 -mt-px block h-0.5 w-6 bg-current" />
@@ -224,16 +224,16 @@ export function SiteNavbar({ items }: { items: NavItem[] }) {
                 id={panelId}
                 ref={overlay}
                 aria-label="Menu"
-                className="invisible fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-paper px-4 pt-[4.5rem] pb-8 sm:px-6 lg:hidden"
+                data-lenis-prevent className="invisible fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-paper px-4 pt-[4.5rem] pb-8 sm:px-8 sm:pt-28 sm:pb-12 lg:hidden"
             >
                 <ul className="border-t border-line">
                     {items.map((item, index) => {
                         const content = (
-                            <span data-menu-in className="flex items-baseline gap-4 py-4">
-                                <span aria-hidden className="w-6 font-mono text-[12px] text-mute">
+                            <span data-menu-in className="flex items-baseline gap-4 py-4 sm:gap-6 sm:py-6">
+                                <span aria-hidden className="w-6 font-mono text-[12px] text-mute sm:w-8 sm:text-[14px]">
                                     {String(index + 1).padStart(2, '0')}
                                 </span>
-                                <span className="display text-[28px] sm:text-[36px]">{item.label}</span>
+                                <span className="display text-[28px] sm:text-[48px]">{item.label}</span>
                                 {item.page && <ArrowUpRight aria-hidden weight="bold" className="size-5 self-center text-mute" />}
                             </span>
                         );
@@ -254,17 +254,17 @@ export function SiteNavbar({ items }: { items: NavItem[] }) {
                     })}
                 </ul>
 
-                <div data-menu-fade className="mt-10 space-y-5 sm:max-w-md">
+                <div data-menu-fade className="mt-10 space-y-5 sm:mt-14 sm:space-y-6">
                     {auth.user ? (
-                        <ButtonLink href={route('dashboard')} size="lg" arrow className="w-full">
+                        <ButtonLink href={route('dashboard')} size="lg" arrow className="w-full sm:h-16 sm:text-[18px]">
                             Buka aplikasi
                         </ButtonLink>
                     ) : (
-                        <div className="grid grid-cols-2 gap-2.5">
-                            <ButtonLink href={route('login')} size="lg" variant="outline">
+                        <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+                            <ButtonLink href={route('login')} size="lg" variant="outline" className="w-full sm:h-16 sm:text-[18px]">
                                 Masuk
                             </ButtonLink>
-                            <ButtonLink href={route('register')} size="lg">
+                            <ButtonLink href={route('register')} size="lg" className="w-full sm:h-16 sm:text-[18px]">
                                 Daftar
                             </ButtonLink>
                         </div>
