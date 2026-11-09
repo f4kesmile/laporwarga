@@ -4,6 +4,7 @@ import { Magnetic } from '@/components/motion/magnetic';
 import { Reveal, RevealText } from '@/components/motion/reveal';
 import { ScrubText } from '@/components/motion/scrub-text';
 import { PublicFooter } from '@/components/public-shell';
+import { Seo } from '@/components/seo';
 import { SiteNavbar } from '@/components/site-navbar';
 import { ButtonLink } from '@/components/ui/button';
 import { categoryTone } from '@/lib/enums';
@@ -11,7 +12,7 @@ import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from '@/lib/gsap';
 import { cn, formatNumber } from '@/lib/utils';
 import type { PublicStats, SharedData } from '@/types';
 import { Accordion } from '@heroui/react';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowDown, ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
 
@@ -173,7 +174,10 @@ export default function Welcome({ stats }: { stats: PublicStats }) {
 
     return (
         <>
-            <Head title={`Pengaduan warga ${region.name}`} />
+            <Seo
+                title={`Pengaduan warga ${region.name}`}
+                description={`Laporkan jalan rusak, lampu mati, sampah, dan masalah lingkungan lain di ${region.name} dari HP. Petugas turun ke lokasi dan Anda memantau penanganannya sampai tuntas.`}
+            />
 
             <SiteNavbar
                 overlay

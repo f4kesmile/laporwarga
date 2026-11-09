@@ -1,12 +1,13 @@
 import { CellLegend, CellMap } from "@/components/map/cell-map";
 import { PublicFooter } from "@/components/public-shell";
+import { Seo } from "@/components/seo";
 import { SiteNavbar } from "@/components/site-navbar";
 import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/misc";
 import { cn, formatNumber } from "@/lib/utils";
 import type { MapCell, PublicStats, SharedData } from "@/types";
-import { Head, usePage } from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
 import { useState } from "react";
 
 export default function PublicMap({ stats }: { stats: PublicStats }) {
@@ -16,7 +17,10 @@ export default function PublicMap({ stats }: { stats: PublicStats }) {
 
     return (
         <>
-            <Head title={`Peta laporan ${region.name}`} />
+            <Seo
+                title={`Peta laporan ${region.name}`}
+                description={`Sebaran laporan warga ${region.name} dalam 90 hari terakhir, diringkas per kawasan tanpa identitas pelapor, lengkap dengan fasilitas penting di sekitarnya.`}
+            />
 
             <SiteNavbar
                 items={[

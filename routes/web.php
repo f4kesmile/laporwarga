@@ -27,6 +27,30 @@ Route::inertia('/offline', 'offline')->name('offline'); // halaman cadangan PWA 
 Route::get('/peta', [PublicMapController::class, 'index'])->name('map');
 Route::get('/peta/data', [PublicMapController::class, 'data'])->name('map.data');
 
+// SEO: robots.txt dan sitemap dibuat dinamis agar memakai alamat situs yang sebenarnya
+Route::get('/robots.txt', function () {
+    $lines = [
+        'User-agent: *',
+        'Allow: /',
+        ...array_map(fn (string $path) => "Disallow: {$path}", ['/admin', '/laporan', '/tugas', '/notifikasi', '/pengaturan', '/dashboard', '/peta/data', '/auth/', '/user/', '/offline']),
+        '',
+        'Sitemap: '.url('/sitemap.xml'),
+    ];
+
+    return response(implode('
+', $lines).'
+', 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+})->name('robots');
+
+Route::get('/sitemap.xml', function () {
+    $today = now()->toDateString();
+
+    return response()->view('sitemap', ['urls' => [
+        ['loc' => url('/'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '1.0'],
+        ['loc' => url('/peta'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.8'],
+    ]], 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
+
 // FITUR MIGRASI RENDER JANGKA PANJANG (Diaktifkan via .env MIGRATION_ENABLED=true)
 if (config('app.migration_enabled')) {
     Route::get('/setup-db-rahasia', function (Request $request) {
@@ -74,7 +98,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/auth/google', [GoogleController::class, 'disconnect'])->middleware('password.confirm')->name('google.disconnect');
 
     // Laporan serupa di sekitar titik, dukungan warga, dan konfirmasi hasil penanganan
-    Route::get('/laporan/serupa', [ReportController::class, 'similar'])->name('reports.similar');
+    Route::get('/laporan/serupa', [ReportController::class, 'similar'])->middleware('throttle:60,1')->name('reports.similar');
     Route::get('/laporan/alamat', [ReportController::class, 'address'])->middleware('throttle:30,1')->name('reports.address');
     Route::post('/laporan/{report}/dukung', [ReportController::class, 'support'])->name('reports.support');
     Route::delete('/laporan/{report}/dukung', [ReportController::class, 'unsupport'])->name('reports.unsupport');
@@ -124,10 +148,10 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/wilayah', [AdminRegionController::class, 'edit'])->name('region.edit');
         Route::put('/wilayah', [AdminRegionController::class, 'update'])->name('region.update');
-        Route::get('/wilayah/daftar', [AdminRegionController::class, 'options'])->name('region.options');
-        Route::get('/wilayah/titik', [AdminRegionController::class, 'locate'])->name('region.locate');
+        Route::get('/wilayah/daftar', [AdminRegionController::class, 'options'])->middleware('throttle:60,1')->name('region.options');
+        Route::get('/wilayah/titik', [AdminRegionController::class, 'locate'])->middleware('throttle:30,1')->name('region.locate');
         Route::post('/wilayah/fasilitas', [AdminRegionController::class, 'storeFacility'])->name('region.facilities.store');
-        Route::post('/wilayah/fasilitas/sinkron', [AdminRegionController::class, 'syncFacilities'])->name('region.facilities.sync');
+        Route::post('/wilayah/fasilitas/sinkron', [AdminRegionController::class, 'syncFacilities'])->middleware('throttle:6,1')->name('region.facilities.sync');
         Route::delete('/wilayah/fasilitas/{facility}', [AdminRegionController::class, 'destroyFacility'])->name('region.facilities.destroy');
 
         Route::resource('kategori', AdminCategoryController::class)

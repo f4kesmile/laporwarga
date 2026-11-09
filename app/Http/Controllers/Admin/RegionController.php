@@ -121,12 +121,14 @@ class RegionController extends Controller
     public function storeFacility(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
+            'name' => ['required', 'string', 'min:2', 'max:150'],
             'type' => ['required', Rule::enum(FacilityType::class)],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'latitude' => ['required', 'numeric', 'between:-11,6.5'],
+            'longitude' => ['required', 'numeric', 'between:94,141.5'],
         ], [
             'latitude.required' => 'Tandai titik fasilitas di peta.',
+            'latitude.between' => 'Titik fasilitas harus berada di wilayah Indonesia.',
+            'longitude.between' => 'Titik fasilitas harus berada di wilayah Indonesia.',
         ]);
 
         Facility::create($data + ['region_id' => Region::current()->id, 'source' => 'manual']);

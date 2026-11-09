@@ -45,6 +45,8 @@ export function SiteCursor() {
 
             let shown = false;
             let lensTarget: HTMLElement | null = null;
+            // Jarak isi teks dari tepi judul (padding + garis tepi), agar teks lensa sejajar dengan teks asli
+            let inset = { x: 0, y: 0 };
 
             const show = (on: boolean) => {
                 if (on === shown) return;
@@ -60,18 +62,23 @@ export function SiteCursor() {
                 const h = disc.offsetHeight;
                 const x = Number(gsap.getProperty(disc, 'x'));
                 const y = Number(gsap.getProperty(disc, 'y'));
-                gsap.set(text, { x: box.left - (x - w / 2), y: box.top - (y - h / 2) });
+                gsap.set(text, { x: box.left + inset.x - (x - w / 2), y: box.top + inset.y - (y - h / 2) });
             };
 
             const openLens = (target: HTMLElement) => {
                 lensTarget = target;
                 const box = target.getBoundingClientRect();
                 const style = getComputedStyle(target);
+                const px = (value: string) => parseFloat(value) || 0;
+                inset = { x: px(style.paddingLeft) + px(style.borderLeftWidth), y: px(style.paddingTop) + px(style.borderTopWidth) };
+                const contentWidth = box.width - inset.x - px(style.paddingRight) - px(style.borderRightWidth);
+                // Lensa menyesuaikan ukuran huruf: judul kecil mendapat lingkaran kecil
+                const size = Math.round(Math.min(190, Math.max(92, px(style.fontSize) * 3.2)));
 
                 // Teks asli judul (efek menyingkap); beberapa judul memberi teks lain lewat data-morph-text
                 text.textContent = target.dataset.morphText ?? target.innerText.trim();
                 Object.assign(text.style, {
-                    width: `${box.width}px`,
+                    width: `${contentWidth}px`,
                     fontFamily: style.fontFamily,
                     fontSize: style.fontSize,
                     fontWeight: style.fontWeight,
@@ -87,7 +94,7 @@ export function SiteCursor() {
                 place();
                 gsap.ticker.add(place);
                 gsap.to([d, r], { autoAlpha: 0, duration: 0.15, overwrite: 'auto' });
-                gsap.to(disc, { width: 170, height: 170, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
+                gsap.to(disc, { width: size, height: size, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
             };
 
             const closeLens = () => {
@@ -123,7 +130,11 @@ export function SiteCursor() {
                 }
 
                 // Judul: kursor menjadi lensa. Judul yang sudah punya lensa sendiri (MorphingText) dilewati
-                const heading = target?.closest<HTMLElement>('h1, h2, h3, [data-morph]');
+                // Judul yang berisi atau berada di dalam tautan/tombol (mis. pertanyaan FAQ) dilewati: di sana
+                // cincin biasa lebih tepat, dan tata letaknya tidak sejajar dengan teks lensa.
+                const found = target?.closest<HTMLElement>('h1, h2, h3, [data-morph]') ?? null;
+                const plain = found && !found.querySelector('button, a, input, select, textarea, [role="button"]') && !found.closest('button, a, summary, [role="button"]') && !/flex|grid/.test(getComputedStyle(found).display);
+                const heading = plain ? found : null;
                 if (heading && !target?.closest('[data-no-lens]') && heading !== lensTarget) {
                     closeLens();
                     openLens(heading);

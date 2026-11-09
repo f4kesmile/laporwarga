@@ -62,7 +62,7 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
             >
                 <form onSubmit={saveProfile} className="space-y-7">
                     <Field label="Nama lengkap" error={profile.errors.name}>
-                        {(f) => <Input {...f} required autoComplete="name" value={profile.data.name} onChange={(e) => profile.setData('name', e.target.value)} />}
+                        {(f) => <Input {...f} required maxLength={100} autoComplete="name" value={profile.data.name} onChange={(e) => profile.setData('name', e.target.value)} />}
                     </Field>
                     <Field
                         label="Email"
@@ -78,11 +78,11 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
                             )
                         }
                     >
-                        {(f) => <Input {...f} type="email" required autoComplete="email" value={profile.data.email} onChange={(e) => profile.setData('email', e.target.value)} />}
+                        {(f) => <Input {...f} type="email" required maxLength={254} autoComplete="email" value={profile.data.email} onChange={(e) => profile.setData('email', e.target.value)} />}
                     </Field>
                     <Field label="No. HP" optional error={profile.errors.phone}>
                         {(f) => (
-                            <Input {...f} type="tel" inputMode="tel" autoComplete="tel" placeholder="08xxxxxxxxxx" value={profile.data.phone} onChange={(e) => profile.setData('phone', e.target.value)} />
+                            <Input {...f} type="tel" inputMode="tel" autoComplete="tel" maxLength={24} placeholder="08xxxxxxxxxx" value={profile.data.phone} onChange={(e) => profile.setData('phone', e.target.value)} />
                         )}
                     </Field>
                     <div className="flex items-center gap-4">

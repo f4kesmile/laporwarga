@@ -145,6 +145,32 @@ class RegionAndMapTest extends TestCase
         ])->assertSessionHasErrors(['latitude', 'longitude']);
     }
 
+    public function test_region_sla_must_not_get_longer_for_a_higher_urgency(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())->put(route('admin.region.update'), [
+            'name' => 'Desa Terbalik',
+            'type' => 'desa',
+            'latitude' => -6.9,
+            'longitude' => 109.5,
+            'zoom' => 15,
+            'sla_tinggi_hours' => 100,
+            'sla_sedang_hours' => 48,
+            'sla_rendah_hours' => 24,
+        ])->assertSessionHasErrors(['sla_tinggi_hours', 'sla_sedang_hours']);
+    }
+
+    public function test_manual_facility_must_be_inside_indonesia(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())->post(route('admin.region.facilities.store'), [
+            'name' => 'Sekolah Luar Negeri',
+            'type' => 'sekolah',
+            'latitude' => 48.85,
+            'longitude' => 2.35,
+        ])->assertSessionHasErrors(['latitude', 'longitude']);
+
+        $this->assertDatabaseMissing('facilities', ['name' => 'Sekolah Luar Negeri']);
+    }
+
     public function test_region_page_is_admin_only(): void
     {
         $this->actingAs(User::factory()->create())->get(route('admin.region.edit'))->assertForbidden();

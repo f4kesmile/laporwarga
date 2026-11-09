@@ -54,6 +54,7 @@ export default function Login({ canResetPassword, canRegister, canUsePasskeys, g
                             type="email"
                             name="email"
                             required
+                            maxLength={254}
                             autoFocus
                             autoComplete="email"
                             placeholder="nama@email.com"

@@ -29,6 +29,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                             type="email"
                             name="email"
                             required
+                            maxLength={254}
                             autoFocus
                             autoComplete="email"
                             value={form.data.email}

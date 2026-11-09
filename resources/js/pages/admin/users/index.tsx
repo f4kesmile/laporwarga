@@ -284,11 +284,11 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                     {(f) => <Input {...f} required maxLength={100} autoComplete="off" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />}
                 </Field>
                 <Field label="Email" error={form.errors.email}>
-                    {(f) => <Input {...f} type="email" required autoComplete="off" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />}
+                    {(f) => <Input {...f} type="email" required maxLength={254} autoComplete="off" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />}
                 </Field>
                 <Field label="No. HP" optional error={form.errors.phone}>
                     {(f) => (
-                        <Input {...f} type="tel" inputMode="tel" placeholder="08xxxxxxxxxx" value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} />
+                        <Input {...f} type="tel" inputMode="tel" maxLength={24} placeholder="08xxxxxxxxxx" value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} />
                     )}
                 </Field>
                 <div className="space-y-2">

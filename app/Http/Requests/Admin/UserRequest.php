@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\UserRole;
+use App\Support\PhoneNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -16,6 +18,16 @@ class UserRequest extends FormRequest
         return $this->user()->isAdmin();
     }
 
+    /** Email disimpan huruf kecil (login memakai huruf kecil; Postgres membedakan huruf besar/kecil). */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('email'))) {
+            $this->merge(['email' => Str::lower(trim($this->input('email')))]);
+        }
+
+        $this->merge(['phone' => PhoneNumber::normalize($this->input('phone'))]);
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -25,7 +37,7 @@ class UserRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:150', Rule::unique('users', 'email')->ignore($this->route('user'))],
+            'email' => ['required', 'string', 'email', 'max:254', Rule::unique('users', 'email')->ignore($this->route('user'))],
             'phone' => ['nullable', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
             'role' => ['required', Rule::enum(UserRole::class)],
             'password' => [$editing ? 'nullable' : 'required', 'string', Password::defaults()],

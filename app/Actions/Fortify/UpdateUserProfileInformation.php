@@ -3,8 +3,10 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Support\PhoneNumber;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
@@ -18,13 +20,17 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     public function update(User $user, array $input): void
     {
+        $input['email'] = Str::lower(trim((string) ($input['email'] ?? '')));
+        $input['name'] = trim((string) ($input['name'] ?? ''));
+        $input['phone'] = PhoneNumber::normalize($input['phone'] ?? null);
+
         Validator::make($input, [
             'name' => ['required', 'string', 'max:100'],
             'email' => [
                 'required',
                 'string',
                 'email',
-                'max:150',
+                'max:254',
                 Rule::unique('users')->ignore($user->id),
             ],
             'phone' => ['nullable', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],

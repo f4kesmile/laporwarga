@@ -71,10 +71,10 @@ export default function Register({ googleEnabled }: { googleEnabled: boolean }) 
                     {input('name', { required: true, autoFocus: true, autoComplete: 'name', maxLength: 100 })}
                 </Field>
                 <Field label="Email" error={form.errors.email}>
-                    {input('email', { type: 'email', required: true, autoComplete: 'email' })}
+                    {input('email', { type: 'email', required: true, maxLength: 254, autoComplete: 'email' })}
                 </Field>
-                <Field className="sm:col-span-2" label="No. HP" optional error={form.errors.phone} hint="Dipakai petugas bila perlu konfirmasi lokasi.">
-                    {input('phone', { type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '08xxxxxxxxxx', pattern: '(\\+62|62|0)8[0-9]{7,12}' })}
+                <Field className="sm:col-span-2" label="No. HP" optional error={form.errors.phone} hint="Dipakai petugas bila perlu konfirmasi lokasi. Boleh pakai spasi atau tanda hubung.">
+                    {input('phone', { type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '08xxxxxxxxxx', maxLength: 24 })}
                 </Field>
                 <NewPasswordField value={form.data.password} onChange={(value) => form.setData('password', value)} error={form.errors.password} />
                 <ConfirmPasswordField

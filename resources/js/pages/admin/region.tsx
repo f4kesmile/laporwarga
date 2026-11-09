@@ -210,6 +210,7 @@ export default function AdminRegion({ region, facilities, facilityTypes }: { reg
                                         type="number"
                                         inputMode="numeric"
                                         min={1}
+                                        max={item.key === 'sla_tinggi_hours' ? 720 : item.key === 'sla_sedang_hours' ? 2160 : 4320}
                                         required
                                         value={form.data[item.key]}
                                         onChange={(e) => form.setData(item.key, e.target.value)}

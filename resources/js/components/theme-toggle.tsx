@@ -31,7 +31,11 @@ export function ThemeToggle({ compact, fill, className }: { compact?: boolean; f
                             active ? "bg-surface text-ink shadow-ticket" : "text-mute hover:text-ink",
                         )}
                     >
-                        <input type="radio" name="tema" value={value} checked={active} onChange={() => setTheme(value)} aria-label={label} className="sr-only" />
+                        <input type="radio" name="tema" value={value} checked={active} onChange={(event) => {
+                            // Lingkaran perubahan tema melebar dari tombol yang ditekan
+                            const box = event.currentTarget.parentElement?.getBoundingClientRect();
+                            setTheme(value, box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : undefined);
+                        }} aria-label={label} className="sr-only" />
                         <Icon aria-hidden className="size-4 shrink-0" />
                         {!compact && <span className="truncate">{label}</span>}
                     </label>

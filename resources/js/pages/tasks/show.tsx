@@ -192,6 +192,7 @@ export default function TasksShow({ report }: { report: Report }) {
                                         <Textarea
                                             {...f}
                                             rows={4}
+                                            minLength={5}
                                             maxLength={1000}
                                             required
                                             className="min-h-28"

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /** Validasi pengaturan wilayah layanan (nama, titik pusat peta, dan batas waktu SLA). */
 class RegionRequest extends FormRequest
@@ -32,6 +33,24 @@ class RegionRequest extends FormRequest
             'sla_sedang_hours' => ['required', 'integer', 'between:1,2160'],
             'sla_rendah_hours' => ['required', 'integer', 'between:1,4320'],
         ];
+    }
+
+    /** Urgensi yang lebih tinggi tidak boleh punya batas waktu lebih lama daripada yang lebih rendah. */
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            if ($validator->errors()->hasAny(['sla_tinggi_hours', 'sla_sedang_hours', 'sla_rendah_hours'])) {
+                return;
+            }
+
+            if ((int) $this->input('sla_tinggi_hours') > (int) $this->input('sla_sedang_hours')) {
+                $validator->errors()->add('sla_tinggi_hours', 'Batas waktu urgensi tinggi tidak boleh lebih lama dari urgensi sedang.');
+            }
+
+            if ((int) $this->input('sla_sedang_hours') > (int) $this->input('sla_rendah_hours')) {
+                $validator->errors()->add('sla_sedang_hours', 'Batas waktu urgensi sedang tidak boleh lebih lama dari urgensi rendah.');
+            }
+        }];
     }
 
     /**

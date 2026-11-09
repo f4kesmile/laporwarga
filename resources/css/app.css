@@ -381,6 +381,24 @@
         background-clip: padding-box;
     }
 
+    /* Selama pergantian tema, matikan transisi warna biasa agar tidak ada warna yang melayang di dalam lingkaran */
+    html.theme-switching *,
+    html.theme-switching *::before,
+    html.theme-switching *::after {
+        transition: none !important;
+    }
+    html.theme-fade,
+    html.theme-fade *,
+    html.theme-fade *::before,
+    html.theme-fade *::after {
+        transition:
+            background-color 0.45s ease,
+            color 0.45s ease,
+            border-color 0.45s ease,
+            fill 0.45s ease,
+            stroke 0.45s ease !important;
+    }
+
     /* Kursor kustom (SiteCursor): kursor bawaan disembunyikan di halaman etalase, kecuali di isian, peta, dan iframe */
     html.site-cursor,
     html.site-cursor * {

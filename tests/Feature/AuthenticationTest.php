@@ -47,6 +47,39 @@ class AuthenticationTest extends TestCase
         $this->assertNotSame('Rahasia123', $user->password); // tersimpan sebagai hash
     }
 
+    public function test_email_is_stored_in_lowercase_so_login_works_on_case_sensitive_databases(): void
+    {
+        Notification::fake();
+
+        $this->post('/register', [
+            'name' => '  Siti Aminah ',
+            'email' => '  Siti.Aminah@Contoh.TEST ',
+            'password' => 'Rahasia123',
+            'password_confirmation' => 'Rahasia123',
+        ])->assertRedirect(route('verification.notice'));
+
+        $user = User::where('email', 'siti.aminah@contoh.test')->firstOrFail();
+        $this->assertSame('Siti Aminah', $user->name);
+
+        auth()->logout();
+
+        // Login dengan huruf besar tetap berhasil karena Fortify menurunkan huruf email
+        $this->post('/login', ['email' => 'SITI.AMINAH@contoh.test', 'password' => 'Rahasia123'])->assertRedirect();
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_registering_the_same_email_with_different_case_is_rejected(): void
+    {
+        User::factory()->create(['email' => 'warga@contoh.test']);
+
+        $this->post('/register', [
+            'name' => 'Warga Kembar',
+            'email' => 'WARGA@Contoh.Test',
+            'password' => 'Rahasia123',
+            'password_confirmation' => 'Rahasia123',
+        ])->assertSessionHasErrors('email');
+    }
+
     /**
      * @return array<string, array{0: string, 1: string}>
      */

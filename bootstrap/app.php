@@ -46,7 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return back()->with('warning', 'Sesi Anda kedaluwarsa. Silakan coba lagi.');
             }
 
-            $handled = [403, 404, 429, 503];
+            $handled = [403, 404, 405, 408, 413, 429, 502, 503, 504];
 
             if (! app()->hasDebugModeEnabled()) {
                 $handled[] = 500;
