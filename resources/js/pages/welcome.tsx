@@ -194,7 +194,7 @@ export default function Welcome({ stats }: { stats: PublicStats }) {
                 <section data-hero className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-black text-white">
                     <img
                         data-hero-img
-                        src="/images/landing/hero-kampung.webp"
+                        src="/images/landing/hero-kampung.webp?v=20261109"
                         alt="Jalan kampung yang tertata dengan rumah dan tanaman di kiri-kanannya"
                         width={1600}
                         height={1059}
@@ -319,7 +319,7 @@ export default function Welcome({ stats }: { stats: PublicStats }) {
                                         >
                                             <Link href={primaryHref} data-cursor="Lapor" className="group flex items-center gap-4 py-6 transition-[padding] duration-500 hover:pl-3 focus-visible:pl-3 lg:py-8">
                                                 <img
-                                                    src={`/images/landing/${category.photo}.webp`}
+                                                    src={`/images/landing/${category.photo}.webp?v=20261109`}
                                                     alt=""
                                                     loading="lazy"
                                                     width={96}
@@ -353,7 +353,7 @@ export default function Welcome({ stats }: { stats: PublicStats }) {
                                 {CATEGORIES.map((category) => (
                                     <img
                                         key={category.slug}
-                                        src={`/images/landing/${category.photo}.webp`}
+                                        src={`/images/landing/${category.photo}.webp?v=20261109`}
                                         alt=""
                                         loading="lazy"
                                         className={cn(
@@ -447,7 +447,7 @@ export default function Welcome({ stats }: { stats: PublicStats }) {
 
                 {/* Ajakan penutup: foto penuh lebar berparalaks */}
                 <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-black text-white">
-                    <img data-parallax src="/images/landing/pagi-desa.webp" alt="" loading="lazy" width={1400} height={1050} className="absolute inset-x-0 -top-[10%] -z-20 h-[120%] w-full object-cover" />
+                    <img data-parallax src="/images/landing/pagi-desa.webp?v=20261109" alt="" loading="lazy" width={1400} height={1050} className="absolute inset-x-0 -top-[10%] -z-20 h-[120%] w-full object-cover" />
                     <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black/75 via-black/20 to-black/40" />
                     <div className={cn(WRAP, 'pb-12 sm:pb-16 lg:pb-20')}>
                         <RevealText as="h2" morphText="Suara warga." className="max-w-[14ch] text-[clamp(44px,9vw,148px)] leading-[0.95] font-normal tracking-[-0.05em]">

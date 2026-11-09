@@ -51,7 +51,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="grid min-h-dvh grid-cols-1 lg:h-dvh lg:grid-cols-[1fr_minmax(0,640px)]">
             <aside ref={aside} className="relative hidden overflow-hidden lg:block">
                 <img
-                    src="/images/landing/pagi-desa.webp"
+                    src="/images/landing/pagi-desa.webp?v=20261109"
                     alt=""
                     className="absolute inset-0 size-full object-cover"
                 />
