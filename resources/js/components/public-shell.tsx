@@ -75,7 +75,7 @@ export function PublicFooter() {
     return (
         <footer
             ref={root}
-            className="relative overflow-hidden border-t border-line bg-[#0a0a0b] text-white"
+            className="relative overflow-hidden bg-[#0a0a0b] text-white"
         >
             <div className="mx-auto max-w-[1400px] px-4 pt-16 sm:px-6 lg:pt-24">
                 <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
