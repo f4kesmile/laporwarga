@@ -105,12 +105,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                     <SidebarMenu>
                         <SidebarMenuItem>
                             <SidebarMenuButton size="lg" asChild tooltip="Beranda">
-                                <Link href={route('dashboard')} aria-label={`LaporWarga ${region.name}, beranda`}>
+                                <Link href={route('dashboard')} aria-label={`Lapor Warga ${region.name}, beranda`}>
                                     <span className="grid size-8 shrink-0 place-items-center">
                                         <LogoMark className="size-8" />
                                     </span>
                                     <span className="grid flex-1 text-left leading-tight">
-                                        <span className="truncate text-[16px] font-extrabold tracking-[-0.02em] text-ink">LaporWarga</span>
+                                        <span className="truncate text-[16px] font-extrabold tracking-[-0.02em] text-ink">Lapor Warga</span>
                                         <span className="truncate text-[12px] font-semibold text-mute">{region.name}</span>
                                     </span>
                                 </Link>
@@ -184,7 +184,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 </a>
                 <StatusBanners />
 
-                <header className="glass sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line px-4 sm:px-6">
+                <header className="sticky top-0 z-30 flex bg-paper h-16 shrink-0 items-center justify-between gap-4 border-b border-line px-4 sm:px-6">
                     <div className="flex min-w-0 items-center gap-2">
                         <SidebarTrigger className="-ml-1 size-11 rounded-xl text-ink-2 hover:bg-paper-2 hover:text-ink lg:size-9" />
                         <Separator orientation="vertical" className="mr-1 h-5" />
@@ -204,7 +204,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
                 {/* Petugas bekerja di lapangan dengan satu tangan: bilah menempel penuh di dasar layar, tujuan utama di bawah ibu jari */}
                 {role === 'petugas' && (
-                    <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+                    <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
                         <ul className="mx-auto grid max-w-md grid-cols-3">
                             {groups
                                 .flatMap((group) => group.items)
@@ -216,7 +216,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                                             <Link
                                                 href={item.href}
                                                 aria-current={item.active ? 'page' : undefined}
-                                                className={cn('relative flex min-h-16 w-full flex-col items-center justify-center gap-1 text-[12px] font-semibold', item.active ? 'text-ink' : 'text-mute')}
+                                                className={cn('relative flex min-h-16 w-full flex-col items-center justify-center gap-1 text-[12px] font-medium', item.active ? 'text-ink' : 'text-mute')}
                                             >
                                                 {item.active && <span aria-hidden className="absolute top-0 h-[3px] w-10 rounded-b-full bg-ink" />}
                                                 <span className="relative">

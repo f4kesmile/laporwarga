@@ -39,11 +39,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             </a>
             <StatusBanners />
 
-            <header className="glass sticky top-0 z-40 border-b border-line">
+            <header className="sticky top-0 z-40 border-b border-line bg-paper">
                 <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
                     <Link
                         href={route("home")}
-                        aria-label={`LaporWarga ${region.name}, beranda`}
+                        aria-label={`Lapor Warga ${region.name}, beranda`}
                         className="min-w-0"
                     >
                         <Wordmark region={region.name} />
@@ -59,10 +59,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 href={route(item.name)}
                                 prefetch
                                 className={cn(
-                                    "relative rounded-full px-4 py-2 text-[15px] font-semibold transition-colors",
+                                    "relative px-4 py-2 text-[15px] font-medium transition-colors after:absolute after:inset-x-4 after:bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-300",
                                     isActive(item.match)
-                                        ? "bg-paper-2 text-ink"
-                                        : "text-mute hover:text-ink",
+                                        ? "text-ink after:scale-x-100"
+                                        : "text-mute hover:text-ink hover:after:scale-x-100",
                                 )}
                                 aria-current={
                                     isActive(item.match) ? "page" : undefined

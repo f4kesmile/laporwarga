@@ -23,8 +23,8 @@ export default defineConfig({
             includeAssets: [],
             manifest: {
                 id: "/",
-                name: "LaporWarga — Pengaduan Warga",
-                short_name: "LaporWarga",
+                name: "Lapor Warga — Pengaduan Warga",
+                short_name: "Lapor Warga",
                 description:
                     "Laporkan masalah di lingkunganmu. AI memilah, petugas menindaklanjuti.",
                 lang: "id",

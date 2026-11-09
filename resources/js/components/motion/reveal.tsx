@@ -43,13 +43,15 @@ interface RevealTextProps {
     className?: string;
     delay?: number;
     stagger?: number;
+    /** Teks lain yang tampil di lensa kursor saat judul disorot (bawaan: teks judul sendiri). */
+    morphText?: string;
 }
 
 /**
  * Judul yang muncul kata demi kata, naik dari balik garis (atau turun dari atas bila digulir ke
  * atas). Teks lengkap tetap tersedia untuk pembaca layar lewat aria-label.
  */
-export function RevealText({ children, as = 'h2', className, delay = 0, stagger = 0.05 }: RevealTextProps) {
+export function RevealText({ children, as = 'h2', className, delay = 0, stagger = 0.05, morphText }: RevealTextProps) {
     const ref = useRef<HTMLElement>(null);
 
     useGSAP(
@@ -87,7 +89,7 @@ export function RevealText({ children, as = 'h2', className, delay = 0, stagger 
 
     return createElement(
         as,
-        { ref, className, 'aria-label': plain },
+        { ref, className, 'aria-label': plain, 'data-morph-text': morphText },
         words.map((word, index) => {
             const Tag = word.em ? 'em' : 'span';
 

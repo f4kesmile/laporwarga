@@ -2,6 +2,7 @@ import '../css/app.css';
 import 'lenis/dist/lenis.css';
 
 import { PageTransition } from '@/components/motion/page-transition';
+import { SiteCursor } from '@/components/motion/site-cursor';
 import { SmoothScroll } from '@/components/motion/smooth-scroll';
 import AdminLayout from '@/layouts/admin-layout';
 import AppLayout from '@/layouts/app-layout';
@@ -13,7 +14,7 @@ import { MotionConfig } from 'motion/react';
 import { createRoot } from 'react-dom/client';
 import { toast, Toaster } from 'sonner';
 
-const appName = import.meta.env.VITE_APP_NAME || 'LaporWarga';
+const appName = import.meta.env.VITE_APP_NAME || 'Lapor Warga';
 const BARE_PAGES = ['welcome', 'map', 'error', 'offline'];
 
 /** Tampilkan pesan flash dari server (session) sebagai toast. */
@@ -54,6 +55,7 @@ createInertiaApp({
                 <App {...props} />
                 <PageTransition initial={props.initialPage.component} />
                 <SmoothScroll initial={props.initialPage.component} />
+                <SiteCursor />
                 <Toaster
                     position="bottom-center"
                     offset={88}

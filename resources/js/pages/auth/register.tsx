@@ -45,7 +45,7 @@ export default function Register({ googleEnabled }: { googleEnabled: boolean }) 
                 </Link>
             </AuthHeading>
 
-            <ol aria-label="Tahapan pendaftaran" className="-mt-2 mb-6 flex items-center gap-2 text-[13px] font-semibold text-mute">
+            <ol aria-label="Tahapan pendaftaran" className="mb-4 flex [@media(max-height:820px)]:hidden items-center gap-2 text-[13px] font-semibold text-mute">
                 <li className="flex items-center gap-2 text-ink">
                     <span aria-hidden className="grid size-6 place-items-center rounded-full bg-ink font-mono text-[12px] text-paper">1</span> Buat akun
                 </li>
@@ -66,14 +66,14 @@ export default function Register({ googleEnabled }: { googleEnabled: boolean }) 
                 </>
             )}
 
-            <form onSubmit={submit} className="space-y-6">
+            <form onSubmit={submit} className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
                 <Field label="Nama lengkap" error={form.errors.name}>
                     {input('name', { required: true, autoFocus: true, autoComplete: 'name', maxLength: 100 })}
                 </Field>
                 <Field label="Email" error={form.errors.email}>
                     {input('email', { type: 'email', required: true, autoComplete: 'email' })}
                 </Field>
-                <Field label="No. HP" optional error={form.errors.phone} hint="Dipakai petugas bila perlu konfirmasi lokasi.">
+                <Field className="sm:col-span-2" label="No. HP" optional error={form.errors.phone} hint="Dipakai petugas bila perlu konfirmasi lokasi.">
                     {input('phone', { type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '08xxxxxxxxxx', pattern: '(\\+62|62|0)8[0-9]{7,12}' })}
                 </Field>
                 <NewPasswordField value={form.data.password} onChange={(value) => form.setData('password', value)} error={form.errors.password} />
@@ -84,10 +84,10 @@ export default function Register({ googleEnabled }: { googleEnabled: boolean }) 
                     error={form.errors.password_confirmation}
                 />
 
-                <Button type="submit" size="lg" className="mt-2 w-full" loading={form.processing}>
+                <Button type="submit" size="lg" className="mt-1 w-full sm:col-span-2" loading={form.processing}>
                     Daftar
                 </Button>
-                <p className="text-center text-[12px] leading-relaxed text-mute">
+                <p className="text-center text-[12px] leading-relaxed text-mute sm:col-span-2">
                     Dengan mendaftar, Anda setuju laporan Anda diproses petugas dan dianalisis AI untuk menentukan kategori.
                 </p>
             </form>

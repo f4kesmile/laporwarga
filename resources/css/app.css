@@ -381,6 +381,21 @@
         background-clip: padding-box;
     }
 
+    /* Kursor kustom (SiteCursor): kursor bawaan disembunyikan di halaman etalase, kecuali di isian, peta, dan iframe */
+    html.site-cursor,
+    html.site-cursor * {
+        cursor: none !important;
+    }
+    html.site-cursor input,
+    html.site-cursor textarea,
+    html.site-cursor select,
+    html.site-cursor iframe,
+    html.site-cursor [contenteditable],
+    html.site-cursor .leaflet-container,
+    html.site-cursor .leaflet-container * {
+        cursor: auto !important;
+    }
+
     ::selection {
         background: var(--c-sun);
         color: var(--c-sun-ink);
@@ -426,7 +441,7 @@
 @layer components {
     /* Judul besar: huruf biasa yang tebal sedang dan rapat, tanpa gaya dekoratif */
     .display {
-        @apply font-display leading-[1.08] font-semibold tracking-[-0.035em];
+        @apply font-display leading-[1.08] font-normal tracking-[-0.04em];
     }
 
     /* Penekanan satu kata di judul: warna solid dan garis bawah, bukan huruf miring */

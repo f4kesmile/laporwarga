@@ -3,7 +3,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/ui/misc";
 import type { SharedData } from "@/types";
 import { Link, usePage } from "@inertiajs/react";
-import type { ReactNode } from "react";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { useRef, type ReactNode } from "react";
 
 const POINTS = [
     'Tandai lokasi di peta, petugas langsung menemukannya.',
@@ -14,10 +15,41 @@ const POINTS = [
 /** Layout masuk/daftar: foto lingkungan dan janji layanan di kiri (desktop); formulir di kanan. */
 export default function AuthLayout({ children }: { children: ReactNode }) {
     const { region } = usePage<SharedData>().props;
+    const { component } = usePage();
+    const aside = useRef<HTMLElement>(null);
+
+    // Foto menyingkap pelan dan ikut bergeser tipis mengikuti kursor; judul dan butir janji naik berurutan
+    useGSAP(
+        () => {
+            const root = aside.current;
+            const photo = root?.querySelector('img');
+            if (!root || !photo) return;
+
+            gsap.matchMedia().add(MOTION_OK, () => {
+                gsap.fromTo(photo, { scale: 1.18 }, { scale: 1.06, duration: 2.4, ease: 'power3.out' });
+                gsap.from(root.querySelectorAll('h1, li'), { opacity: 0, y: 24, duration: 0.9, stagger: 0.09, delay: 0.25, ease: 'power3.out', clearProps: 'transform,opacity' });
+            });
+
+            gsap.matchMedia().add(`${MOTION_OK} and (hover: hover) and (pointer: fine)`, () => {
+                const xTo = gsap.quickTo(photo, 'x', { duration: 1.2, ease: 'power3' });
+                const yTo = gsap.quickTo(photo, 'y', { duration: 1.2, ease: 'power3' });
+                const move = (event: PointerEvent) => {
+                    const box = root.getBoundingClientRect();
+                    xTo(((event.clientX - box.left) / box.width - 0.5) * -28);
+                    yTo(((event.clientY - box.top) / box.height - 0.5) * -28);
+                };
+
+                root.addEventListener('pointermove', move);
+
+                return () => root.removeEventListener('pointermove', move);
+            });
+        },
+        { scope: aside },
+    );
 
     return (
-        <div className="grid grid-cols-1 min-h-dvh lg:grid-cols-[1fr_minmax(0,540px)]">
-            <aside className="relative hidden overflow-hidden lg:block">
+        <div className="grid min-h-dvh grid-cols-1 lg:h-dvh lg:grid-cols-[1fr_minmax(0,640px)]">
+            <aside ref={aside} className="relative hidden overflow-hidden lg:block">
                 <img
                     src="/images/landing/pagi-desa.webp"
                     alt=""
@@ -26,11 +58,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                 <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/45 to-black/25" />
 
                 <div className="relative flex h-full flex-col justify-between p-12 text-white xl:p-16">
-                    <Link
-                        href={route("home")}
-                        className="w-fit rounded-2xl bg-surface px-3.5 py-2.5 shadow-lift"
-                    >
-                        <Wordmark region={region.name} />
+                    <Link href={route("home")} className="w-fit">
+                        <Wordmark inline region={region.name} />
                     </Link>
 
                     <div className="max-w-xl">
@@ -51,23 +80,24 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                 </div>
             </aside>
 
-            <main id="konten" className="flex flex-col px-4 py-5 sm:px-10">
+            <main id="konten" className="flex min-h-dvh flex-col px-4 py-4 sm:px-10 lg:h-dvh lg:min-h-0 lg:overflow-hidden">
                 <a href="#form-utama" className="skip-link">
                     Lewati ke formulir
                 </a>
                 <div className="flex items-center justify-between">
                     <Link href={route("home")} className="lg:invisible">
-                        <Wordmark region={region.name} />
+                        <Wordmark inline region={region.name} />
                     </Link>
                     <ThemeToggle compact />
                 </div>
-                <div className="flex flex-1 items-center justify-center py-8">
-                    <div id="form-utama" className="w-full max-w-[420px]">
-                        <PageTransition>{children}</PageTransition>
+                {/* Formulir dibuat muat dalam satu layar; hanya bila layar sangat pendek, area ini menggulir sendiri */}
+                <div className="flex min-h-0 flex-1 overflow-y-auto">
+                    <div id="form-utama" className={component === "auth/register" ? "m-auto w-full max-w-[600px] py-2" : "m-auto w-full max-w-[420px] py-2"}>
+                        <PageTransition ghost={false}>{children}</PageTransition>
                     </div>
                 </div>
-                <p className="text-center text-[13px] text-mute">
-                    © {new Date().getFullYear()} LaporWarga - layanan pengaduan
+                <p className="shrink-0 text-center text-[12px] text-mute">
+                    © {new Date().getFullYear()} Lapor Warga - layanan pengaduan
                     warga {region.name}
                 </p>
             </main>

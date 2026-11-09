@@ -8,10 +8,10 @@ self.addEventListener('push', (event) => {
     try {
         payload = event.data ? event.data.json() : {};
     } catch {
-        payload = { title: 'LaporWarga', body: event.data ? event.data.text() : '' };
+        payload = { title: 'Lapor Warga', body: event.data ? event.data.text() : '' };
     }
 
-    const title = payload.title || 'LaporWarga';
+    const title = payload.title || 'Lapor Warga';
     const options = {
         body: payload.body || '',
         icon: payload.icon || '/icons/icon-192.png',

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Report;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -117,8 +118,8 @@ class AdminDataTest extends TestCase
 
     public function test_listing_indexes_exist(): void
     {
-        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasIndex('reports', 'reports_status_created_idx'));
-        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasIndex('users', 'users_role_created_idx'));
+        $this->assertTrue(Schema::hasIndex('reports', 'reports_status_created_idx'));
+        $this->assertTrue(Schema::hasIndex('users', 'users_role_created_idx'));
     }
 
     public function test_admin_can_create_a_verified_account(): void

@@ -33,7 +33,7 @@ export default function Login({ canResetPassword, canRegister, canUsePasskeys, g
     return (
         <>
             <Head title="Masuk" />
-            <AuthHeading title="Masuk ke LaporWarga">
+            <AuthHeading title="Masuk ke Lapor Warga">
                 {canRegister && (
                     <>
                         Belum punya akun?{' '}
@@ -46,7 +46,7 @@ export default function Login({ canResetPassword, canRegister, canUsePasskeys, g
 
             {status && <StatusNote>{status}</StatusNote>}
 
-            <form onSubmit={submit} className="space-y-5">
+            <form onSubmit={submit} className="space-y-4">
                 <Field label="Email" error={form.errors.email}>
                     {(f) => (
                         <Input
@@ -97,30 +97,30 @@ export default function Login({ canResetPassword, canRegister, canUsePasskeys, g
             {(canUsePasskeys || googleEnabled) && (
                 <>
                     <Divider>atau</Divider>
-                    <div className="space-y-2.5">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         {canUsePasskeys && passkey.isSupported && (
                             <Button type="button" variant="outline" size="lg" className="w-full" loading={passkey.isLoading} onClick={passkey.verify} icon={<Fingerprint className="size-[18px]" />}>
-                                Masuk dengan passkey
+                                Passkey
                             </Button>
                         )}
-                        {googleEnabled && <GoogleButton />}
+                        {googleEnabled && <GoogleButton label="Google" />}
                     </div>
                     {passkey.error && <p className="mt-3 text-center text-[13px] text-signal">{passkey.error}</p>}
                 </>
             )}
 
             {demoAccounts && (
-                <div className="mt-8 rounded-xl border-2 border-dashed border-line-strong p-4">
-                    <p className="text-[14px] text-mute">
+                <div className="mt-5 rounded-xl border border-dashed border-line-strong p-3">
+                    <p className="text-[13px] text-mute">
                         Akun demo - kata sandi: <span className="font-mono font-bold text-ink">password</span>
                     </p>
-                    <div className="mt-3 flex flex-wrap gap-2">
+                    <div className="mt-2 flex flex-wrap gap-1.5">
                         {['warga@demo.test', 'petugas@demo.test', 'lurah@demo.test', 'admin@demo.test'].map((email) => (
                             <button
                                 key={email}
                                 type="button"
                                 onClick={() => fillDemo(email)}
-                                className="rounded-lg bg-paper-2 px-3 py-2 font-mono text-[14px] font-bold text-accent-text transition-colors hover:bg-accent-soft"
+                                className="rounded-lg bg-paper-2 px-2.5 py-1.5 font-mono text-[12px] font-bold text-accent-text transition-colors hover:bg-accent-soft"
                             >
                                 {email}
                             </button>

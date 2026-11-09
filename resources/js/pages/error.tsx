@@ -8,7 +8,7 @@ const COPY: Record<number, { title: string; body: string }> = {
     404: { title: 'Halaman tidak ditemukan', body: 'Halaman atau laporan yang Anda cari tidak ada, atau sudah dihapus.' },
     429: { title: 'Pelan-pelan dulu', body: 'Terlalu banyak permintaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.' },
     500: { title: 'Sedang ada gangguan', body: 'Terjadi kesalahan di server kami. Coba lagi beberapa saat lagi.' },
-    503: { title: 'Sedang diperbarui', body: 'LaporWarga sedang diperbarui. Silakan kembali beberapa saat lagi.' },
+    503: { title: 'Sedang diperbarui', body: 'Lapor Warga sedang diperbarui. Silakan kembali beberapa saat lagi.' },
 };
 
 export default function ErrorPage({ status, message }: { status: number; message?: string | null }) {

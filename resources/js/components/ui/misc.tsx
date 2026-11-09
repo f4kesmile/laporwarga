@@ -1,4 +1,4 @@
-import { RevealText } from '@/components/motion/reveal';
+import { MorphingText } from '@/components/motion/morphing-text';
 import { cn } from '@/lib/utils';
 import type { AuthUser, PaginationLink } from '@/types';
 import { Avatar as HeroAvatar, Modal, Pagination as HeroPagination, Skeleton as HeroSkeleton } from '@heroui/react';
@@ -29,11 +29,11 @@ export function Wordmark({ className, region, inline }: { className?: string; li
         return (
             <span className={cn('inline-flex min-w-0 items-center gap-2', className)}>
                 <LogoMark className="size-6 sm:size-8" />
-                <span className="text-[15px] font-bold tracking-[-0.02em] text-ink sm:text-[19px]">LaporWarga</span>
+                <span className="text-[16px] font-semibold tracking-[-0.03em] sm:text-[19px] whitespace-nowrap">Lapor Warga</span>
                 {region && (
                     <>
-                        <span aria-hidden className="hidden h-4 w-px bg-line-strong sm:block" />
-                        <span className="hidden max-w-[12rem] truncate text-[13px] font-medium text-mute sm:block sm:text-[15px]">{region}</span>
+                        <span aria-hidden className="hidden h-4 w-px bg-current opacity-30 sm:block" />
+                        <span className="hidden max-w-[12rem] truncate text-[13px] opacity-70 sm:block sm:text-[15px]">{region}</span>
                     </>
                 )}
             </span>
@@ -44,7 +44,7 @@ export function Wordmark({ className, region, inline }: { className?: string; li
         <span className={cn('inline-flex min-w-0 items-center gap-2.5', className)}>
             <LogoMark className="size-8" />
             <span className="min-w-0 leading-tight">
-                <span className="block text-[18px] font-extrabold tracking-[-0.03em] text-ink">LaporWarga</span>
+                <span className="block text-[18px] font-extrabold tracking-[-0.03em] text-ink whitespace-nowrap">Lapor Warga</span>
                 {region && <span className="block max-w-[11rem] truncate text-[12px] font-semibold text-mute">{region}</span>}
             </span>
         </span>
@@ -74,16 +74,25 @@ export function PageHeader({
     className?: string;
 }) {
     return (
-        <header className={cn('flex flex-wrap items-end justify-between gap-x-8 gap-y-4', className)}>
-            <div className="min-w-0 space-y-2">
+        <header className={cn('flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b border-line pb-8', className)}>
+            <div className="min-w-0 space-y-3">
                 {typeof title === 'string' ? (
-                    <RevealText as="h1" className="display text-[30px] sm:text-[40px]">
-                        {title}
-                    </RevealText>
+                    // Judul tersingkap dengan warna terbalik di bawah kursor (efek lensa)
+                    <h1 aria-label={title} className="m-0">
+                        <MorphingText
+                            align="start"
+                            text={title}
+                            hoverText={title}
+                            size={150}
+                            textClassName="display text-[clamp(32px,4.6vw,60px)] leading-[1.02] tracking-[-0.045em]"
+                            circleClassName="bg-ink"
+                            hoverClassName="!text-paper"
+                        />
+                    </h1>
                 ) : (
-                    <h1 className="display text-[30px] sm:text-[40px]">{title}</h1>
+                    <h1 className="display text-[clamp(32px,4.6vw,60px)] leading-[1.02] tracking-[-0.045em]">{title}</h1>
                 )}
-                {description && <p className="max-w-[62ch] text-[18px] leading-relaxed text-mute">{description}</p>}
+                {description && <p className="max-w-[62ch] text-[17px] leading-relaxed text-mute">{description}</p>}
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>

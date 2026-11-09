@@ -136,7 +136,7 @@ export default function Profile({ mustVerifyEmail, reportCount }: { mustVerifyEm
             <SettingsSection index="03" title="Aplikasi di HP" description="Buka seperti aplikasi biasa, juga saat sinyal lemah.">
                 {pwa.installed ? (
                     <p className="inline-flex items-center gap-2 text-[15px] font-bold text-moss">
-                        <DeviceMobile className="size-4" /> LaporWarga sudah terpasang di perangkat ini.
+                        <DeviceMobile className="size-4" /> Lapor Warga sudah terpasang di perangkat ini.
                     </p>
                 ) : pwa.canInstall ? (
                     <Button type="button" variant="outline" icon={<Download className="size-4" />} onClick={pwa.install}>

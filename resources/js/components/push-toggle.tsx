@@ -110,7 +110,7 @@ export function PushToggle() {
     if (state === 'unsupported') {
         return (
             <p className="text-[15px] leading-relaxed text-mute">
-                Browser ini belum mendukung notifikasi HP. Di iPhone, pasang LaporWarga ke Layar Utama dulu lewat menu Bagikan, lalu buka dari sana.
+                Browser ini belum mendukung notifikasi HP. Di iPhone, pasang Lapor Warga ke Layar Utama dulu lewat menu Bagikan, lalu buka dari sana.
             </p>
         );
     }

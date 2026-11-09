@@ -2,16 +2,17 @@ import { gsap, MOTION_OK, ScrollTrigger } from '@/lib/gsap';
 import { router } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 
-/** Halaman "etalase" (publik dan masuk): berpindah antar halaman ini memakai tirai penuh. */
+/** Halaman "etalase" (publik dan masuk): tirainya lebih pelan dan megah; halaman kerja memakai tirai yang lebih cepat. */
 const SHOWCASE = ['welcome', 'map', 'error', 'offline'];
 export const isShowcase = (component: string) => SHOWCASE.includes(component) || component.startsWith('auth/');
 
 /**
- * Transisi antar halaman (GSAP + Inertia). Dari halaman etalase, sebuah tirai naik menutup layar saat
- * tautan ditekan, lalu terangkat ke atas begitu halaman baru siap sehingga isinya tersingkap dan naik
- * halus. Di halaman kerja (sidebar, daftar, formulir) tidak ada tirai: isi halaman hanya memudar
- * masuk supaya pekerjaan tidak terhambat. Kunjungan sebagian (urut, saring, paginasi), pengiriman
- * formulir, dan pengguna yang meminta gerak dikurangi tidak memakai transisi.
+ * Transisi masuk dan keluar halaman (GSAP + Inertia) di SEMUA halaman. Saat tautan ditekan, sebuah tirai
+ * naik menutup layar (gerak "keluar"), lalu terangkat ke atas begitu halaman baru siap sehingga isinya
+ * tersingkap dan naik halus (gerak "masuk"). Dari halaman etalase tirainya pelan (0,55 dtk menutup,
+ * 0,7 dtk terangkat); dari halaman kerja lebih cepat (0,3 dan 0,5 dtk) agar pekerjaan tidak terhambat.
+ * Kunjungan sebagian (urut, saring, paginasi), pengiriman formulir, dan pengguna yang meminta gerak
+ * dikurangi tidak memakai transisi.
  */
 export function PageTransition({ initial }: { initial: string }) {
     const curtain = useRef<HTMLDivElement>(null);
@@ -27,13 +28,15 @@ export function PageTransition({ initial }: { initial: string }) {
         const mm = gsap.matchMedia();
         mm.add(MOTION_OK, () => {
             gsap.set(el, { autoAlpha: 0 });
+            let slow = isShowcase(component);
 
             const lift = (then?: () => void) => {
                 const open = () => {
                     covering = false;
+                    gsap.to(el.querySelector('[data-curtain-word]'), { yPercent: -105, duration: slow ? 0.55 : 0.4, ease: 'power3.in' });
                     gsap.to(el, {
                         clipPath: 'inset(0% 0% 100% 0%)',
-                        duration: 0.7,
+                        duration: slow ? 0.7 : 0.5,
                         ease: 'power3.inOut',
                         onComplete: () => {
                             gsap.set(el, { autoAlpha: 0, pointerEvents: 'none' });
@@ -50,12 +53,16 @@ export function PageTransition({ initial }: { initial: string }) {
             const offStart = router.on('start', (event) => {
                 const visit = event.detail.visit;
                 const partial = (visit.only?.length ?? 0) > 0 || (visit.except?.length ?? 0) > 0;
-                if (visit.method !== 'get' || partial || visit.preserveState === true || !isShowcase(component)) return;
+                if (visit.method !== 'get' || partial || visit.preserveState === true) return;
 
+                slow = isShowcase(component);
                 covering = true;
                 gsap.killTweensOf(el);
                 gsap.set(el, { autoAlpha: 1, pointerEvents: 'auto', clipPath: 'inset(100% 0% 0% 0%)' });
-                cover = gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power3.inOut' });
+                // Nama muncul dari balik garis dan garis tipis di dasar tergambar selama tirai menutup
+                gsap.fromTo(el.querySelector('[data-curtain-word]'), { yPercent: 105 }, { yPercent: 0, duration: slow ? 0.7 : 0.4, ease: 'power3.out', delay: slow ? 0.15 : 0.05 });
+                gsap.fromTo(el.querySelector('[data-curtain-line]'), { scaleX: 0 }, { scaleX: 1, duration: slow ? 0.9 : 0.5, ease: 'power3.inOut' });
+                cover = gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: slow ? 0.55 : 0.3, ease: 'power3.inOut' });
             });
 
             const offNavigate = router.on('navigate', (event) => {
@@ -70,16 +77,12 @@ export function PageTransition({ initial }: { initial: string }) {
 
                     const enter = () => {
                         if (!main) return;
-                        if (showcase) {
-                            gsap.fromTo(main, { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity', onComplete: () => ScrollTrigger.refresh() });
-                        } else {
-                            gsap.fromTo(main, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out', clearProps: 'opacity' });
-                        }
+                        gsap.fromTo(main, { y: showcase ? 32 : 20, opacity: 0 }, { y: 0, opacity: 1, duration: showcase ? 0.9 : 0.6, ease: 'power3.out', clearProps: 'transform,opacity', onComplete: () => ScrollTrigger.refresh() });
                     };
 
                     if (wasCovering) {
                         // Isi disiapkan di bawah tirai, lalu tirai terangkat
-                        if (main && showcase) gsap.set(main, { y: 32, opacity: 0 });
+                        if (main) gsap.set(main, { y: showcase ? 32 : 20, opacity: 0 });
                         lift(enter);
                     } else {
                         enter();
@@ -103,8 +106,13 @@ export function PageTransition({ initial }: { initial: string }) {
     }, [initial]);
 
     return (
-        <div ref={curtain} aria-hidden className="pointer-events-none invisible fixed inset-0 z-[90] grid place-items-center bg-ink text-paper dark:bg-paper-3 dark:text-ink">
-            <span className="display text-[28px]">LaporWarga</span>
+        <div ref={curtain} aria-hidden className="pointer-events-none invisible fixed inset-0 z-[90] flex items-center justify-center bg-black text-white">
+            <span className="block overflow-hidden px-6 pb-[0.12em]">
+                <span data-curtain-word className="block text-[clamp(48px,11vw,160px)] leading-[1.02] font-normal tracking-[-0.05em]">
+                    Lapor Warga
+                </span>
+            </span>
+            <span data-curtain-line className="absolute inset-x-0 bottom-0 h-px origin-left bg-white/50" />
         </div>
     );
 }

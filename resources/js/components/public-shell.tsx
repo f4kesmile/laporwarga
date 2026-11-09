@@ -1,10 +1,9 @@
+import { MorphingText } from "@/components/motion/morphing-text";
 import { gsap, MOTION_OK, scrollIn, useGSAP } from "@/lib/gsap";
 import type { SharedData } from "@/types";
 import { Link, usePage } from "@inertiajs/react";
 import { ArrowUp, ArrowUpRight } from "@phosphor-icons/react";
 import { useRef } from "react";
-
-const WORDMARK = "LaporWarga";
 
 /** Tautan footer: teks putih redup, naik dan menebal saat disorot, dengan panah kecil untuk halaman lain. */
 function FooterLink({
@@ -50,7 +49,7 @@ function FooterLink({
 
 /**
  * Kaki halaman publik: gelap pekat di kedua tema, nama wilayah dan alamat di kiri, dua kolom tautan
- * di kanan, lalu nama "LaporWarga" sebesar lebar layar yang huruf-hurufnya naik satu per satu saat
+ * di kanan, lalu nama "Lapor Warga" sebesar lebar layar yang huruf-hurufnya naik satu per satu saat
  * terlihat (GSAP). Kredit peta tetap tampil di dalam peta itu sendiri, tidak di sini.
  */
 export function PublicFooter() {
@@ -63,17 +62,11 @@ export function PublicFooter() {
     useGSAP(
         () => {
             const el = root.current;
-            const letters = el?.querySelectorAll("[data-letter]");
-            if (!el || !letters?.length) return;
+            const mark = el?.querySelector("[data-wordmark]");
+            if (!el || !mark) return;
 
             gsap.matchMedia().add(MOTION_OK, () => {
-                scrollIn(el.querySelector("[data-wordmark]")!, letters, {
-                    y: 105,
-                    unit: "%",
-                    stagger: 0.045,
-                    duration: 1,
-                    start: "top 98%",
-                });
+                scrollIn(mark, mark, { y: 40, duration: 1.1, start: "top 100%" });
             });
         },
         { scope: root },
@@ -171,27 +164,12 @@ export function PublicFooter() {
                         </nav>
                     </div>
                 </div>
-
-                {/* Nama sebesar lebar layar, terpotong rapi di dasar */}
-                <div
-                    data-wordmark
-                    aria-hidden
-                    className="mt-14 select-none lg:mt-20"
-                >
-                    <p className="flex justify-between overflow-hidden text-[clamp(52px,15.4vw,215px)] leading-[1] font-extrabold tracking-[-0.05em] text-white">
-                        {WORDMARK.split("").map((letter, i) => (
-                            <span key={i} data-letter className="inline-block">
-                                {letter}
-                            </span>
-                        ))}
-                    </p>
-                </div>
             </div>
 
             <div className="border-t border-white/10">
                 <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-[13px] text-white/55 sm:px-6">
                     <p>
-                        © {new Date().getFullYear()} LaporWarga · {region.name}
+                        © {new Date().getFullYear()} Lapor Warga · {region.name}
                     </p>
                     <button
                         type="button"
@@ -208,6 +186,19 @@ export function PublicFooter() {
                         />
                     </button>
                 </div>
+            </div>
+
+            {/* Nama sebesar lebar layar, hanya separuh atasnya terlihat; separuh lainnya "tenggelam" di dasar halaman */}
+            <div data-wordmark className="mx-auto max-w-[1400px] overflow-hidden px-4 sm:px-6 h-[calc(clamp(52px,16.4vw,230px)*0.8)]">
+                <MorphingText
+                    text="Lapor Warga"
+                    hoverText="Suara Warga"
+                    size={260}
+                    className="w-full justify-start"
+                    textClassName="text-[clamp(52px,16.4vw,230px)] leading-[0.95] font-extrabold tracking-[-0.05em] text-white"
+                    circleClassName="bg-white"
+                    hoverClassName="!text-[#0a0a0b]"
+                />
             </div>
         </footer>
     );

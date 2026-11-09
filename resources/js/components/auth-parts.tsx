@@ -1,9 +1,24 @@
+import { MorphingText } from '@/components/motion/morphing-text';
 import type { ReactNode } from 'react';
 
 export function AuthHeading({ title, children }: { eyebrow?: string; title: ReactNode; children?: ReactNode }) {
     return (
-        <div className="mb-8 space-y-2">
-            <h1 className="display text-[30px]">{title}</h1>
+        <div className="mb-6 space-y-2">
+            {typeof title === 'string' ? (
+                <h1 aria-label={title} className="m-0">
+                    <MorphingText
+                        align="start"
+                        text={title}
+                        hoverText={title}
+                        size={140}
+                        textClassName="display text-[clamp(30px,4vw,40px)] leading-[1.05]"
+                        circleClassName="bg-ink"
+                        hoverClassName="!text-paper"
+                    />
+                </h1>
+            ) : (
+                <h1 className="display text-[clamp(30px,4vw,40px)] leading-[1.05]">{title}</h1>
+            )}
             {children && <div className="text-[16px] leading-relaxed text-mute">{children}</div>}
         </div>
     );
@@ -11,7 +26,7 @@ export function AuthHeading({ title, children }: { eyebrow?: string; title: Reac
 
 export function Divider({ children }: { children: ReactNode }) {
     return (
-        <div className="my-6 flex items-center gap-3">
+        <div className="my-4 flex items-center gap-3">
             <span className="h-0 flex-1 border-t-2 border-dotted border-line-strong" />
             <span className="text-[14px] text-mute">{children}</span>
             <span className="h-0 flex-1 border-t-2 border-dotted border-line-strong" />
