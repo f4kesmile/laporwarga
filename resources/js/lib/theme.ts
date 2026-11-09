@@ -1,109 +1,82 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { gsap } from './gsap';
+import { WIPE_CLIP, type WipeDirection } from './wipe';
 
-export type ThemeChoice = 'system' | 'light' | 'dark';
+export type ThemeChoice = 'light' | 'dark';
 
 const KEY = 'laporwarga:theme';
-const media = () => window.matchMedia('(prefers-color-scheme: dark)');
 
+/** Tema aktif: pilihan yang tersimpan; bila belum pernah memilih, ikuti perangkat sekali saja (tidak disimpan). */
 function read(): ThemeChoice {
     try {
         const value = localStorage.getItem(KEY);
-        return value === 'light' || value === 'dark' ? value : 'system';
+        if (value === 'light' || value === 'dark') return value;
     } catch {
-        return 'system';
+        // penyimpanan tidak tersedia
     }
+
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 function apply(choice: ThemeChoice) {
-    const dark = choice === 'dark' || (choice === 'system' && media().matches);
-    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.classList.toggle('dark', choice === 'dark');
 }
 
 /**
- * Ganti tema dengan animasi khas Lapor Warga: lingkaran berwarna tema BARU (tepi lembut) tumbuh dari
- * tombol yang ditekan sampai menutupi layar; tema dipasang di balik lingkaran itu, lalu lingkarannya
- * memudar sehingga halaman baru "muncul". Hanya memakai transform dan opacity (jalur GPU), jadi tetap
- * mulus di halaman berat, dan tidak bergantung pada View Transitions. "Kurangi gerak" mengganti tema
- * langsung tanpa animasi.
+ * Ganti tema dengan sapuan: panel berwarna tema tujuan menyapu layar lalu keluar ke sisi seberang;
+ * tema dipasang saat layar tertutup. Ke Gelap menyapu dari atas ke bawah, ke Terang dari kiri ke
+ * kanan. Hanya `clip-path` pada panel polos (tanpa blur, tanpa pudar), jadi ringan. "Kurangi gerak"
+ * mengganti tema langsung.
  */
-function applyAnimated(choice: ThemeChoice, origin?: { x: number; y: number }) {
+function applyAnimated(choice: ThemeChoice) {
     const root = document.documentElement;
-    const willBeDark = choice === 'dark' || (choice === 'system' && media().matches);
 
-    if (willBeDark === root.classList.contains('dark') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if ((choice === 'dark') === root.classList.contains('dark') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         apply(choice);
         return;
     }
 
-    const x = origin?.x ?? window.innerWidth / 2;
-    const y = origin?.y ?? 0;
-    const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-    // Bagian pekat lingkaran 62% dari jari-jari; sisanya tepi yang memudar
-    const size = Math.ceil((reach * 2) / 0.62);
-    const color = willBeDark ? '#000000' : '#ffffff';
+    const direction: WipeDirection = choice === 'dark' ? 'top-bottom' : 'left-right';
+    const clip = WIPE_CLIP[direction];
 
-    const veil = document.createElement('div');
-    Object.assign(veil.style, {
+    const panel = document.createElement('div');
+    panel.setAttribute('aria-hidden', 'true');
+    Object.assign(panel.style, {
         position: 'fixed',
-        left: `${x - size / 2}px`,
-        top: `${y - size / 2}px`,
-        width: `${size}px`,
-        height: `${size}px`,
-        borderRadius: '50%',
-        background: `radial-gradient(circle closest-side, ${color} 0%, ${color} 62%, transparent 100%)`,
+        inset: '0',
         zIndex: '2147483000',
         pointerEvents: 'none',
-        willChange: 'transform, opacity',
+        background: choice === 'dark' ? '#000000' : '#ffffff',
+        clipPath: clip.from,
+        willChange: 'clip-path',
     });
-    veil.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(veil);
+    document.body.appendChild(panel);
 
-    gsap.fromTo(
-        veil,
-        { scale: 0 },
-        {
-            scale: 1,
-            duration: 0.7,
-            ease: 'power3.inOut',
-            onComplete: () => {
-                // Layar sudah tertutup: pasang tema tanpa transisi warna, lalu pudarkan lingkarannya
-                root.classList.add('theme-switching');
-                apply(choice);
-                gsap.to(veil, {
-                    opacity: 0,
-                    duration: 0.55,
-                    ease: 'power2.out',
-                    onComplete: () => {
-                        veil.remove();
-                        root.classList.remove('theme-switching');
-                    },
-                });
-            },
-        },
-    );
+    gsap.timeline({ onComplete: () => panel.remove() })
+        .to(panel, { clipPath: clip.to, duration: 0.45, ease: 'power3.inOut' })
+        .add(() => {
+            // Layar tertutup penuh: pasang tema tanpa transisi warna
+            root.classList.add('theme-switching');
+            apply(choice);
+            window.setTimeout(() => root.classList.remove('theme-switching'), 80);
+        })
+        .to(panel, { clipPath: clip.out, duration: 0.45, ease: 'power3.inOut' });
 }
 
-/** Pilihan tema: ikuti sistem, terang, atau gelap. Disimpan per perangkat. */
+/** Pilihan tema: terang atau gelap. Disimpan per perangkat. */
 export function useTheme() {
-    const [choice, setChoice] = useState<ThemeChoice>('system');
+    const [choice, setChoice] = useState<ThemeChoice>('light');
 
-    useEffect(() => {
-        setChoice(read());
-        const onChange = () => read() === 'system' && apply('system');
-        const query = media();
-        query.addEventListener('change', onChange);
-        return () => query.removeEventListener('change', onChange);
-    }, []);
+    useEffect(() => setChoice(read()), []);
 
-    const update = useCallback((next: ThemeChoice, origin?: { x: number; y: number }) => {
+    const update = useCallback((next: ThemeChoice) => {
         try {
             localStorage.setItem(KEY, next);
         } catch {
             // penyimpanan tidak tersedia - tema tetap berlaku untuk sesi ini
         }
-        applyAnimated(next, origin);
+        applyAnimated(next);
         setChoice(next);
     }, []);
 

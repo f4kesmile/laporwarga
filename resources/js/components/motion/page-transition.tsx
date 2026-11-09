@@ -1,4 +1,5 @@
 import { gsap, MOTION_OK, ScrollTrigger } from '@/lib/gsap';
+import { pageDirection, WIPE_CLIP, WIPE_WORD, type WipeDirection } from '@/lib/wipe';
 import { router } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 
@@ -29,13 +30,14 @@ export function PageTransition({ initial }: { initial: string }) {
         mm.add(MOTION_OK, () => {
             gsap.set(el, { autoAlpha: 0 });
             let slow = isShowcase(component);
+            let direction: WipeDirection = 'right-left';
 
             const lift = (then?: () => void) => {
                 const open = () => {
                     covering = false;
-                    gsap.to(el.querySelector('[data-curtain-word]'), { yPercent: -105, duration: slow ? 0.55 : 0.4, ease: 'power3.in' });
+                    gsap.to(el.querySelector('[data-curtain-word]'), { ...WIPE_WORD[direction].out, duration: slow ? 0.55 : 0.4, ease: 'power3.in' });
                     gsap.to(el, {
-                        clipPath: 'inset(0% 0% 100% 0%)',
+                        clipPath: WIPE_CLIP[direction].out,
                         duration: slow ? 0.7 : 0.5,
                         ease: 'power3.inOut',
                         onComplete: () => {
@@ -57,32 +59,28 @@ export function PageTransition({ initial }: { initial: string }) {
 
                 slow = isShowcase(component);
                 covering = true;
+                // Arah sapuan menurut kedalaman alamat (lihat pageDirection); lanjut ke arah yang sama saat tirai keluar
+                direction = pageDirection(window.location.pathname, new URL(String(visit.url), window.location.origin).pathname);
                 gsap.killTweensOf(el);
-                gsap.set(el, { autoAlpha: 1, pointerEvents: 'auto', clipPath: 'inset(100% 0% 0% 0%)' });
-                // Nama muncul dari balik garis dan garis tipis di dasar tergambar selama tirai menutup
-                gsap.fromTo(el.querySelector('[data-curtain-word]'), { yPercent: 105 }, { yPercent: 0, duration: slow ? 0.7 : 0.4, ease: 'power3.out', delay: slow ? 0.15 : 0.05 });
+                gsap.set(el, { autoAlpha: 1, pointerEvents: 'auto', clipPath: WIPE_CLIP[direction].from });
+                // Nama datang dari sisi sapuan dan garis tipis di dasar tergambar selama tirai menutup
+                gsap.fromTo(el.querySelector('[data-curtain-word]'), WIPE_WORD[direction].from, { xPercent: 0, yPercent: 0, duration: slow ? 0.7 : 0.4, ease: 'power3.out', delay: slow ? 0.15 : 0.05 });
                 gsap.fromTo(el.querySelector('[data-curtain-line]'), { scaleX: 0 }, { scaleX: 1, duration: slow ? 0.9 : 0.5, ease: 'power3.inOut' });
-                cover = gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: slow ? 0.55 : 0.3, ease: 'power3.inOut' });
+                cover = gsap.to(el, { clipPath: WIPE_CLIP[direction].to, duration: slow ? 0.55 : 0.3, ease: 'power3.inOut' });
             });
 
             const offNavigate = router.on('navigate', (event) => {
                 const next = event.detail.page.component;
-                const showcase = isShowcase(next);
                 component = next;
 
                 // Beri waktu React menggambar halaman baru sebelum isinya dianimasikan
                 gsap.delayedCall(0.05, () => {
-                    const main = document.querySelector<HTMLElement>('main');
                     const wasCovering = covering;
 
-                    const enter = () => {
-                        if (!main) return;
-                        gsap.fromTo(main, { y: showcase ? 32 : 20, opacity: 0 }, { y: 0, opacity: 1, duration: showcase ? 0.9 : 0.6, ease: 'power3.out', clearProps: 'transform,opacity', onComplete: () => ScrollTrigger.refresh() });
-                    };
+                    const enter = () => ScrollTrigger.refresh();
 
                     if (wasCovering) {
-                        // Isi disiapkan di bawah tirai, lalu tirai terangkat
-                        if (main) gsap.set(main, { y: showcase ? 32 : 20, opacity: 0 });
+                        // Isi sudah siap di bawah tirai; tirai keluar ke arah sapuan yang sama
                         lift(enter);
                     } else {
                         enter();

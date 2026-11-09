@@ -26,8 +26,8 @@
     <script>
         (function () {
             try {
-                var saved = localStorage.getItem('laporwarga:theme') || 'system';
-                var dark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var saved = localStorage.getItem('laporwarga:theme');
+                var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
                 document.documentElement.classList.toggle('dark', dark);
             } catch (e) {}
         })();
