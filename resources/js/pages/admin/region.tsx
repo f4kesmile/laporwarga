@@ -3,7 +3,7 @@ import { WilayahPicker } from '@/components/wilayah-picker';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Segmented, Select } from '@/components/ui/field';
 import { ConfirmDialog, PageHeader } from '@/components/ui/misc';
-import { cn } from '@/lib/utils';
+import { cn, plainRegionName } from '@/lib/utils';
 import type { FacilityType, Option } from '@/types';
 import { Accordion } from '@heroui/react';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -128,7 +128,7 @@ export default function AdminRegion({ region, facilities, facilityTypes }: { reg
                     <Part id="wilayah" title="Wilayah layanan" summary={`${form.data.name}${form.data.city ? `, ${form.data.city}` : ''}`}>
                     <div className="mb-5 rounded-2xl bg-paper-2 px-4 py-3 text-[15px]">
                         <span className="text-mute">Saat ini: </span>
-                        <strong>{form.data.name}</strong>
+                        <strong className="font-semibold text-ink">{plainRegionName(form.data.name)}</strong>
                         <span className="text-ink-2">{[form.data.district, form.data.city, form.data.province].filter(Boolean).map((part) => `, ${part}`).join('')}</span>
                     </div>
 

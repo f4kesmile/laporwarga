@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Alert } from '@heroui/react';
 import { EnvelopeSimple, WifiSlash } from '@phosphor-icons/react';
 import { gsap, MOTION_OK, scrollIn, scrollWipe, useGSAP } from '@/lib/gsap';
+import { plainRegionName } from '@/lib/utils';
 import { useRef, type ReactNode } from 'react';
 
 /**
@@ -56,7 +57,7 @@ export function PageTransition({ children, ghost = true }: { children: ReactNode
             {ghost && (
                 <div data-ghost aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[min(70vh,560px)] overflow-hidden select-none">
                     <span data-ghost-text className="block w-max text-[clamp(140px,24vw,360px)] leading-[0.9] font-normal tracking-[-0.06em] whitespace-nowrap text-ink/[0.045]">
-                        {props.region.name}
+                        {plainRegionName(props.region.name)}
                     </span>
                 </div>
             )}
