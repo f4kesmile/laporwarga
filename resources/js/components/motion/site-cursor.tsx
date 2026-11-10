@@ -183,16 +183,17 @@ export function SiteCursor() {
 
     return (
         <>
-            <div ref={dot} aria-hidden className="pointer-events-none invisible fixed top-0 left-0 z-[110] size-2 rounded-full bg-white mix-blend-difference" />
+            {/* z-index sangat tinggi: kursor harus di atas dialog, menu, pop-up, peta layar penuh, dan toast (mereka memakai z-index hingga ratusan juta) */}
+            <div ref={dot} aria-hidden className="pointer-events-none invisible fixed top-0 left-0 z-[2147483600] size-2 rounded-full bg-white mix-blend-difference" />
             <div
                 ref={ring}
                 aria-hidden
-                className="pointer-events-none invisible fixed top-0 left-0 z-[110] grid size-[34px] place-items-center rounded-full border border-white mix-blend-difference"
+                className="pointer-events-none invisible fixed top-0 left-0 z-[2147483600] grid size-[34px] place-items-center rounded-full border border-white mix-blend-difference"
             >
                 <span ref={label} className="text-[11px] font-semibold tracking-wide text-white uppercase" />
             </div>
             {/* Lensa judul: lingkaran gelap/terang (kebalikan tema) berisi teks judul dengan warna terbalik, sejajar dengan judul di bawahnya */}
-            <div ref={lens} aria-hidden className="pointer-events-none fixed top-0 left-0 z-[109] size-0 overflow-hidden rounded-full bg-ink">
+            <div ref={lens} aria-hidden className="pointer-events-none fixed top-0 left-0 z-[2147483500] size-0 overflow-hidden rounded-full bg-ink">
                 <div ref={content} className="absolute top-0 left-0 text-paper" />
             </div>
         </>
