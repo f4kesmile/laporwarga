@@ -6,6 +6,8 @@ use App\Enums\AiStatus;
 use App\Enums\Urgency;
 use App\Models\Category;
 use App\Models\Report;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -34,7 +36,7 @@ class AiClassifier
         $apiKey = config('ai.gemini.key');
 
         if (blank($apiKey)) {
-            Log::warning('GEMINI_API_KEY belum diisi di file .env');
+            Log::error('GEMINI_API_KEY belum diisi di file .env (atau konfigurasi masih ter-cache: jalankan php artisan config:clear)');
             $this->markFailed($report);
 
             return false;
@@ -45,6 +47,9 @@ class AiClassifier
         try {
             $response = Http::timeout(config('ai.timeout'))
                 ->connectTimeout(5)
+                // Model Gemini kadang menjawab 503 "high demand" atau 429 sesaat: coba sekali lagi sebelum menyerah
+                ->retry(2, 1000, fn (Throwable $e) => $e instanceof ConnectionException
+                    || ($e instanceof RequestException && in_array($e->response->status(), [429, 500, 502, 503, 504], true)))
                 ->withHeaders(['x-goog-api-key' => $apiKey])
                 ->post(sprintf(self::ENDPOINT, config('ai.gemini.model')), [
                     'contents' => [
@@ -85,7 +90,8 @@ class AiClassifier
 
             return true;
         } catch (Throwable $e) {
-            Log::warning('Klasifikasi AI gagal', ['report_id' => $report->id, 'error' => $e->getMessage()]);
+            // Level error supaya tetap tercatat di produksi (LOG_LEVEL=error)
+            Log::error('Klasifikasi AI gagal', ['report_id' => $report->id, 'model' => config('ai.gemini.model'), 'error' => $e->getMessage()]);
             $this->markFailed($report);
 
             return false;

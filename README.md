@@ -128,7 +128,7 @@ Akun demo hanya untuk lingkungan lokal. Di production, buat admin dengan `php ar
 | Variabel | Keterangan |
 | --- | --- |
 | `GEMINI_API_KEY` | Kunci Gemini. Tanpa ini laporan berstatus "Belum dianalisis". |
-| `GEMINI_MODEL` | Model Gemini, bawaan `gemini-flash-latest`. |
+| `GEMINI_MODEL` | Model Gemini, bawaan `gemini-3.5-flash-lite`. |
 | `AI_TIMEOUT` | Batas tunggu jawaban AI dalam detik, bawaan `15`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opsional, mengaktifkan login Google. |
 | `MEDIA_DISK` | Penyimpanan foto: `public` (lokal) atau `s3` (Supabase Storage / Cloudflare R2). |

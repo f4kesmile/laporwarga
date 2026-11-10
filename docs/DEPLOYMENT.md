@@ -129,7 +129,7 @@ Pastikan berkas berikut ikut ter-commit karena dipakai Vercel:
 | `DB_CONNECTION` … `DB_DIRECT_HOST` | Sama dengan `.env.production` pada langkah 1 |
 | `AWS_*` | Sesuai langkah 2 |
 | `GEMINI_API_KEY` | Kunci dari Google AI Studio |
-| `GEMINI_MODEL` | `gemini-flash-latest` |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opsional, lihat langkah 6 |
 | `GOOGLE_REDIRECT_URI` | `https://laporwarga.vercel.app/auth/google/callback` |
 | `MAIL_*` | Wajib agar verifikasi email berjalan, lihat langkah 7 |
