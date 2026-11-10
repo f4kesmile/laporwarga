@@ -55,7 +55,8 @@ export function PageTransition({ initial }: { initial: string }) {
             const offStart = router.on('start', (event) => {
                 const visit = event.detail.visit;
                 const partial = (visit.only?.length ?? 0) > 0 || (visit.except?.length ?? 0) > 0;
-                if (visit.method !== 'get' || partial || visit.preserveState === true) return;
+                // Prefetch (mengambil halaman lebih awal saat tautan disorot) juga memicu "start" walau tidak berpindah halaman
+                if (visit.method !== 'get' || partial || visit.preserveState === true || visit.prefetch === true) return;
 
                 slow = isShowcase(component);
                 covering = true;
