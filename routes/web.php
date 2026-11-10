@@ -15,9 +15,15 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\TaskController;
+use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Symfony\Component\HttpFoundation\Response;
 
 Route::get('/', LandingController::class)->name('home');
@@ -27,7 +33,18 @@ Route::inertia('/offline', 'offline')->name('offline'); // halaman cadangan PWA 
 Route::get('/peta', [PublicMapController::class, 'index'])->name('map');
 Route::get('/peta/data', [PublicMapController::class, 'data'])->name('map.data');
 
-// SEO: robots.txt dan sitemap dibuat dinamis agar memakai alamat situs yang sebenarnya
+// SEO: robots.txt dan sitemap dibuat dinamis agar memakai alamat situs yang sebenarnya.
+// Keduanya dilayani tanpa sesi, cookie, dan Inertia: respons ringan yang bisa di-cache Cloudflare,
+// jadi perayap mesin pencari tetap dapat membacanya walau server gratis sedang "tidur".
+$crawlerFile = [
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+    HandleInertiaRequests::class,
+];
+
 Route::get('/robots.txt', function () {
     $lines = [
         'User-agent: *',
@@ -39,8 +56,8 @@ Route::get('/robots.txt', function () {
 
     return response(implode('
 ', $lines).'
-', 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
-})->name('robots');
+', 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'public, max-age=3600']);
+})->withoutMiddleware($crawlerFile)->name('robots');
 
 Route::get('/sitemap.xml', function () {
     $today = now()->toDateString();
@@ -48,8 +65,8 @@ Route::get('/sitemap.xml', function () {
     return response()->view('sitemap', ['urls' => [
         ['loc' => url('/'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '1.0'],
         ['loc' => url('/peta'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.8'],
-    ]], 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
-})->name('sitemap');
+    ]], 200, ['Content-Type' => 'application/xml; charset=UTF-8', 'Cache-Control' => 'public, max-age=3600']);
+})->withoutMiddleware($crawlerFile)->name('sitemap');
 
 // FITUR MIGRASI RENDER JANGKA PANJANG (Diaktifkan via .env MIGRATION_ENABLED=true)
 if (config('app.migration_enabled')) {
